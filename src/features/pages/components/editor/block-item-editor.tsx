@@ -1487,10 +1487,30 @@ export const BlockItemEditor = memo(function BlockItemEditor({
                                 options={[
                                   { value: "compact", label: "Gọn" },
                                   { value: "default", label: "Chuẩn" },
-                                  { value: "tall", label: "Lớn (Nổi bật)" },
+                                  { value: "tall", label: "Lớn (Full màn hình)" },
                                 ]}
                               />
                             </div>
+                          </div>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                            <label className="flex items-center gap-2 text-[11px] font-medium text-foreground cursor-pointer select-none">
+                              <input
+                                type="checkbox"
+                                checked={Boolean(hp.fullBleed)}
+                                onChange={(e) => updatePayload({ fullBleed: e.target.checked })}
+                                className="rounded border-input accent-primary"
+                              />
+                              <span>Tràn viền toàn màn hình (không bo góc)</span>
+                            </label>
+                            <label className="flex items-center gap-2 text-[11px] font-medium text-foreground cursor-pointer select-none">
+                              <input
+                                type="checkbox"
+                                checked={Boolean(hp.hideText)}
+                                onChange={(e) => updatePayload({ hideText: e.target.checked })}
+                                className="rounded border-input accent-primary"
+                              />
+                              <span>Ẩn chữ phủ (chỉ hiện ảnh/video)</span>
+                            </label>
                           </div>
                         </div>
                       )}
