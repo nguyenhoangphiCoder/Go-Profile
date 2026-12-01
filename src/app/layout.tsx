@@ -11,6 +11,7 @@ import {
   Lora,
   Merriweather,
   Montserrat,
+  Open_Sans,
   Pacifico,
   Patrick_Hand,
   Playfair_Display,
@@ -107,6 +108,14 @@ const josefinSans = Josefin_Sans({
   preload: false,
 });
 
+const openSans = Open_Sans({
+  weight: ["300", "400", "500", "600", "700"],
+  subsets: ["latin", "vietnamese"],
+  variable: "--font-open-sans",
+  display: "swap",
+  preload: false,
+});
+
 const quicksand = Quicksand({
   subsets: ["latin", "vietnamese"],
   variable: "--font-quicksand",
@@ -143,6 +152,7 @@ const FONT_VARIABLES = [
   lexendDeca.variable,
   montserrat.variable,
   josefinSans.variable,
+  openSans.variable,
   quicksand.variable,
   spaceGrotesk.variable,
   playfairDisplay.variable,

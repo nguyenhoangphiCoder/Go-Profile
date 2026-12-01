@@ -53,6 +53,144 @@ function isExternalHref(href: string): boolean {
   return /^https?:\/\//i.test(href);
 }
 
+/** Form liên hệ 2 cột gọn trong Footer (phong cách go-cafe.com), gửi trực tiếp về /api/leads. */
+function FooterContactForm({
+  pageSlug,
+  formName,
+  submitLabel,
+  isPreview,
+}: {
+  pageSlug: string;
+  formName: string;
+  submitLabel: string;
+  isPreview: boolean;
+}) {
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [note, setNote] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [feedback, setFeedback] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (isPreview || submitting) return;
+    setFeedback(null);
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/leads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          pageSlug: pageSlug || "trang-chu",
+          formName: formName || "Liên hệ chân trang",
+          fullName: fullName.trim(),
+          email: email.trim(),
+          phone: phone.trim(),
+          note: note.trim(),
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setFeedback({ type: "err", text: data?.error || "Vui lòng kiểm tra lại thông tin." });
+      } else {
+        setFeedback({ type: "ok", text: "Cảm ơn bạn đã liên hệ! Chúng tôi sẽ phản hồi sớm." });
+        setFullName("");
+        setEmail("");
+        setPhone("");
+        setNote("");
+      }
+    } catch {
+      setFeedback({ type: "err", text: "Không thể gửi liên hệ lúc này. Vui lòng thử lại." });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const inputClass =
+    "w-full bg-white text-[#000000] placeholder:text-[#8E8E8E] border border-[#e3e3e3] rounded-none px-[13px] py-[10px] text-[12px] leading-[1.4] outline-none focus:border-[#000000] transition-colors";
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-3" noValidate={isPreview}>
+      <div className="grid grid-cols-1 @min-[28rem]:grid-cols-2 gap-3.5 items-stretch">
+        <div className="flex flex-col gap-3">
+          <input
+            type="text"
+            name="fullName"
+            placeholder="Họ tên"
+            required
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+            className={inputClass}
+          />
+          <input
+            type="email"
+            name="email"
+            placeholder="Email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className={inputClass}
+          />
+          <input
+            type="tel"
+            name="phone"
+            placeholder="Số điện thoại"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            className={inputClass}
+          />
+        </div>
+        <div className="flex flex-col justify-between gap-3">
+          <textarea
+            name="note"
+            placeholder="Nội dung liên hệ"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            className={`${inputClass} h-[103px] resize-none flex-1`}
+          />
+          <button
+            type="submit"
+            disabled={submitting}
+            className="w-full bg-transparent text-[#000000] border-2 border-[#000000] rounded-none py-[8px] px-3 text-[13px] font-bold uppercase tracking-[0.06em] hover:bg-[#000000] hover:text-white transition-colors cursor-pointer disabled:opacity-50"
+          >
+            {submitting ? "ĐANG GỬI..." : submitLabel || "GỬI ĐI"}
+          </button>
+        </div>
+      </div>
+      {feedback && (
+        <p
+          className={`text-[12px] ${
+            feedback.type === "ok" ? "text-emerald-700" : "text-red-600"
+          }`}
+        >
+          {feedback.text}
+        </p>
+      )}
+    </form>
+  );
+}
+
+function ZaloBadgeIcon() {
+  return (
+    <svg viewBox="0 0 36 36" className="w-6 h-6" aria-hidden="true">
+      <rect x="4" y="6" width="28" height="22" rx="6" fill="#FFFFFF" />
+      <path d="M12 27L8 31V25H12V27Z" fill="#FFFFFF" />
+      <text
+        x="18"
+        y="20.5"
+        textAnchor="middle"
+        fill="#2196F3"
+        fontSize="10.5"
+        fontWeight="800"
+        fontFamily="Arial, sans-serif"
+      >
+        Zalo
+      </text>
+    </svg>
+  );
+}
+
 export function LandingShell({
   siteShell,
   currentSlug,
@@ -84,6 +222,7 @@ export function LandingShell({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
+  const [heroOverlayPinned, setHeroOverlayPinned] = useState(false);
   const [announcementDismissed, setAnnouncementDismissed] = useState(false);
   const [speedDialOpen, setSpeedDialOpen] = useState(false);
 
@@ -106,14 +245,16 @@ export function LandingShell({
       ? "max-w-[1024px]"
       : headerConfig.navMaxWidth === "wide"
         ? "max-w-[1440px]"
-        : headerConfig.navMaxWidth === "full"
-          ? "max-w-none"
-          : "max-w-[1200px]";
+        : headerConfig.navMaxWidth === "xl"
+          ? "max-w-[1600px]"
+          : headerConfig.navMaxWidth === "full"
+            ? "max-w-none"
+            : "max-w-[1200px]";
   const navHeight = headerConfig.navHeight || "default";
   const logoHeight =
     typeof headerConfig.logoHeight === "number" &&
     headerConfig.logoHeight >= 24 &&
-    headerConfig.logoHeight <= 56
+    headerConfig.logoHeight <= 96
       ? headerConfig.logoHeight
       : 36;
   const navGap = headerConfig.navGap || "normal";
@@ -242,6 +383,12 @@ export function LandingShell({
   const annMode = headerConfig.announcementMode || "static";
   const annBadge = headerConfig.announcementBadge?.trim() || "";
 
+  const isHeroOverlay =
+    headerConfig.navPosition === "hero-overlay" &&
+    !isPreview &&
+    Boolean(headerConfig.homePageSlug?.trim()) &&
+    currentSlug === headerConfig.homePageSlug?.trim();
+
   useEffect(() => {
     if (isPreview || navBackdrop !== "transparent-top") return;
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -250,14 +397,36 @@ export function LandingShell({
     return () => window.removeEventListener("scroll", onScroll);
   }, [isPreview, navBackdrop]);
 
-  const isTransparentNow = !isPreview && navBackdrop === "transparent-top" && !scrolled;
+  useEffect(() => {
+    if (!isHeroOverlay) return;
+    const computeTrigger = () => window.innerHeight * 0.62;
+    const onScroll = () => setHeroOverlayPinned(window.scrollY >= computeTrigger());
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [isHeroOverlay]);
+
+  const isTransparentTopMode =
+    !isPreview &&
+    navBackdrop === "transparent-top" &&
+    (!headerConfig.homePageSlug?.trim() || currentSlug === headerConfig.homePageSlug?.trim());
+  const isTransparentNow = isTransparentTopMode && !scrolled;
+  const effectiveNavTextColor = isTransparentNow ? "#FFFFFF" : navTextColor;
 
   const navItems = siteShell.nav_items || [];
   const topItems = navItems.filter((n) => !n.parent_id).sort((a, b) => a.position - b.position);
   const getChildren = (parentId: string) =>
     navItems.filter((n) => n.parent_id === parentId).sort((a, b) => a.position - b.position);
 
-  const homeHref = topItems[0] ? resolveNavHref(topItems[0]) : "/";
+  const homeHref = headerConfig.homePageSlug?.trim()
+    ? "/"
+    : topItems[0]
+      ? resolveNavHref(topItems[0])
+      : "/";
 
   const showFloatingCall = Boolean(floating.enabled && floating.showCall && floating.phone?.trim());
   const showFloatingZalo = Boolean(
@@ -272,7 +441,14 @@ export function LandingShell({
     if (isPreview) e.preventDefault();
   };
 
-  const heightClass = navHeight === "compact" ? "h-14" : navHeight === "tall" ? "h-20" : "h-16";
+  const heightClass =
+    navHeight === "compact"
+      ? "h-14"
+      : navHeight === "xtall"
+        ? "h-[100px]"
+        : navHeight === "tall"
+          ? "h-20"
+          : "h-16";
   const gapClass = navGap === "compact" ? "gap-0.5" : navGap === "wide" ? "gap-3" : "gap-1.5";
   const weightClass =
     navWeight === "700" ? "font-bold" : navWeight === "600" ? "font-semibold" : "font-medium";
@@ -281,7 +457,7 @@ export function LandingShell({
   const useGradientNav = !isTransparentNow && navBgMode === "gradient" && Boolean(navBgGradientEnd);
   const effectiveBgStyle: CSSProperties = {
     backgroundColor: isTransparentNow
-      ? "transparent"
+      ? "rgba(0, 0, 0, 0.26)"
       : useGradientNav
         ? undefined
         : navBackdrop === "solid"
@@ -298,10 +474,11 @@ export function LandingShell({
             : `color-mix(in srgb, ${navBgGradientEnd} ${navBgOpacity}%, transparent)`
         })`
       : undefined,
-    color: navTextColor,
+    color: effectiveNavTextColor,
     fontFamily: navFontStack,
-    borderColor:
-      !isTransparentNow && navBorder
+    borderColor: isTransparentNow
+      ? "rgba(255, 255, 255, 0.14)"
+      : navBorder
         ? `color-mix(in srgb, ${navTextColor} 12%, transparent)`
         : "transparent",
   };
@@ -315,7 +492,7 @@ export function LandingShell({
       return {
         className: `${base} rounded-t-lg border-b-2`,
         style: {
-          color: isActive ? navActiveColor : navTextColor,
+          color: isActive ? navActiveColor : effectiveNavTextColor,
           borderBottomColor: isActive ? navActiveColor : "transparent",
         },
       };
@@ -325,7 +502,7 @@ export function LandingShell({
       return {
         className: `${base} rounded-full`,
         style: {
-          color: isActive ? navActiveColor : navTextColor,
+          color: isActive ? navActiveColor : effectiveNavTextColor,
           backgroundColor: isActive
             ? `color-mix(in srgb, ${navActiveColor} 14%, transparent)`
             : "transparent",
@@ -335,7 +512,7 @@ export function LandingShell({
 
     return {
       className: `${base} rounded-lg`,
-      style: { color: isActive ? navActiveColor : navTextColor },
+      style: { color: isActive ? navActiveColor : effectiveNavTextColor },
     };
   };
 
@@ -352,11 +529,11 @@ export function LandingShell({
           src={logoSrc}
           alt={siteName}
           style={{ height: `${logoHeight}px` }}
-          className="w-auto max-w-[160px] object-contain"
+          className="w-auto max-w-[200px] object-contain"
         />
       )}
       {(!logoSrc || !headerConfig.hideSiteName) && (
-        <span className="text-base font-bold tracking-tight" style={{ color: navTextColor }}>
+        <span className="text-base font-bold tracking-tight" style={{ color: effectiveNavTextColor }}>
           {siteName}
         </span>
       )}
@@ -548,7 +725,7 @@ export function LandingShell({
           type="button"
           onClick={() => setMobileMenuOpen(true)}
           aria-label="Mở menu"
-          style={{ color: navTextColor }}
+          style={{ color: effectiveNavTextColor }}
           className="@min-[56rem]:hidden p-2 rounded-xl hover:opacity-75 transition-opacity cursor-pointer"
         >
           <Menu className="w-5 h-5" />
@@ -561,7 +738,7 @@ export function LandingShell({
 
   return (
     <div
-      className={`@container ${isPreview ? "min-h-full relative" : "min-h-screen"} flex flex-col`}
+      className={`@container relative ${isPreview ? "min-h-full" : "min-h-screen"} flex flex-col`}
       style={{ fontFamily: "var(--font-lexend-deca), var(--font-be-vietnam-pro), sans-serif" }}
     >
       {/* TOP ANNOUNCEMENT BAR */}
@@ -701,11 +878,25 @@ export function LandingShell({
           onClick={(e) => interactive && selectSection(e, "navbar")}
           title={interactive ? "Bấm để sửa giao diện thanh Navbar" : undefined}
           className={`${
-            isSticky ? "sticky top-0 z-40" : "relative z-30"
-          } w-full border-b transition-colors duration-200 ${
-            navBackdrop !== "solid" && !isTransparentNow ? navBlurClass : ""
-          } ${shadowClass} ${sectionRing("navbar")}`}
-          style={effectiveBgStyle}
+            isHeroOverlay
+              ? heroOverlayPinned
+                ? "fixed top-0 left-0 right-0 z-40"
+                : "absolute left-0 right-0 z-40"
+              : isTransparentTopMode
+                ? isSticky
+                  ? "fixed top-0 left-0 right-0 z-40"
+                  : "absolute top-0 left-0 right-0 z-30"
+                : isSticky
+                  ? "sticky top-0 z-40"
+                  : "relative z-30"
+          } w-full border-b transition-all duration-300 ${
+            navBackdrop !== "solid" ? navBlurClass : ""
+          } ${isTransparentNow ? "" : shadowClass} ${sectionRing("navbar")}`}
+          style={
+            isHeroOverlay && !heroOverlayPinned
+              ? { ...effectiveBgStyle, top: "62vh" }
+              : effectiveBgStyle
+          }
         >
           {navLayout === "centered-logo" ? (
             <div
@@ -948,16 +1139,31 @@ export function LandingShell({
           const fs = headerConfig.footerStyle || {};
           const fLayout = fs.layout || "columns";
           const fPadClass =
-            fs.padding === "compact" ? "py-8" : fs.padding === "spacious" ? "py-16" : "py-12";
+            fs.padding === "compact"
+              ? "py-8"
+              : fs.padding === "spacious"
+                ? "pt-12 pb-10"
+                : "py-12";
           const fShowLogo = fs.showLogo !== false;
           const fBg = isSafeColor(fs.bgColor) ? fs.bgColor : "#F8F7F4";
           const fText = isSafeColor(fs.textColor) ? fs.textColor : "#111111";
           const fAccent = isSafeColor(fs.accentColor) ? fs.accentColor : "#B88A44";
           const fFontKey: FontId = fs.font && fs.font in FONT_STACKS ? fs.font : "lexend-deca";
+          const fHeadingFontKey: FontId =
+            fs.headingFont && fs.headingFont in FONT_STACKS ? fs.headingFont : fFontKey;
+          const fHeadingColor = isSafeColor(fs.headingColor) ? fs.headingColor : fAccent;
+          const fHeadingSize =
+            typeof fs.headingSize === "number" && fs.headingSize >= 12 && fs.headingSize <= 24
+              ? fs.headingSize
+              : undefined;
           const fFontSize =
             typeof fs.fontSize === "number" && fs.fontSize >= 12 && fs.fontSize <= 16
               ? fs.fontSize
               : 14;
+          const fCopyrightBg = isSafeColor(fs.copyrightBgColor) ? fs.copyrightBgColor : "";
+          const fCopyrightText = isSafeColor(fs.copyrightTextColor)
+            ? fs.copyrightTextColor
+            : "#FFFFFF";
           const fBorder = `color-mix(in srgb, ${fText} 14%, transparent)`;
           const fMuted = `color-mix(in srgb, ${fText} 72%, transparent)`;
           const cols = footerColumns.slice(0, 4);
@@ -995,7 +1201,9 @@ export function LandingShell({
               }}
             >
               <div
-                className={`max-w-[1200px] mx-auto px-5 @min-[40rem]:px-8 ${fPadClass} space-y-8`}
+                className={`${
+                  fHeadingSize ? navMaxWidthClass : "max-w-[1200px]"
+                } mx-auto px-5 @min-[40rem]:px-8 ${fPadClass} space-y-8`}
               >
                 {fShowLogo && (logoSrc || siteName) && (
                   <div
@@ -1059,116 +1267,170 @@ export function LandingShell({
                       )}
                     </div>
                   ) : (
-                    <div className={`grid grid-cols-1 gap-8 ${colGridClass}`}>
+                    <div className={`grid grid-cols-1 gap-8 @min-[44rem]:gap-10 ${colGridClass}`}>
                       {cols.map((col, idx) => (
-                        <div key={idx} className="space-y-3">
+                        <div key={idx} className={fHeadingSize ? "space-y-4" : "space-y-3"}>
                           <h3
-                            className="text-xs font-bold uppercase tracking-[0.15em]"
-                            style={{ color: fAccent }}
+                            className={
+                              fHeadingSize
+                                ? "font-bold uppercase tracking-[0.06em] !mb-8"
+                                : "text-xs font-bold uppercase tracking-[0.15em]"
+                            }
+                            style={{
+                              color: fHeadingColor,
+                              fontFamily: FONT_STACKS[fHeadingFontKey],
+                              ...(fHeadingSize ? { fontSize: `${fHeadingSize}px` } : {}),
+                            }}
                           >
                             {col.title}
                           </h3>
-                          {col.description && (
+                          {col.subheading && (
                             <p
-                              className="leading-relaxed whitespace-pre-line"
-                              style={{ color: fMuted }}
+                              className="font-bold uppercase tracking-[0.08em] leading-snug"
+                              style={{
+                                color: fHeadingColor,
+                                fontFamily: FONT_STACKS[fHeadingFontKey],
+                                fontSize: fHeadingSize ? `${Math.round(fHeadingSize * 1.25)}px` : "16px",
+                              }}
                             >
-                              {col.description}
+                              {col.subheading}
                             </p>
                           )}
-                          {col.links && col.links.length > 0 && (
-                            <ul className="space-y-2 pt-1">
-                              {col.links.map((lnk, lIdx) => (
-                                <li key={lIdx}>
-                                  {isExternalHref(lnk.href) ? (
-                                    <a
-                                      href={lnk.href}
-                                      onClick={preventInPreview}
-                                      target={isPreview ? undefined : "_blank"}
-                                      rel="noopener noreferrer"
-                                      style={{ color: fMuted }}
-                                      className="hover:underline transition-opacity hover:opacity-100"
-                                    >
-                                      {lnk.label}
-                                    </a>
-                                  ) : (
-                                    <Link
-                                      href={lnk.href}
-                                      onClick={preventInPreview}
-                                      style={{ color: fMuted }}
-                                      className="hover:underline transition-opacity hover:opacity-100"
-                                    >
-                                      {lnk.label}
-                                    </Link>
-                                  )}
-                                </li>
-                              ))}
-                            </ul>
+                          {col.type === "contact-form" ? (
+                            <FooterContactForm
+                              pageSlug={currentSlug || headerConfig.homePageSlug || "trang-chu"}
+                              formName={col.formName || col.title || "Liên hệ chân trang"}
+                              submitLabel={col.submitLabel || "GỬI ĐI"}
+                              isPreview={isPreview}
+                            />
+                          ) : (
+                            <>
+                              {col.description && (
+                                <p
+                                  className={`whitespace-pre-line ${
+                                    fHeadingSize ? "leading-[1.7] !mt-1" : "leading-[1.85] font-light"
+                                  }`}
+                                  style={{ color: fMuted }}
+                                >
+                                  {col.description}
+                                </p>
+                              )}
+                              {col.links && col.links.length > 0 && (
+                                <ul className={fHeadingSize ? "space-y-3" : "space-y-2 pt-1"}>
+                                  {col.links.map((lnk, lIdx) => (
+                                    <li key={lIdx}>
+                                      {isExternalHref(lnk.href) ? (
+                                        <a
+                                          href={lnk.href}
+                                          onClick={preventInPreview}
+                                          target={isPreview ? undefined : "_blank"}
+                                          rel="noopener noreferrer"
+                                          style={{ color: fHeadingSize ? fText : fMuted }}
+                                          className={`${
+                                            fHeadingSize ? "font-semibold" : ""
+                                          } hover:underline transition-opacity hover:opacity-75`}
+                                        >
+                                          {lnk.label}
+                                        </a>
+                                      ) : (
+                                        <Link
+                                          href={lnk.href}
+                                          onClick={preventInPreview}
+                                          style={{ color: fHeadingSize ? fText : fMuted }}
+                                          className={`${
+                                            fHeadingSize ? "font-semibold" : ""
+                                          } hover:underline transition-opacity hover:opacity-75`}
+                                        >
+                                          {lnk.label}
+                                        </Link>
+                                      )}
+                                    </li>
+                                  ))}
+                                </ul>
+                              )}
+                            </>
                           )}
                         </div>
                       ))}
                     </div>
                   ))}
 
-                <div
-                  onClick={(e) => interactive && selectSection(e, "legal")}
-                  title={interactive ? "Bấm để sửa Bản quyền & Liên kết pháp lý" : undefined}
-                  className={`pt-6 border-t flex flex-col @min-[40rem]:flex-row items-center justify-between gap-3 text-xs rounded-lg ${sectionRing("legal")}`}
-                  style={{ borderColor: fBorder, color: fMuted }}
-                >
-                  <div className="flex flex-wrap items-center justify-center @min-[40rem]:justify-start gap-x-4 gap-y-1">
-                    <span>
-                      {headerConfig.copyrightText || `© ${new Date().getFullYear()} ${siteName}`}
-                    </span>
-                    {(headerConfig.legalLinks || [])
-                      .filter((l) => l.label?.trim() && l.href?.trim())
-                      .map((l, idx) =>
-                        isExternalHref(l.href) ? (
+                {!fCopyrightBg && (
+                  <div
+                    onClick={(e) => interactive && selectSection(e, "legal")}
+                    title={interactive ? "Bấm để sửa Bản quyền & Liên kết pháp lý" : undefined}
+                    className={`pt-6 border-t flex flex-col @min-[40rem]:flex-row items-center justify-between gap-3 text-xs rounded-lg ${sectionRing("legal")}`}
+                    style={{ borderColor: fBorder, color: fMuted }}
+                  >
+                    <div className="flex flex-wrap items-center justify-center @min-[40rem]:justify-start gap-x-4 gap-y-1">
+                      <span>
+                        {headerConfig.copyrightText || `© ${new Date().getFullYear()} ${siteName}`}
+                      </span>
+                      {(headerConfig.legalLinks || [])
+                        .filter((l) => l.label?.trim() && l.href?.trim())
+                        .map((l, idx) =>
+                          isExternalHref(l.href) ? (
+                            <a
+                              key={idx}
+                              href={l.href}
+                              onClick={preventInPreview}
+                              target={isPreview ? undefined : "_blank"}
+                              rel="noopener noreferrer"
+                              className="hover:underline"
+                            >
+                              {l.label}
+                            </a>
+                          ) : (
+                            <Link
+                              key={idx}
+                              href={l.href}
+                              onClick={preventInPreview}
+                              className="hover:underline"
+                            >
+                              {l.label}
+                            </Link>
+                          )
+                        )}
+                    </div>
+                    {socialList.length === 0 ? (
+                      <span className="tracking-wider uppercase text-[11px] font-medium">
+                        {siteName}
+                      </span>
+                    ) : (
+                      <div className="flex flex-wrap items-center justify-center gap-2">
+                        {socialList.map((s) => (
                           <a
-                            key={idx}
-                            href={l.href}
+                            key={s.label}
+                            href={s.href}
                             onClick={preventInPreview}
                             target={isPreview ? undefined : "_blank"}
                             rel="noopener noreferrer"
-                            className="hover:underline"
+                            style={{ borderColor: fBorder, color: fText }}
+                            className="px-2.5 py-1 rounded-full border text-[11px] font-semibold transition-opacity hover:opacity-80"
                           >
-                            {l.label}
+                            {s.label}
                           </a>
-                        ) : (
-                          <Link
-                            key={idx}
-                            href={l.href}
-                            onClick={preventInPreview}
-                            className="hover:underline"
-                          >
-                            {l.label}
-                          </Link>
-                        )
-                      )}
+                        ))}
+                      </div>
+                    )}
                   </div>
-                  {socialList.length === 0 ? (
-                    <span className="tracking-wider uppercase text-[11px] font-medium">
-                      {siteName}
-                    </span>
-                  ) : (
-                    <div className="flex flex-wrap items-center justify-center gap-2">
-                      {socialList.map((s) => (
-                        <a
-                          key={s.label}
-                          href={s.href}
-                          onClick={preventInPreview}
-                          target={isPreview ? undefined : "_blank"}
-                          rel="noopener noreferrer"
-                          style={{ borderColor: fBorder, color: fText }}
-                          className="px-2.5 py-1 rounded-full border text-[11px] font-semibold transition-opacity hover:opacity-80"
-                        >
-                          {s.label}
-                        </a>
-                      ))}
-                    </div>
-                  )}
-                </div>
+                )}
               </div>
+
+              {fCopyrightBg && (
+                <div
+                  onClick={(e) => interactive && selectSection(e, "legal")}
+                  title={interactive ? "Bấm để sửa Bản quyền & Liên kết pháp lý" : undefined}
+                  className={`w-full py-3.5 px-4 text-center text-[11px] font-semibold uppercase tracking-[0.04em] ${sectionRing("legal")}`}
+                  style={{
+                    backgroundColor: fCopyrightBg,
+                    color: fCopyrightText,
+                    fontFamily: FONT_STACKS[fFontKey],
+                  }}
+                >
+                  {headerConfig.copyrightText || `© ${new Date().getFullYear()} ${siteName}`}
+                </div>
+              )}
             </footer>
           );
         })()}
@@ -1355,7 +1617,7 @@ export function LandingShell({
                   >
                     {renderButtonVisual(
                       zaloIconSrc,
-                      <MessageCircle className="w-4 h-4 shrink-0" />,
+                      isPill ? <MessageCircle className="w-4 h-4 shrink-0" /> : <ZaloBadgeIcon />,
                       zaloLabel,
                       !isPill
                     )}

@@ -77,13 +77,33 @@ export function HeroSectionBlock({ block, ctx }: BlockRenderProps) {
   };
 
   if (layout === "full-bg") {
+    const isFullBleed = Boolean(p.fullBleed);
+    const hideText = Boolean(p.hideText);
+    const fullBleedHeightClass =
+      p.height === "compact"
+        ? isPublic
+          ? "h-[52vh] min-h-[380px]"
+          : "h-[300px]"
+        : p.height === "tall"
+          ? isPublic
+            ? "h-screen min-h-[560px]"
+            : "h-[440px]"
+          : isPublic
+            ? "h-[72vh] min-h-[460px]"
+            : "h-[360px]";
+
     return (
       <section
         id={p.anchorId || undefined}
-        className={`relative overflow-hidden rounded-3xl px-6 @min-[48rem]:px-14 text-center ${heightClass}`}
+        className={`relative overflow-hidden ${
+          isFullBleed
+            ? `w-full flex items-center justify-center ${fullBleedHeightClass}`
+            : `rounded-3xl px-6 @min-[48rem]:px-14 text-center ${heightClass}`
+        }`}
         style={{
           backgroundColor: "#111111",
           color: "#FFFFFF",
+          ...(isFullBleed && p.height === "tall" && isPublic ? { height: "100vh" } : {}),
         }}
       >
         {videoSrc ? (
@@ -100,34 +120,36 @@ export function HeroSectionBlock({ block, ctx }: BlockRenderProps) {
           /* eslint-disable-next-line @next/next/no-img-element */
           <img src={imgSrc} alt={title} className="absolute inset-0 w-full h-full object-cover" />
         ) : null}
-        {(videoSrc || imgSrc) && (
+        {(videoSrc || imgSrc) && overlayOpacity > 0 && (
           <div
             className="absolute inset-0"
             style={{ backgroundColor: `rgba(0, 0, 0, ${overlayOpacity / 100})` }}
           />
         )}
-        <div className="relative z-10 max-w-3xl mx-auto space-y-5">
-          {eyebrow && (
-            <p
-              className="text-xs font-semibold uppercase tracking-[0.2em]"
-              style={{ color: "var(--gp-accent)" }}
+        {!hideText && (
+          <div className="relative z-10 max-w-3xl mx-auto px-6 space-y-5 text-center">
+            {eyebrow && (
+              <p
+                className="text-xs font-semibold uppercase tracking-[0.2em]"
+                style={{ color: "var(--gp-accent)" }}
+              >
+                {eyebrow}
+              </p>
+            )}
+            <h1
+              className="text-3xl @min-[48rem]:text-5xl font-bold leading-tight tracking-tight"
+              style={{ fontFamily: "var(--gp-font-heading)" }}
             >
-              {eyebrow}
-            </p>
-          )}
-          <h1
-            className="text-3xl @min-[48rem]:text-5xl font-bold leading-tight tracking-tight"
-            style={{ fontFamily: "var(--gp-font-heading)" }}
-          >
-            {title}
-          </h1>
-          {subtitle && (
-            <p className="text-sm @min-[48rem]:text-lg text-white/85 leading-relaxed max-w-2xl mx-auto whitespace-pre-line">
-              {subtitle}
-            </p>
-          )}
-          {renderCtas(true, true)}
-        </div>
+              {title}
+            </h1>
+            {subtitle && (
+              <p className="text-sm @min-[48rem]:text-lg text-white/85 leading-relaxed max-w-2xl mx-auto whitespace-pre-line">
+                {subtitle}
+              </p>
+            )}
+            {renderCtas(true, true)}
+          </div>
+        )}
       </section>
     );
   }

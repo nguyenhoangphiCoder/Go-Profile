@@ -9,7 +9,7 @@ import { getBlockDefinition } from "./blocks/registry";
 import { BlockFrame, readBlockStyle } from "./block-frame";
 import "./renderer.css";
 import { tint } from "./primitives";
-import type { PageKind } from "@/features/pages/types";
+import type { HeroSectionBlockPayload, PageKind } from "@/features/pages/types";
 import type { PublicBranchItem } from "@/features/branches/types";
 import type { RenderBlock, RenderContext, RenderMode } from "./types";
 
@@ -60,6 +60,12 @@ export function PageRenderer({
   onSelectBlock,
 }: PageRendererProps) {
   const isLanding = pageKind === "landing";
+  const isFullBleedLanding =
+    isLanding &&
+    blocks.length > 0 &&
+    blocks.every(
+      (b) => b.type === "hero_section" && Boolean((b.payload as HeroSectionBlockPayload).fullBleed)
+    );
   const selectable = mode === "preview" && Boolean(onSelectBlock);
   const tokens = resolveThemeTokens(theme);
   const variant = isLanding ? "standard" : tokens.layout;
@@ -84,7 +90,9 @@ export function PageRenderer({
 
   return (
     <div
-      className={`${mode === "public" ? "min-h-screen" : "min-h-full"} w-full relative select-none`}
+      className={`${
+        isFullBleedLanding ? "" : mode === "public" ? "min-h-screen" : "min-h-full"
+      } w-full relative select-none`}
       style={rootStyle}
     >
       {variant === "beacons-portrait" && (
@@ -109,20 +117,24 @@ export function PageRenderer({
       <div className="@container relative z-10 w-full">
         <div
           className={`w-full flex flex-col items-center justify-start ${
-            isLanding
-              ? "py-6 @min-[48rem]:py-12 px-4 @min-[48rem]:px-8"
-              : isAnyBeacons
-                ? "py-4 @min-[40rem]:py-10 px-3 @min-[40rem]:px-4"
-                : "py-8 @min-[40rem]:py-14 px-4 @min-[40rem]:px-6"
+            isFullBleedLanding
+              ? "p-0"
+              : isLanding
+                ? "py-6 @min-[48rem]:py-12 px-4 @min-[48rem]:px-8"
+                : isAnyBeacons
+                  ? "py-4 @min-[40rem]:py-10 px-3 @min-[40rem]:px-4"
+                  : "py-8 @min-[40rem]:py-14 px-4 @min-[40rem]:px-6"
           }`}
         >
           <main
             className={
-              isLanding
-                ? "w-full max-w-[1200px] mx-auto flex flex-col gap-6 @min-[48rem]:gap-10"
-                : isAnyBeacons
-                  ? "w-full max-w-[680px] @min-[40rem]:max-w-[720px] mx-auto bg-[#101010] text-white rounded-[28px] @min-[40rem]:rounded-[36px] p-4 @min-[40rem]:p-7 pb-10 @min-[40rem]:pb-12 border border-white/10 my-4 @min-[40rem]:my-8 relative z-10 flex flex-col gap-6"
-                  : "w-full max-w-(--gp-max-w) mx-auto flex flex-col"
+              isFullBleedLanding
+                ? "w-full flex flex-col"
+                : isLanding
+                  ? "w-full max-w-[1200px] mx-auto flex flex-col gap-6 @min-[48rem]:gap-10"
+                  : isAnyBeacons
+                    ? "w-full max-w-[680px] @min-[40rem]:max-w-[720px] mx-auto bg-[#101010] text-white rounded-[28px] @min-[40rem]:rounded-[36px] p-4 @min-[40rem]:p-7 pb-10 @min-[40rem]:pb-12 border border-white/10 my-4 @min-[40rem]:my-8 relative z-10 flex flex-col gap-6"
+                    : "w-full max-w-(--gp-max-w) mx-auto flex flex-col"
             }
             style={
               isAnyBeacons

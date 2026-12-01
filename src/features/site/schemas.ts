@@ -91,6 +91,12 @@ export const siteFooterStyleSchema = z
     accentColor: optColorSchema,
     font: z.enum(FONT_IDS).optional().default("lexend-deca"),
     fontSize: z.number().int().min(12).max(16).optional().default(14),
+    headingFont: z.enum(FONT_IDS).optional(),
+    headingSize: z.number().int().min(12).max(24).optional(),
+    headingColor: optColorSchema,
+    copyrightBgColor: optColorSchema,
+    copyrightTextColor: optColorSchema,
+    copyrightCentered: z.boolean().optional(),
   })
   .optional()
   .default({
@@ -102,6 +108,9 @@ export const siteFooterStyleSchema = z
     accentColor: "",
     font: "lexend-deca",
     fontSize: 14,
+    headingColor: "",
+    copyrightBgColor: "",
+    copyrightTextColor: "",
   });
 
 export const siteLeadNotificationsSchema = z
@@ -133,9 +142,10 @@ export const siteHeaderConfigSchema = z.object({
     .enum(["classic", "left", "centered-logo", "floating-pill"])
     .optional()
     .default("classic"),
-  navMaxWidth: z.enum(["compact", "default", "wide", "full"]).optional().default("default"),
-  navHeight: z.enum(["compact", "default", "tall"]).optional().default("default"),
-  logoHeight: z.number().int().min(24).max(56).optional().default(36),
+  navPosition: z.enum(["top", "hero-overlay"]).optional().default("top"),
+  navMaxWidth: z.enum(["compact", "default", "wide", "xl", "full"]).optional().default("default"),
+  navHeight: z.enum(["compact", "default", "tall", "xtall"]).optional().default("default"),
+  logoHeight: z.number().int().min(24).max(96).optional().default(36),
   navGap: z.enum(["compact", "normal", "wide"]).optional().default("normal"),
   navFont: z.enum(FONT_IDS).optional().default("lexend-deca"),
   navFontSize: z.number().int().min(11).max(20).optional().default(13),
@@ -221,8 +231,12 @@ export const siteFooterLinkSchema = z.object({
 
 export const siteFooterColumnSchema = z.object({
   title: z.string().trim().min(1, "Tiêu đề cột không được để trống").max(80),
+  subheading: z.string().trim().max(120).optional().default(""),
   description: z.string().trim().max(400).optional().default(""),
   links: z.array(siteFooterLinkSchema).max(12).optional().default([]),
+  type: z.enum(["default", "contact-form"]).optional().default("default"),
+  submitLabel: z.string().trim().max(40).optional().default(""),
+  formName: z.string().trim().max(80).optional().default(""),
 });
 
 const optImageUrlSchema = z

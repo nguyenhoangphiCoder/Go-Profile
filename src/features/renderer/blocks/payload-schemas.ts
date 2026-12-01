@@ -197,6 +197,8 @@ export const BLOCK_PAYLOAD_SCHEMAS: Record<BlockType, z.ZodType<Record<string, u
     videoUrl: optUrl,
     overlayOpacity: z.number().int().min(0).max(85).nullish(),
     height: z.enum(["compact", "default", "tall"]).nullish(),
+    fullBleed: z.boolean().nullish(),
+    hideText: z.boolean().nullish(),
     primaryCtaLabel: optText(60),
     primaryCtaHref: optUrl,
     secondaryCtaLabel: optText(60),

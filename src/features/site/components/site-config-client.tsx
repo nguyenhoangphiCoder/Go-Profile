@@ -1929,6 +1929,7 @@ export function SiteConfigClient({ initialData }: SiteConfigClientProps) {
                             { value: "compact", label: "Gọn (1024px)" },
                             { value: "default", label: "Chuẩn (1200px)" },
                             { value: "wide", label: "Rộng (1440px)" },
+                            { value: "xl", label: "Rất rộng (1600px)" },
                             { value: "full", label: "Tràn viền (100%)" },
                           ]}
                         />
@@ -1945,6 +1946,7 @@ export function SiteConfigClient({ initialData }: SiteConfigClientProps) {
                             { value: "compact", label: "Gọn (56px)" },
                             { value: "default", label: "Chuẩn (64px)" },
                             { value: "tall", label: "Thoáng (80px)" },
+                            { value: "xtall", label: "Rất thoáng (100px)" },
                           ]}
                         />
                       </div>
@@ -1955,7 +1957,7 @@ export function SiteConfigClient({ initialData }: SiteConfigClientProps) {
                         <input
                           type="range"
                           min={24}
-                          max={56}
+                          max={96}
                           step={2}
                           disabled={!canEdit}
                           value={logoHeight}
@@ -1983,7 +1985,7 @@ export function SiteConfigClient({ initialData }: SiteConfigClientProps) {
                           options={[
                             { value: "glass", label: "Kính mờ (Glass)" },
                             { value: "solid", label: "Nền đặc 100%" },
-                            { value: "transparent-top", label: "Trong suốt đầu trang" },
+                            { value: "transparent-top", label: "Trong suốt đầu trang (đổi nền khi cuộn)" },
                           ]}
                         />
                       </div>

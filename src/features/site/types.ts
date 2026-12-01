@@ -23,13 +23,14 @@ export interface SiteLeadNotificationsConfig {
 }
 
 export type SiteNavLayout = "classic" | "left" | "centered-logo" | "floating-pill";
-export type SiteNavHeight = "compact" | "default" | "tall";
+export type SiteNavPosition = "top" | "hero-overlay";
+export type SiteNavHeight = "compact" | "default" | "tall" | "xtall";
 export type SiteNavGap = "compact" | "normal" | "wide";
 export type SiteNavWeight = "500" | "600" | "700";
 export type SiteNavActiveStyle = "text" | "underline" | "pill";
 export type SiteNavBackdrop = "glass" | "solid" | "transparent-top";
 export type SiteNavShadow = "none" | "sm" | "md";
-export type SiteNavMaxWidth = "compact" | "default" | "wide" | "full";
+export type SiteNavMaxWidth = "compact" | "default" | "wide" | "xl" | "full";
 export type SiteNavBgMode = "solid-color" | "gradient";
 export type SiteNavBlur = "none" | "sm" | "md" | "lg";
 export type SiteNavLetterSpacing = "normal" | "wide" | "wider";
@@ -54,6 +55,12 @@ export interface SiteFooterStyle {
   accentColor?: string;
   font?: FontId;
   fontSize?: number;
+  headingFont?: FontId;
+  headingSize?: number;
+  headingColor?: string;
+  copyrightBgColor?: string;
+  copyrightTextColor?: string;
+  copyrightCentered?: boolean;
 }
 
 export interface SiteHeaderConfig {
@@ -62,6 +69,7 @@ export interface SiteHeaderConfig {
   homePageSlug?: string;
   // Bố cục & Kích thước
   navLayout?: SiteNavLayout;
+  navPosition?: SiteNavPosition;
   navMaxWidth?: SiteNavMaxWidth;
   navHeight?: SiteNavHeight;
   logoHeight?: number;
@@ -131,8 +139,12 @@ export interface SiteFooterLink {
 
 export interface SiteFooterColumn {
   title: string;
+  subheading?: string;
   description?: string;
   links?: SiteFooterLink[];
+  type?: "default" | "contact-form";
+  submitLabel?: string;
+  formName?: string;
 }
 
 export type SiteFloatingButtonIcon =

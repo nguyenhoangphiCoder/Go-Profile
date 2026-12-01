@@ -132,6 +132,10 @@ export interface HeroSectionBlockPayload {
   videoUrl?: string;
   overlayOpacity?: number;
   height?: "compact" | "default" | "tall";
+  /** Hiển thị tràn toàn bộ chiều ngang màn hình (không bo góc, không đệm khung). */
+  fullBleed?: boolean;
+  /** Ẩn lớp chữ phủ trên ảnh/video (chỉ hiển thị media thuần như slider trang chủ). */
+  hideText?: boolean;
   primaryCtaLabel?: string;
   primaryCtaHref?: string;
   secondaryCtaLabel?: string;
