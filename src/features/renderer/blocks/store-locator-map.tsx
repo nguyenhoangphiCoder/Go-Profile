@@ -187,11 +187,30 @@ export function StoreLocatorMap({
       const popupEl = document.createElement("div");
       popupEl.style.cssText =
         "min-width:215px;max-width:265px;font-family:var(--font-open-sans),var(--font-lexend-deca),sans-serif;";
+      const amenityBadges = [
+        b.has_ac === true
+          ? `<span style="display:inline-block;padding:2px 6px;font-size:10px;font-weight:600;background:#f0f9ff;color:#0369a1;border:1px solid #bae6fd;">❄ Có máy lạnh</span>`
+          : b.has_ac === false
+            ? `<span style="display:inline-block;padding:2px 6px;font-size:10px;font-weight:600;background:#f4f4f5;color:#52525b;border:1px solid #e4e4e7;">Không máy lạnh</span>`
+            : "",
+        b.has_car_parking === true
+          ? `<span style="display:inline-block;padding:2px 6px;font-size:10px;font-weight:600;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;">🚗 Đậu xe hơi</span>`
+          : b.has_car_parking === false
+            ? `<span style="display:inline-block;padding:2px 6px;font-size:10px;font-weight:600;background:#f4f4f5;color:#52525b;border:1px solid #e4e4e7;">Không đậu xe hơi</span>`
+            : "",
+        b.note?.trim()
+          ? `<span style="display:inline-block;padding:2px 6px;font-size:10px;font-weight:600;background:#fffbeb;color:#92400e;border:1px solid #fde68a;">${escapeHtml(b.note.trim())}</span>`
+          : "",
+      ]
+        .filter(Boolean)
+        .join("");
+
       popupEl.innerHTML = `
         <div style="font-weight:700;font-size:13px;color:#000000;text-transform:uppercase;margin-bottom:5px;line-height:1.35;">${escapeHtml(b.name)}</div>
         <div style="font-size:12px;color:#444444;line-height:1.45;margin-bottom:3px;"><strong>Địa chỉ:</strong> ${escapeHtml(b.address)}</div>
         ${b.phone ? `<div style="font-size:12px;color:#444444;margin-bottom:2px;"><strong>SĐT:</strong> ${escapeHtml(b.phone)}</div>` : ""}
-        ${b.hours ? `<div style="font-size:12px;color:#444444;margin-bottom:8px;"><strong>Giờ mở cửa:</strong> ${escapeHtml(b.hours)}</div>` : ""}
+        ${b.hours ? `<div style="font-size:12px;color:#444444;margin-bottom:6px;"><strong>Giờ mở cửa:</strong> ${escapeHtml(b.hours)}</div>` : ""}
+        ${amenityBadges ? `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px;">${amenityBadges}</div>` : ""}
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px;">
           ${enableInMapRouting ? `<button type="button" data-route-btn="1" style="background:#111111;color:#ffffff;border:none;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;">Tìm đường ngay</button>` : ""}
           <a href="${mapsHref}" target="_blank" rel="noopener noreferrer" style="font-size:12px;font-weight:700;color:#b7985b;text-decoration:underline;">Google Map →</a>

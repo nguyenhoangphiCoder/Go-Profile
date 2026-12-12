@@ -10,6 +10,9 @@ export interface BranchItem {
   lat: number | null;
   lng: number | null;
   mapsUrl: string | null;
+  hasAc?: boolean | null;
+  hasCarParking?: boolean | null;
+  note?: string | null;
   position: number;
   isActive: boolean;
   updatedAt: string;
@@ -27,6 +30,9 @@ export interface PublicBranchItem {
   lat?: number | null;
   lng?: number | null;
   maps_url?: string | null;
+  has_ac?: boolean | null;
+  has_car_parking?: boolean | null;
+  note?: string | null;
   position: number;
 }
 

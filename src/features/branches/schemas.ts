@@ -44,6 +44,9 @@ export const branchInputSchema = z.object({
     )
     .optional()
     .nullable(),
+  hasAc: z.boolean().nullable().optional(),
+  hasCarParking: z.boolean().nullable().optional(),
+  note: z.string().trim().max(200, "Ghi chú tối đa 200 ký tự").optional().nullable(),
   isActive: z.boolean().optional().default(true),
 });
 

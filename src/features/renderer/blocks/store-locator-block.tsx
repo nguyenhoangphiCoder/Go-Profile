@@ -18,11 +18,16 @@ import {
   ChevronUp,
   Crosshair,
   ExternalLink,
+  Snowflake,
+  Wind,
+  Ban,
+  Info,
 } from "lucide-react";
 import type { StoreLocatorBlockPayload } from "@/features/pages/types";
+import type { PublicBranchItem } from "@/features/branches/types";
 import type { DirectionsResponseDTO } from "@/app/api/directions/route";
 import { normalizeViSearch } from "@/features/branches/geo-utils";
-import { PhoneActionButton } from "../phone-action-sheet";
+import { PhoneActionButton, parsePhoneTarget, resolveZaloHref } from "../phone-action-sheet";
 import type { BlockRenderProps } from "../types";
 
 const StoreLocatorMap = dynamic(
@@ -59,6 +64,111 @@ function formatDuration(seconds: number): string {
   const h = Math.floor(mins / 60);
   const m = mins % 60;
   return m > 0 ? `${h} giờ ${m} phút` : `${h} giờ`;
+}
+
+function ZaloMiniIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" aria-hidden="true">
+      <text
+        x="12"
+        y="15.5"
+        textAnchor="middle"
+        fill="#FFFFFF"
+        fontSize="8.5"
+        fontWeight="800"
+        fontFamily="Arial, sans-serif"
+      >
+        Zalo
+      </text>
+    </svg>
+  );
+}
+
+function renderInlinePhoneIcons(phone: string, branchName: string, isPublic: boolean) {
+  const parsed = parsePhoneTarget(`tel:${phone}`);
+  const zaloHref = resolveZaloHref(parsed?.zaloNumber || phone);
+  if (!isPublic) return null;
+
+  return (
+    <span className="inline-flex items-center gap-1.5 ml-2 align-middle" onClick={(e) => e.stopPropagation()}>
+      <PhoneActionButton
+        targetUrl={`tel:${phone}`}
+        label={branchName}
+        title={`Gọi ${phone}`}
+        className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#b7985b] text-white hover:opacity-85 transition-opacity cursor-pointer"
+      >
+        <Phone className="w-3 h-3" />
+      </PhoneActionButton>
+      {zaloHref && (
+        <a
+          href={zaloHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={`Nhắn Zalo ${phone}`}
+          aria-label={`Nhắn Zalo ${branchName}`}
+          className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#0068FF] text-white hover:opacity-85 transition-opacity"
+        >
+          <ZaloMiniIcon />
+        </a>
+      )}
+    </span>
+  );
+}
+
+function renderAmenityBadges(b: PublicBranchItem, isClassic: boolean) {
+  const hasAny =
+    b.has_ac !== null && b.has_ac !== undefined
+      ? true
+      : b.has_car_parking !== null && b.has_car_parking !== undefined
+        ? true
+        : Boolean(b.note?.trim());
+  if (!hasAny) return null;
+
+  const pill = isClassic ? "rounded-none" : "rounded-full";
+  return (
+    <div className="flex flex-wrap items-center gap-1.5 pt-1">
+      {b.has_ac === true && (
+        <span
+          className={`inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium border bg-sky-50 text-sky-700 border-sky-200 ${pill}`}
+        >
+          <Snowflake className="w-3 h-3 shrink-0" />
+          <span>Có máy lạnh</span>
+        </span>
+      )}
+      {b.has_ac === false && (
+        <span
+          className={`inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium border bg-zinc-100 text-zinc-600 border-zinc-200 ${pill}`}
+        >
+          <Wind className="w-3 h-3 shrink-0" />
+          <span>Không máy lạnh</span>
+        </span>
+      )}
+      {b.has_car_parking === true && (
+        <span
+          className={`inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium border bg-emerald-50 text-emerald-700 border-emerald-200 ${pill}`}
+        >
+          <Car className="w-3 h-3 shrink-0" />
+          <span>Có đậu xe hơi</span>
+        </span>
+      )}
+      {b.has_car_parking === false && (
+        <span
+          className={`inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium border bg-zinc-100 text-zinc-600 border-zinc-200 ${pill}`}
+        >
+          <Ban className="w-3 h-3 shrink-0" />
+          <span>Không đậu xe hơi</span>
+        </span>
+      )}
+      {b.note?.trim() && (
+        <span
+          className={`inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium border bg-amber-50 text-amber-800 border-amber-200 ${pill}`}
+        >
+          <Info className="w-3 h-3 shrink-0" />
+          <span>{b.note.trim()}</span>
+        </span>
+      )}
+    </div>
+  );
 }
 
 export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
@@ -684,9 +794,12 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
                   </p>
 
                   {showPhone && b.phone && (
-                    <p className="text-[13px] text-[#666666] leading-[1.5]">
-                      <span className="font-semibold text-[#333333]">Số điện thoại: </span>
-                      {b.phone}
+                    <p className="text-[13px] text-[#666666] leading-[1.6] flex items-center flex-wrap">
+                      <span>
+                        <span className="font-semibold text-[#333333]">Số điện thoại: </span>
+                        {b.phone}
+                      </span>
+                      {renderInlinePhoneIcons(b.phone, b.name, ctx.mode === "public")}
                     </p>
                   )}
 
@@ -697,7 +810,9 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
                     </p>
                   )}
 
-                  {(showDirections || (showPhone && b.phone && ctx.mode === "public")) && (
+                  {renderAmenityBadges(b, true)}
+
+                  {showDirections && (
                     <div
                       className="flex flex-wrap items-center gap-3 pt-1.5"
                       onClick={(e) => e.stopPropagation()}
@@ -716,26 +831,15 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
                           <span>{isRoutingHere ? "Đang chỉ đường" : "Tìm đường"}</span>
                         </button>
                       )}
-                      {showDirections && (
-                        <a
-                          href={ctx.mode === "public" ? getMapsHref(b) : undefined}
-                          onClick={ctx.mode === "public" ? undefined : (e) => e.preventDefault()}
-                          target={ctx.mode === "public" ? "_blank" : undefined}
-                          rel="noopener noreferrer"
-                          className="text-[12px] font-bold text-[#333333] hover:text-[#b7985b] underline-offset-4 hover:underline transition-colors"
-                        >
-                          Đến Google Map
-                        </a>
-                      )}
-                      {showPhone && b.phone && ctx.mode === "public" && (
-                        <PhoneActionButton
-                          targetUrl={`tel:${b.phone}`}
-                          label={b.name}
-                          className="text-[12px] font-semibold text-[#b7985b] hover:underline cursor-pointer"
-                        >
-                          Gọi / Zalo
-                        </PhoneActionButton>
-                      )}
+                      <a
+                        href={ctx.mode === "public" ? getMapsHref(b) : undefined}
+                        onClick={ctx.mode === "public" ? undefined : (e) => e.preventDefault()}
+                        target={ctx.mode === "public" ? "_blank" : undefined}
+                        rel="noopener noreferrer"
+                        className="text-[12px] font-bold text-[#333333] hover:text-[#b7985b] underline-offset-4 hover:underline transition-colors"
+                      >
+                        Đến Google Map
+                      </a>
                     </div>
                   )}
                 </div>
@@ -778,6 +882,14 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
                 <span>{b.address}</span>
               </p>
 
+              {showPhone && b.phone && (
+                <p className="text-[11px] text-zinc-600 flex items-center flex-wrap gap-1">
+                  <Phone className="w-3.5 h-3.5 opacity-70" />
+                  <span>{b.phone}</span>
+                  {renderInlinePhoneIcons(b.phone, b.name, ctx.mode === "public")}
+                </p>
+              )}
+
               {showHours && b.hours && (
                 <p className="text-[11px] text-zinc-500 flex items-center gap-1.5">
                   <Clock className="w-3.5 h-3.5 opacity-70" />
@@ -785,7 +897,9 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
                 </p>
               )}
 
-              {(showDirections || (showPhone && b.phone && ctx.mode === "public")) && (
+              {renderAmenityBadges(b, false)}
+
+              {showDirections && (
                 <div
                   className="flex flex-wrap items-center gap-2 pt-1"
                   onClick={(e) => e.stopPropagation()}
@@ -804,27 +918,15 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
                       <span>{isRoutingHere ? "Đang chỉ đường" : "Tìm đường"}</span>
                     </button>
                   )}
-                  {showDirections && (
-                    <a
-                      href={ctx.mode === "public" ? getMapsHref(b) : undefined}
-                      onClick={ctx.mode === "public" ? undefined : (e) => e.preventDefault()}
-                      target={ctx.mode === "public" ? "_blank" : undefined}
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-300 bg-white text-[#111111] text-[11px] font-semibold hover:bg-zinc-50 transition-colors"
-                    >
-                      <span>Google Maps</span>
-                    </a>
-                  )}
-                  {showPhone && b.phone && ctx.mode === "public" && (
-                    <PhoneActionButton
-                      targetUrl={`tel:${b.phone}`}
-                      label={b.name}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-300 bg-white text-[#111111] text-[11px] font-semibold hover:bg-zinc-50 transition-colors"
-                    >
-                      <Phone className="w-3 h-3 text-[#B88A44]" />
-                      <span>Gọi / Zalo</span>
-                    </PhoneActionButton>
-                  )}
+                  <a
+                    href={ctx.mode === "public" ? getMapsHref(b) : undefined}
+                    onClick={ctx.mode === "public" ? undefined : (e) => e.preventDefault()}
+                    target={ctx.mode === "public" ? "_blank" : undefined}
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-300 bg-white text-[#111111] text-[11px] font-semibold hover:bg-zinc-50 transition-colors"
+                  >
+                    <span>Google Maps</span>
+                  </a>
                 </div>
               )}
             </div>

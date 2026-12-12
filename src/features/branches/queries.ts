@@ -16,6 +16,9 @@ interface BranchRow {
   lat: number | null;
   lng: number | null;
   maps_url: string | null;
+  has_ac?: boolean | null;
+  has_car_parking?: boolean | null;
+  note?: string | null;
   position: number;
   is_active: boolean;
   updated_at: string;
@@ -25,15 +28,30 @@ export async function getBranchesList(): Promise<BranchItem[]> {
   const { workspace } = await requireWorkspace();
   const supabase = await createSupabaseServerClient();
 
-  const { data, error } = await supabase
+  let { data, error } = await supabase
     .from("branches")
     .select(
-      "id, code, name, address, district, city, phone, hours, lat, lng, maps_url, position, is_active, updated_at"
+      "id, code, name, address, district, city, phone, hours, lat, lng, maps_url, has_ac, has_car_parking, note, position, is_active, updated_at"
     )
     .eq("workspace_id", workspace.id)
     .is("archived_at", null)
     .order("position", { ascending: true })
     .order("name", { ascending: true });
+
+  // Fallback an toàn nếu DB chưa chạy migration thêm 3 cột tiện ích
+  if (error && /has_ac|has_car_parking|note/i.test(error.message || "")) {
+    const fallback = await supabase
+      .from("branches")
+      .select(
+        "id, code, name, address, district, city, phone, hours, lat, lng, maps_url, position, is_active, updated_at"
+      )
+      .eq("workspace_id", workspace.id)
+      .is("archived_at", null)
+      .order("position", { ascending: true })
+      .order("name", { ascending: true });
+    data = fallback.data as typeof data;
+    error = fallback.error;
+  }
 
   if (error) {
     console.error("Lỗi tải danh sách chi nhánh:", error.message || error);
@@ -52,6 +70,9 @@ export async function getBranchesList(): Promise<BranchItem[]> {
     lat: b.lat,
     lng: b.lng,
     mapsUrl: b.maps_url,
+    hasAc: b.has_ac ?? null,
+    hasCarParking: b.has_car_parking ?? null,
+    note: b.note ?? null,
     position: b.position,
     isActive: b.is_active,
     updatedAt: b.updated_at,

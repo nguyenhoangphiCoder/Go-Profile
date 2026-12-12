@@ -90,6 +90,9 @@ export async function createBranchAction(input: BranchFormInput) {
       lat: coords.lat,
       lng: coords.lng,
       maps_url: parsed.data.mapsUrl || null,
+      has_ac: parsed.data.hasAc ?? null,
+      has_car_parking: parsed.data.hasCarParking ?? null,
+      note: parsed.data.note || null,
       position: nextPos,
       is_active: parsed.data.isActive,
     })
@@ -136,6 +139,9 @@ export async function updateBranchAction(input: UpdateBranchInput) {
       lat: coords.lat,
       lng: coords.lng,
       maps_url: parsed.data.mapsUrl || null,
+      has_ac: parsed.data.hasAc ?? null,
+      has_car_parking: parsed.data.hasCarParking ?? null,
+      note: parsed.data.note || null,
       is_active: parsed.data.isActive,
     })
     .eq("id", parsed.data.id)
