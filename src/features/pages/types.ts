@@ -115,8 +115,16 @@ export interface StoreLocatorBlockPayload {
   anchorId?: string;
   title?: string;
   subtitle?: string;
+  cardStyle?: "classic" | "modern";
+  splitRatio?: "60-40" | "50-50";
+  heightPx?: number;
+  searchPlaceholder?: string;
   showSearch?: boolean;
   showDistrictFilter?: boolean;
+  showPhone?: boolean;
+  showHours?: boolean;
+  showDirections?: boolean;
+  showNearbyButton?: boolean;
   defaultZoom?: number;
   pinIconUrl?: string;
   mapStyle?: "standard" | "satellite" | "hybrid";
@@ -136,6 +144,8 @@ export interface HeroSectionBlockPayload {
   fullBleed?: boolean;
   /** Ẩn lớp chữ phủ trên ảnh/video (chỉ hiển thị media thuần như slider trang chủ). */
   hideText?: boolean;
+  /** Màu nền bảng chữ khi dùng bố cục chia đôi tràn viền (mặc định #555859). */
+  panelBgColor?: string;
   primaryCtaLabel?: string;
   primaryCtaHref?: string;
   secondaryCtaLabel?: string;
@@ -213,6 +223,7 @@ export interface ProductGridItem {
   name: string;
   category?: string;
   price?: string;
+  priceL?: string;
   description?: string;
   badge?: string;
   mediaId?: string;
@@ -222,8 +233,14 @@ export interface ProductGridItem {
 
 export interface ProductGridBlockPayload {
   anchorId?: string;
+  layout?: "grid" | "menu-board";
+  eyebrow?: string;
   title?: string;
   subtitle?: string;
+  backgroundImageUrl?: string;
+  col1Label?: string;
+  col2Label?: string;
+  categoryImages?: Record<string, string>;
   categories?: string[];
   items?: ProductGridItem[];
 }

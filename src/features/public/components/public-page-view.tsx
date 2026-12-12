@@ -13,6 +13,14 @@ export function PublicPageView({ page, branches }: PublicPageViewProps) {
   const isLanding = page.page_kind === "landing";
   const useSiteShell = isLanding && page.seo?.showSiteShell !== false && Boolean(page.site_shell);
 
+  const renderBlocks = fromPublicBlocks(page.blocks);
+  const firstBlock = renderBlocks[0];
+  const hasFullBleedHero =
+    (firstBlock?.type === "hero_section" &&
+      Boolean((firstBlock.payload as { fullBleed?: boolean } | undefined)?.fullBleed)) ||
+    (firstBlock?.type === "product_grid" &&
+      (firstBlock.payload as { layout?: string } | undefined)?.layout === "menu-board");
+
   const content = (
     <PageRenderer
       mode="public"
@@ -21,7 +29,7 @@ export function PublicPageView({ page, branches }: PublicPageViewProps) {
       branches={branches}
       title={page.title || ""}
       theme={page.theme}
-      blocks={fromPublicBlocks(page.blocks)}
+      blocks={renderBlocks}
       showFooterBadge={useSiteShell ? false : page.seo?.showFooterBadge}
       footerBadgeText={page.seo?.footerBadgeText}
     />
@@ -29,7 +37,11 @@ export function PublicPageView({ page, branches }: PublicPageViewProps) {
 
   if (useSiteShell && page.site_shell) {
     return (
-      <LandingShell siteShell={page.site_shell} currentSlug={page.slug}>
+      <LandingShell
+        siteShell={page.site_shell}
+        currentSlug={page.slug}
+        hasFullBleedHero={hasFullBleedHero}
+      >
         {content}
       </LandingShell>
     );

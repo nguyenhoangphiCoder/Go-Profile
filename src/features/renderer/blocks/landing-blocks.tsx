@@ -399,7 +399,21 @@ export function PricingTableBlock({ block }: BlockRenderProps) {
   );
 }
 
-/** 6. Lưới sản phẩm / Menu có lọc nhóm (Product Grid) */
+/** 6. Lưới sản phẩm / Menu có lọc nhóm (Product Grid & Menu Board) */
+function renderMenuPrice(raw?: string) {
+  const txt = (raw || "").trim();
+  if (!txt) return null;
+  if (txt.endsWith("*")) {
+    return (
+      <>
+        <span>{txt.slice(0, -1).trim()}</span>
+        <span className="text-[#c0392b] font-bold ml-0.5">*</span>
+      </>
+    );
+  }
+  return txt;
+}
+
 export function ProductGridBlock({ block, ctx }: BlockRenderProps) {
   const p = block.payload as ProductGridBlockPayload;
   const items = (p.items || []).filter((it) => it.name?.trim());
@@ -408,6 +422,153 @@ export function ProductGridBlock({ block, ctx }: BlockRenderProps) {
   const isPublic = ctx.mode === "public";
 
   if (items.length === 0) return null;
+
+  if (p.layout === "menu-board") {
+    const bgSrc = resolveMediaUrl(p.backgroundImageUrl);
+    const col1Label = p.col1Label?.trim() || "Size M";
+    const col2Label = p.col2Label?.trim() || "Size L";
+    const catImages = p.categoryImages || {};
+
+    // Gom món theo đúng thứ tự danh mục (ưu tiên p.categories, sau đó các nhóm phát sinh)
+    const orderedCats = [...categories];
+    for (const it of items) {
+      const c = (it.category || "").trim();
+      if (c && !orderedCats.includes(c)) orderedCats.push(c);
+    }
+    if (orderedCats.length === 0) orderedCats.push("MENU");
+
+    return (
+      <section
+        id={p.anchorId || undefined}
+        className="relative w-full pt-[128px] pb-16 @min-[48rem]:pt-[148px] @min-[48rem]:pb-20 px-4 @min-[48rem]:px-6 scroll-mt-24 overflow-hidden"
+        style={
+          bgSrc
+            ? {
+                backgroundImage: `url(${bgSrc})`,
+                backgroundSize: "cover",
+                backgroundPosition: "center",
+                backgroundAttachment: isPublic ? "fixed" : "scroll",
+              }
+            : { backgroundColor: "#2a2018" }
+        }
+      >
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{ backgroundColor: "rgba(0, 0, 0, 0.14)" }}
+        />
+
+        <div className="relative z-10 max-w-[1140px] mx-auto">
+          {/* Header trên ảnh nền */}
+          <div className="text-center mb-14 @min-[48rem]:mb-20 pt-4 @min-[48rem]:pt-10">
+            {p.eyebrow?.trim() && (
+              <p
+                className="text-[48px] @min-[48rem]:text-[72px] font-normal uppercase tracking-[0.05em] leading-[1.05] text-[#111111]"
+                style={{ fontFamily: "var(--font-cormorant-garamond), Georgia, serif" }}
+              >
+                {p.eyebrow}
+              </p>
+            )}
+            {p.title?.trim() && (
+              <h1
+                className="text-[28px] @min-[48rem]:text-[42px] font-bold uppercase tracking-[0.18em] text-[#000000] mt-1 leading-tight"
+                style={{ fontFamily: "var(--font-josefin-sans), sans-serif" }}
+              >
+                {p.title}
+              </h1>
+            )}
+            {p.subtitle?.trim() && (
+              <p
+                className="max-w-[680px] mx-auto mt-6 text-[14px] @min-[48rem]:text-[16px] leading-[1.7] text-white font-normal"
+                style={{
+                  fontFamily: "var(--font-open-sans), sans-serif",
+                  textShadow: "0 1px 4px rgba(0, 0, 0, 0.5)",
+                }}
+              >
+                {p.subtitle}
+              </p>
+            )}
+          </div>
+
+          {/* Bảng Menu nền trắng đặt nổi giữa ảnh */}
+          <div
+            className="bg-white px-6 py-8 @min-[48rem]:px-14 @min-[48rem]:py-12 shadow-[0_14px_45px_rgba(0,0,0,0.18)] space-y-12"
+            style={{ fontFamily: "var(--font-open-sans), sans-serif", color: "#333333" }}
+          >
+            {orderedCats.map((cat) => {
+              const catItems =
+                orderedCats.length === 1 && categories.length === 0
+                  ? items
+                  : items.filter((it) => (it.category || "").trim() === cat);
+              if (catItems.length === 0) return null;
+              const catThumb = resolveMediaUrl(catImages[cat] || catItems[0]?.imageUrl);
+
+              return (
+                <div key={cat}>
+                  {/* Tiêu đề nhóm + cột Size M / Size L */}
+                  <div className="flex items-center gap-5">
+                    {catThumb && (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={catThumb}
+                        alt={cat}
+                        className="w-14 h-14 @min-[48rem]:w-[72px] @min-[48rem]:h-[72px] rounded-full object-cover shrink-0 border border-zinc-200 bg-zinc-50"
+                        loading="lazy"
+                      />
+                    )}
+                    <div className="flex-1 min-w-0">
+                      <div className="grid grid-cols-12 items-baseline gap-3 pb-3 border-b border-[#e0e0e0]">
+                        <h2
+                          className="col-span-6 text-[15px] @min-[48rem]:text-[18px] font-bold uppercase tracking-[0.06em] text-[#000000]"
+                          style={{ fontFamily: "var(--font-josefin-sans), sans-serif" }}
+                        >
+                          {cat}
+                        </h2>
+                        <div className="col-span-3 text-left text-[14px] @min-[48rem]:text-[16px] font-medium text-[#222222]">
+                          {col1Label}
+                        </div>
+                        <div className="col-span-3 text-left text-[14px] @min-[48rem]:text-[16px] font-medium text-[#222222]">
+                          {col2Label}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Danh sách món */}
+                  <div
+                    className={`mt-4 space-y-3.5 ${
+                      catThumb ? "@min-[36rem]:pl-[76px] @min-[48rem]:pl-[92px]" : ""
+                    }`}
+                  >
+                    {catItems.map((item, idx) => (
+                      <div
+                        key={`${cat}-${idx}`}
+                        className="grid grid-cols-12 items-baseline gap-3 text-[14px] @min-[48rem]:text-[15px] leading-[1.6]"
+                      >
+                        <div className="col-span-6 text-[#333333] font-normal">
+                          {item.name}
+                          {item.description?.trim() && (
+                            <span className="block text-[12px] text-zinc-400">
+                              {item.description}
+                            </span>
+                          )}
+                        </div>
+                        <div className="col-span-3 text-left text-[#333333] tabular-nums">
+                          {renderMenuPrice(item.price)}
+                        </div>
+                        <div className="col-span-3 text-left text-[#333333] tabular-nums">
+                          {renderMenuPrice(item.priceL)}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   const visibleItems =
     selectedCat === "all"

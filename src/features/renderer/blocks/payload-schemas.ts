@@ -191,7 +191,7 @@ export const BLOCK_PAYLOAD_SCHEMAS: Record<BlockType, z.ZodType<Record<string, u
     layout: z.enum(["split", "centered", "full-bg"]).nullish(),
     eyebrow: optText(100),
     title: optText(200),
-    subtitle: optText(600),
+    subtitle: optText(4000),
     mediaId: optId,
     imageUrl: optUrl,
     videoUrl: optUrl,
@@ -199,6 +199,7 @@ export const BLOCK_PAYLOAD_SCHEMAS: Record<BlockType, z.ZodType<Record<string, u
     height: z.enum(["compact", "default", "tall"]).nullish(),
     fullBleed: z.boolean().nullish(),
     hideText: z.boolean().nullish(),
+    panelBgColor: optColor,
     primaryCtaLabel: optText(60),
     primaryCtaHref: optUrl,
     secondaryCtaLabel: optText(60),
@@ -288,9 +289,15 @@ export const BLOCK_PAYLOAD_SCHEMAS: Record<BlockType, z.ZodType<Record<string, u
   }),
   product_grid: styled({
     anchorId: optId,
+    layout: z.enum(["grid", "menu-board"]).nullish(),
+    eyebrow: optText(80),
     title: optText(200),
-    subtitle: optText(400),
-    categories: z.array(z.string().max(60)).max(12).nullish(),
+    subtitle: optText(600),
+    backgroundImageUrl: optUrl,
+    col1Label: optText(40),
+    col2Label: optText(40),
+    categoryImages: z.record(z.string().max(60), optUrl).nullish(),
+    categories: z.array(z.string().max(60)).max(20).nullish(),
     items: z
       .array(
         z
@@ -298,6 +305,7 @@ export const BLOCK_PAYLOAD_SCHEMAS: Record<BlockType, z.ZodType<Record<string, u
             name: z.string().max(140),
             category: optText(60),
             price: optText(40),
+            priceL: optText(40),
             description: optText(300),
             badge: optText(40),
             mediaId: optId,
@@ -306,15 +314,23 @@ export const BLOCK_PAYLOAD_SCHEMAS: Record<BlockType, z.ZodType<Record<string, u
           })
           .strict()
       )
-      .max(40)
+      .max(100)
       .nullish(),
   }),
   store_locator: styled({
     anchorId: optId,
     title: optText(200),
     subtitle: optText(400),
+    cardStyle: z.enum(["classic", "modern"]).nullish(),
+    splitRatio: z.enum(["60-40", "50-50"]).nullish(),
+    heightPx: z.number().int().min(400).max(760).nullish(),
+    searchPlaceholder: optText(120),
     showSearch: z.boolean().nullish(),
     showDistrictFilter: z.boolean().nullish(),
+    showPhone: z.boolean().nullish(),
+    showHours: z.boolean().nullish(),
+    showDirections: z.boolean().nullish(),
+    showNearbyButton: z.boolean().nullish(),
     defaultZoom: z.number().int().min(8).max(18).nullish(),
     pinIconUrl: optSafeImageUrl.nullish(),
     mapStyle: z.enum(["standard", "satellite", "hybrid"]).nullish(),

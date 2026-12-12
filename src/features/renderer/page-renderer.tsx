@@ -9,7 +9,11 @@ import { getBlockDefinition } from "./blocks/registry";
 import { BlockFrame, readBlockStyle } from "./block-frame";
 import "./renderer.css";
 import { tint } from "./primitives";
-import type { HeroSectionBlockPayload, PageKind } from "@/features/pages/types";
+import type {
+  HeroSectionBlockPayload,
+  PageKind,
+  ProductGridBlockPayload,
+} from "@/features/pages/types";
 import type { PublicBranchItem } from "@/features/branches/types";
 import type { RenderBlock, RenderContext, RenderMode } from "./types";
 
@@ -64,7 +68,10 @@ export function PageRenderer({
     isLanding &&
     blocks.length > 0 &&
     blocks.every(
-      (b) => b.type === "hero_section" && Boolean((b.payload as HeroSectionBlockPayload).fullBleed)
+      (b) =>
+        (b.type === "hero_section" && Boolean((b.payload as HeroSectionBlockPayload).fullBleed)) ||
+        (b.type === "product_grid" &&
+          (b.payload as ProductGridBlockPayload).layout === "menu-board")
     );
   const selectable = mode === "preview" && Boolean(onSelectBlock);
   const tokens = resolveThemeTokens(theme);

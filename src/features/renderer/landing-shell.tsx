@@ -35,6 +35,8 @@ export type SitePreviewSection =
 interface LandingShellProps {
   siteShell: PublicSiteShell;
   currentSlug?: string;
+  /** Trang có khối Hero tràn viền ở đầu trang không (dùng để bật navbar trong suốt chữ trắng an toàn). */
+  hasFullBleedHero?: boolean;
   mode?: "public" | "preview";
   showFloatingInPreview?: boolean;
   activeSection?: SitePreviewSection | null;
@@ -194,6 +196,7 @@ function ZaloBadgeIcon() {
 export function LandingShell({
   siteShell,
   currentSlug,
+  hasFullBleedHero = true,
   mode = "public",
   showFloatingInPreview = false,
   activeSection = null,
@@ -411,9 +414,7 @@ export function LandingShell({
   }, [isHeroOverlay]);
 
   const isTransparentTopMode =
-    !isPreview &&
-    navBackdrop === "transparent-top" &&
-    (!headerConfig.homePageSlug?.trim() || currentSlug === headerConfig.homePageSlug?.trim());
+    !isPreview && navBackdrop === "transparent-top" && hasFullBleedHero;
   const isTransparentNow = isTransparentTopMode && !scrolled;
   const effectiveNavTextColor = isTransparentNow ? "#FFFFFF" : navTextColor;
 

@@ -9,6 +9,7 @@ interface StoreLocatorMapProps {
   branches: PublicBranchItem[];
   selectedId: string | null;
   defaultZoom?: number;
+  heightPx?: number;
   pinIconUrl?: string;
   mapStyle?: "standard" | "satellite" | "hybrid";
   onSelectBranch: (id: string) => void;
@@ -50,10 +51,19 @@ function escapeHtml(text: string): string {
     .replace(/"/g, "&quot;");
 }
 
+function buildGoogleMapsUrl(b: PublicBranchItem): string {
+  if (b.maps_url && /^https?:\/\//i.test(b.maps_url)) return b.maps_url;
+  if (typeof b.lat === "number" && typeof b.lng === "number") {
+    return `https://www.google.com/maps/dir/?api=1&destination=${b.lat},${b.lng}`;
+  }
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.address)}`;
+}
+
 export function StoreLocatorMap({
   branches,
   selectedId,
   defaultZoom = 12,
+  heightPx = 560,
   pinIconUrl,
   mapStyle = "standard",
   onSelectBranch,
@@ -62,10 +72,15 @@ export function StoreLocatorMap({
   const mapRef = useRef<L.Map | null>(null);
   const markersRef = useRef<Map<string, L.Marker>>(new Map());
   const onSelectRef = useRef(onSelectBranch);
+  const selectedIdRef = useRef(selectedId);
 
   useEffect(() => {
     onSelectRef.current = onSelectBranch;
   }, [onSelectBranch]);
+
+  useEffect(() => {
+    selectedIdRef.current = selectedId;
+  }, [selectedId]);
 
   // Khởi tạo bản đồ Leaflet
   useEffect(() => {
@@ -94,7 +109,7 @@ export function StoreLocatorMap({
     };
   }, [defaultZoom, mapStyle]);
 
-  // Đồng bộ danh sách marker khi branches hoặc pinIconUrl thay đổi
+  // Đồng bộ danh sách marker khi branches hoặc pinIconUrl thay đổi (KHÔNG phụ thuộc selectedId để tránh giật fitBounds khi bấm chọn quán)
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -103,21 +118,25 @@ export function StoreLocatorMap({
     markersRef.current.clear();
 
     const validCoords: [number, number][] = [];
+    const currentSelected = selectedIdRef.current;
 
     for (const b of branches) {
       if (typeof b.lat !== "number" || typeof b.lng !== "number") continue;
       validCoords.push([b.lat, b.lng]);
 
       const marker = L.marker([b.lat, b.lng], {
-        icon: createBranchPinIcon(b.id === selectedId, pinIconUrl),
-        zIndexOffset: b.id === selectedId ? 1000 : 0,
+        icon: createBranchPinIcon(b.id === currentSelected, pinIconUrl),
+        zIndexOffset: b.id === currentSelected ? 1000 : 0,
       }).addTo(map);
 
+      const mapsHref = escapeHtml(buildGoogleMapsUrl(b));
       const popupHtml = `
-        <div style="min-width:190px;font-family:var(--font-lexend-deca),sans-serif;">
-          <div style="font-weight:700;font-size:13px;color:#111111;margin-bottom:4px;">${escapeHtml(b.name)}</div>
-          <div style="font-size:12px;color:#52525B;line-height:1.4;">${escapeHtml(b.address)}</div>
-          ${b.hours ? `<div style="font-size:11px;color:#B88A44;font-weight:600;margin-top:4px;">${escapeHtml(b.hours)}</div>` : ""}
+        <div style="min-width:210px;max-width:260px;font-family:var(--font-open-sans),var(--font-lexend-deca),sans-serif;">
+          <div style="font-weight:700;font-size:13px;color:#000000;text-transform:uppercase;margin-bottom:5px;line-height:1.35;">${escapeHtml(b.name)}</div>
+          <div style="font-size:12px;color:#444444;line-height:1.45;margin-bottom:3px;"><strong>Địa chỉ:</strong> ${escapeHtml(b.address)}</div>
+          ${b.phone ? `<div style="font-size:12px;color:#444444;margin-bottom:2px;"><strong>SĐT:</strong> ${escapeHtml(b.phone)}</div>` : ""}
+          ${b.hours ? `<div style="font-size:12px;color:#444444;margin-bottom:6px;"><strong>Giờ mở cửa:</strong> ${escapeHtml(b.hours)}</div>` : ""}
+          <a href="${mapsHref}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:2px;font-size:12px;font-weight:700;color:#b7985b;text-decoration:underline;">Đến Google Map →</a>
         </div>
       `;
       marker.bindPopup(popupHtml);
@@ -133,22 +152,23 @@ export function StoreLocatorMap({
     } else if (validCoords.length > 1) {
       map.fitBounds(L.latLngBounds(validCoords), { padding: [40, 40], maxZoom: 15 });
     }
-  }, [branches, selectedId, pinIconUrl]);
+  }, [branches, pinIconUrl]);
 
-  // Khi bấm chọn thẻ quán bên danh sách -> bản đồ tự bay tới (flyTo) và mở popup
+  // Khi bấm chọn thẻ quán bên danh sách hoặc ghim trên bản đồ -> cập nhật ghim nổi bật, flyTo mượt và mở popup
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !selectedId) return;
+    if (!map) return;
 
     markersRef.current.forEach((m, id) => {
       m.setIcon(createBranchPinIcon(id === selectedId, pinIconUrl));
       m.setZIndexOffset(id === selectedId ? 1000 : 0);
     });
 
+    if (!selectedId) return;
     const target = markersRef.current.get(selectedId);
     if (target) {
       const ll = target.getLatLng();
-      map.flyTo(ll, Math.max(map.getZoom(), 15), { duration: 0.65 });
+      map.flyTo(ll, Math.max(map.getZoom(), 16), { duration: 0.65 });
       target.openPopup();
     }
   }, [selectedId, pinIconUrl]);
@@ -156,7 +176,8 @@ export function StoreLocatorMap({
   return (
     <div
       ref={containerRef}
-      className="w-full h-full min-h-[380px] @min-[56rem]:min-h-[540px] z-0"
+      style={{ minHeight: `${Math.max(380, heightPx)}px` }}
+      className="w-full h-full z-0"
       aria-label="Bản đồ hệ thống chi nhánh"
     />
   );

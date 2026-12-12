@@ -1,4 +1,5 @@
 import type { HeroSectionBlockPayload } from "@/features/pages/types";
+import { isSafeColor } from "@/config/theme-tokens";
 import { resolveMediaUrl } from "../media";
 import type { BlockRenderProps } from "../types";
 
@@ -196,6 +197,72 @@ export function HeroSectionBlock({ block, ctx }: BlockRenderProps) {
   }
 
   // Default: split (2 cột trên Desktop, xếp dọc trên Mobile)
+  if (p.fullBleed) {
+    const panelBg = isSafeColor(p.panelBgColor) ? p.panelBgColor : "#555859";
+    const paragraphs = subtitle
+      ? subtitle
+          .split(/\n\s*\n/)
+          .map((s) => s.trim())
+          .filter(Boolean)
+      : [];
+
+    return (
+      <section
+        id={p.anchorId || undefined}
+        className={`w-full grid grid-cols-1 @min-[52rem]:grid-cols-2 ${
+          isPublic ? "min-h-[830px]" : "min-h-[480px]"
+        }`}
+      >
+        <div className="relative min-h-[360px] @min-[52rem]:min-h-full bg-[#111111] overflow-hidden">
+          {imgSrc && (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img
+              src={imgSrc}
+              alt={title}
+              className="w-full h-full object-cover object-center block"
+            />
+          )}
+        </div>
+        <div
+          className="flex flex-col justify-center px-7 py-14 @min-[52rem]:px-[70px] @min-[68rem]:px-[85px] @min-[52rem]:pt-[116px] @min-[52rem]:pb-[85px]"
+          style={{ backgroundColor: panelBg, color: "#FFFFFF" }}
+        >
+          <div className="w-full max-w-[740px] mx-auto">
+            {eyebrow && (
+              <p
+                className="text-xs font-semibold uppercase tracking-[0.2em] text-center mb-3"
+                style={{ color: "var(--gp-accent)" }}
+              >
+                {eyebrow}
+              </p>
+            )}
+            <h1
+              className="text-[24px] @min-[48rem]:text-[28px] font-bold uppercase tracking-[2px] leading-[1.5] text-center mb-6"
+              style={{ fontFamily: "var(--gp-font-heading)", color: "#FFFFFF" }}
+            >
+              {title}
+            </h1>
+            {paragraphs.length > 0 && (
+              <div
+                className="space-y-[21px] text-[15px] @min-[48rem]:text-[16px] font-normal leading-[1.62] text-left"
+                style={{ fontFamily: "var(--gp-font-body)", color: "#FFFFFF" }}
+              >
+                {paragraphs.map((para, idx) => (
+                  <p key={idx} className="whitespace-pre-line">
+                    {para}
+                  </p>
+                ))}
+              </div>
+            )}
+            {(hasPrimary || hasSecondary) && (
+              <div className="pt-6">{renderCtas(false, true)}</div>
+            )}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section
       id={p.anchorId || undefined}

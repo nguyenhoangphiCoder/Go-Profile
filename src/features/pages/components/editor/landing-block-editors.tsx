@@ -673,16 +673,100 @@ export function ProductGridEditor({
 
   return (
     <div className="space-y-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label className="block font-semibold text-muted-foreground mb-1">Kiểu hiển thị</label>
+          <Select
+            size="sm"
+            value={p.layout || "grid"}
+            onChange={(v) => updatePayload({ layout: v as "grid" | "menu-board" })}
+            options={[
+              { value: "grid", label: "Lưới thẻ sản phẩm" },
+              { value: "menu-board", label: "Bảng Menu (như go-cafe.com/menu)" },
+            ]}
+            className="w-full"
+          />
+        </div>
+        <div>
+          <label className="block font-semibold text-muted-foreground mb-1">
+            Nhãn thương hiệu trên tiêu đề (tuỳ chọn)
+          </label>
+          <input
+            type="text"
+            value={p.eyebrow || ""}
+            onChange={(e) => updatePayload({ eyebrow: e.target.value })}
+            placeholder="VD: GỜ CAFE"
+            className="w-full px-3 py-1.5 rounded-lg border border-input bg-background"
+          />
+        </div>
+      </div>
+
       <div>
         <label className="block font-semibold text-muted-foreground mb-1">Tiêu đề khu vực</label>
         <input
           type="text"
           value={p.title || ""}
           onChange={(e) => updatePayload({ title: e.target.value })}
-          placeholder="VD: Danh mục Cà phê & Thức uống"
+          placeholder="VD: MENU hoặc Danh mục Cà phê & Thức uống"
           className="w-full px-3 py-1.5 rounded-lg border border-input bg-background"
         />
       </div>
+
+      <div>
+        <label className="block font-semibold text-muted-foreground mb-1">
+          Đoạn giới thiệu ngắn
+        </label>
+        <textarea
+          rows={2}
+          value={p.subtitle || ""}
+          onChange={(e) => updatePayload({ subtitle: e.target.value })}
+          placeholder="VD: Từng ly cà phê được làm ra bởi niềm đam mê..."
+          className="w-full px-3 py-1.5 rounded-lg border border-input bg-background"
+        />
+      </div>
+
+      {p.layout === "menu-board" && (
+        <div className="p-3 rounded-xl border border-border/70 bg-muted/20 space-y-2.5">
+          <div>
+            <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+              URL Ảnh nền tràn viền phía sau bảng Menu
+            </label>
+            <input
+              type="text"
+              value={p.backgroundImageUrl || ""}
+              onChange={(e) => updatePayload({ backgroundImageUrl: e.target.value.trim() || "" })}
+              placeholder="https://.../menu-bg.jpg"
+              className="w-full px-3 py-1.5 text-xs rounded-lg border border-input bg-background"
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-2.5">
+            <div>
+              <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                Tên cột giá 1
+              </label>
+              <input
+                type="text"
+                value={p.col1Label || ""}
+                onChange={(e) => updatePayload({ col1Label: e.target.value })}
+                placeholder="Size M"
+                className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-input bg-background"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                Tên cột giá 2
+              </label>
+              <input
+                type="text"
+                value={p.col2Label || ""}
+                onChange={(e) => updatePayload({ col2Label: e.target.value })}
+                placeholder="Size L"
+                className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-input bg-background"
+              />
+            </div>
+          </div>
+        </div>
+      )}
 
       <div>
         <label className="block font-semibold text-muted-foreground mb-1">
@@ -752,9 +836,22 @@ export function ProductGridEditor({
                     items: items.map((x, i) => (i === idx ? { ...x, price: e.target.value } : x)),
                   })
                 }
-                placeholder="Giá (VD: 125.000đ)"
+                placeholder={p.layout === "menu-board" ? "Giá M (26.000đ)" : "Giá (VD: 125.000đ)"}
                 className="w-28 px-2.5 py-1.5 rounded-lg border border-input bg-background"
               />
+              {p.layout === "menu-board" && (
+                <input
+                  type="text"
+                  value={item.priceL || ""}
+                  onChange={(e) =>
+                    updatePayload({
+                      items: items.map((x, i) => (i === idx ? { ...x, priceL: e.target.value } : x)),
+                    })
+                  }
+                  placeholder="Giá L (32.000đ)"
+                  className="w-28 px-2.5 py-1.5 rounded-lg border border-input bg-background"
+                />
+              )}
               <button
                 type="button"
                 onClick={() => updatePayload({ items: items.filter((_, i) => i !== idx) })}
@@ -882,6 +979,52 @@ export function StoreLocatorEditor({ payload, updatePayload }: LandingEditorProp
         />
       </div>
 
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label className="block font-semibold text-muted-foreground mb-1">
+            Phong cách hiển thị
+          </label>
+          <Select
+            size="sm"
+            value={p.cardStyle || "modern"}
+            onChange={(v) => updatePayload({ cardStyle: v as "classic" | "modern" })}
+            options={[
+              { value: "classic", label: "Go Classic (như go-cafe.com)" },
+              { value: "modern", label: "Thẻ bo góc hiện đại" },
+            ]}
+            className="w-full"
+          />
+        </div>
+        <div>
+          <label className="block font-semibold text-muted-foreground mb-1">
+            Tỷ lệ Bản đồ / Danh sách
+          </label>
+          <Select
+            size="sm"
+            value={p.splitRatio || "60-40"}
+            onChange={(v) => updatePayload({ splitRatio: v as "60-40" | "50-50" })}
+            options={[
+              { value: "60-40", label: "60% Bản đồ — 40% Danh sách" },
+              { value: "50-50", label: "50% Bản đồ — 50% Danh sách" },
+            ]}
+            className="w-full"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label className="block font-semibold text-muted-foreground mb-1">
+          Chữ gợi ý trong ô tìm kiếm
+        </label>
+        <input
+          type="text"
+          value={p.searchPlaceholder || ""}
+          onChange={(e) => updatePayload({ searchPlaceholder: e.target.value })}
+          placeholder="Tìm tên đường, phường, quận (không cần dấu)..."
+          className="w-full px-3 py-1.5 rounded-lg border border-input bg-background"
+        />
+      </div>
+
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         <label className="flex items-center gap-2 text-xs font-semibold text-foreground cursor-pointer">
           <input
@@ -890,7 +1033,7 @@ export function StoreLocatorEditor({ payload, updatePayload }: LandingEditorProp
             onChange={(e) => updatePayload({ showSearch: e.target.checked })}
             className="w-4 h-4 accent-primary"
           />
-          <span>Hiện ô tìm kiếm không dấu</span>
+          <span>Hiện ô tìm kiếm tên đường/quận</span>
         </label>
         <label className="flex items-center gap-2 text-xs font-semibold text-foreground cursor-pointer">
           <input
@@ -899,22 +1042,74 @@ export function StoreLocatorEditor({ payload, updatePayload }: LandingEditorProp
             onChange={(e) => updatePayload({ showDistrictFilter: e.target.checked })}
             className="w-4 h-4 accent-primary"
           />
-          <span>Hiện bộ lọc theo Quận</span>
+          <span>Hiện bộ lọc theo Quận/Phường</span>
+        </label>
+        <label className="flex items-center gap-2 text-xs font-semibold text-foreground cursor-pointer">
+          <input
+            type="checkbox"
+            checked={p.showPhone !== false}
+            onChange={(e) => updatePayload({ showPhone: e.target.checked })}
+            className="w-4 h-4 accent-primary"
+          />
+          <span>Hiện Số điện thoại &amp; Gọi/Zalo</span>
+        </label>
+        <label className="flex items-center gap-2 text-xs font-semibold text-foreground cursor-pointer">
+          <input
+            type="checkbox"
+            checked={p.showHours !== false}
+            onChange={(e) => updatePayload({ showHours: e.target.checked })}
+            className="w-4 h-4 accent-primary"
+          />
+          <span>Hiện Giờ làm việc</span>
+        </label>
+        <label className="flex items-center gap-2 text-xs font-semibold text-foreground cursor-pointer">
+          <input
+            type="checkbox"
+            checked={p.showDirections !== false}
+            onChange={(e) => updatePayload({ showDirections: e.target.checked })}
+            className="w-4 h-4 accent-primary"
+          />
+          <span>Hiện nút Đến Google Map</span>
+        </label>
+        <label className="flex items-center gap-2 text-xs font-semibold text-foreground cursor-pointer">
+          <input
+            type="checkbox"
+            checked={Boolean(p.showNearbyButton)}
+            onChange={(e) => updatePayload({ showNearbyButton: e.target.checked })}
+            className="w-4 h-4 accent-primary"
+          />
+          <span>Hiện nút định vị &quot;Gần tôi&quot;</span>
         </label>
       </div>
 
-      <div>
-        <label className="block font-semibold text-muted-foreground mb-1">
-          Mức phóng bản đồ mặc định ({p.defaultZoom || 12})
-        </label>
-        <input
-          type="range"
-          min={10}
-          max={16}
-          value={p.defaultZoom || 12}
-          onChange={(e) => updatePayload({ defaultZoom: Number(e.target.value) })}
-          className="w-full accent-primary"
-        />
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label className="block font-semibold text-muted-foreground mb-1">
+            Mức phóng bản đồ mặc định ({p.defaultZoom || 12})
+          </label>
+          <input
+            type="range"
+            min={10}
+            max={16}
+            value={p.defaultZoom || 12}
+            onChange={(e) => updatePayload({ defaultZoom: Number(e.target.value) })}
+            className="w-full accent-primary"
+          />
+        </div>
+        <div>
+          <label className="block font-semibold text-muted-foreground mb-1">
+            Chiều cao khung bản đồ ({p.heightPx || 560}px)
+          </label>
+          <input
+            type="range"
+            min={440}
+            max={720}
+            step={20}
+            value={p.heightPx || 560}
+            onChange={(e) => updatePayload({ heightPx: Number(e.target.value) })}
+            className="w-full accent-primary"
+          />
+        </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-border/60">

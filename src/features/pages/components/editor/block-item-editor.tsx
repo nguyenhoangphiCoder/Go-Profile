@@ -1446,6 +1446,31 @@ export const BlockItemEditor = memo(function BlockItemEditor({
                         }
                       />
 
+                      {(!hp.layout || hp.layout === "split") && (
+                        <div className="p-3 rounded-xl border border-border/70 bg-muted/20 flex flex-wrap items-center justify-between gap-3">
+                          <label className="flex items-center gap-2 text-[11px] font-medium text-foreground cursor-pointer select-none">
+                            <input
+                              type="checkbox"
+                              checked={Boolean(hp.fullBleed)}
+                              onChange={(e) => updatePayload({ fullBleed: e.target.checked })}
+                              className="rounded border-input accent-primary"
+                            />
+                            <span>Chia đôi 50/50 tràn viền (như trang Về chúng tôi)</span>
+                          </label>
+                          {hp.fullBleed && (
+                            <label className="flex items-center gap-2 text-[11px] font-medium text-muted-foreground">
+                              <span>Màu nền cột chữ</span>
+                              <input
+                                type="color"
+                                value={hp.panelBgColor || "#555859"}
+                                onChange={(e) => updatePayload({ panelBgColor: e.target.value })}
+                                className="w-7 h-7 rounded cursor-pointer border border-input bg-transparent"
+                              />
+                            </label>
+                          )}
+                        </div>
+                      )}
+
                       {hp.layout === "full-bg" && (
                         <div className="p-3 rounded-xl border border-border/70 bg-muted/20 space-y-2.5">
                           <div>
