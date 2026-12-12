@@ -1074,6 +1074,15 @@ export function StoreLocatorEditor({ payload, updatePayload }: LandingEditorProp
         <label className="flex items-center gap-2 text-xs font-semibold text-foreground cursor-pointer">
           <input
             type="checkbox"
+            checked={p.enableInMapRouting !== false}
+            onChange={(e) => updatePayload({ enableInMapRouting: e.target.checked })}
+            className="w-4 h-4 accent-primary"
+          />
+          <span>Vẽ đường đi ngay trên bản đồ</span>
+        </label>
+        <label className="flex items-center gap-2 text-xs font-semibold text-foreground cursor-pointer">
+          <input
+            type="checkbox"
             checked={Boolean(p.showNearbyButton)}
             onChange={(e) => updatePayload({ showNearbyButton: e.target.checked })}
             className="w-4 h-4 accent-primary"

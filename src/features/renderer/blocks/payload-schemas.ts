@@ -330,6 +330,7 @@ export const BLOCK_PAYLOAD_SCHEMAS: Record<BlockType, z.ZodType<Record<string, u
     showPhone: z.boolean().nullish(),
     showHours: z.boolean().nullish(),
     showDirections: z.boolean().nullish(),
+    enableInMapRouting: z.boolean().nullish(),
     showNearbyButton: z.boolean().nullish(),
     defaultZoom: z.number().int().min(8).max(18).nullish(),
     pinIconUrl: optSafeImageUrl.nullish(),

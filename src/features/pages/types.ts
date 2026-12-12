@@ -124,6 +124,7 @@ export interface StoreLocatorBlockPayload {
   showPhone?: boolean;
   showHours?: boolean;
   showDirections?: boolean;
+  enableInMapRouting?: boolean;
   showNearbyButton?: boolean;
   defaultZoom?: number;
   pinIconUrl?: string;

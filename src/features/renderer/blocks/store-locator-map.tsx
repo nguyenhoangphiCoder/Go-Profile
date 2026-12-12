@@ -12,7 +12,14 @@ interface StoreLocatorMapProps {
   heightPx?: number;
   pinIconUrl?: string;
   mapStyle?: "standard" | "satellite" | "hybrid";
+  userPos?: { lat: number; lng: number } | null;
+  routeCoords?: [number, number][] | null;
+  routeIsFallback?: boolean;
+  pickOriginMode?: boolean;
+  enableInMapRouting?: boolean;
   onSelectBranch: (id: string) => void;
+  onRequestRoute?: (id: string) => void;
+  onPickOrigin?: (pos: { lat: number; lng: number }) => void;
 }
 
 const DEFAULT_CENTER: [number, number] = [10.7769, 106.7009]; // TP.HCM
@@ -29,6 +36,14 @@ function sanitizePinUrl(raw?: string): string {
   return "/logo-gocafe.png";
 }
 
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
 function createBranchPinIcon(selected: boolean, pinIconUrl?: string) {
   const size = selected ? 44 : 34;
   const border = selected ? "3px solid #B88A44" : "2px solid #FFFFFF";
@@ -43,12 +58,13 @@ function createBranchPinIcon(selected: boolean, pinIconUrl?: string) {
   });
 }
 
-function escapeHtml(text: string): string {
-  return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+function createUserOriginIcon() {
+  return L.divIcon({
+    className: "gocafe-user-origin-pin",
+    html: `<div style="position:relative;width:22px;height:22px;display:flex;align-items:center;justify-content:center;"><span style="position:absolute;inset:-4px;border-radius:9999px;background:rgba(26,115,232,0.25);"></span><span style="position:relative;width:14px;height:14px;border-radius:9999px;background:#1a73e8;border:2.5px solid #ffffff;box-shadow:0 2px 6px rgba(0,0,0,0.35);"></span></div>`,
+    iconSize: [22, 22],
+    iconAnchor: [11, 11],
+  });
 }
 
 function buildGoogleMapsUrl(b: PublicBranchItem): string {
@@ -66,21 +82,51 @@ export function StoreLocatorMap({
   heightPx = 560,
   pinIconUrl,
   mapStyle = "standard",
+  userPos,
+  routeCoords,
+  routeIsFallback = false,
+  pickOriginMode = false,
+  enableInMapRouting = true,
   onSelectBranch,
+  onRequestRoute,
+  onPickOrigin,
 }: StoreLocatorMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const markersRef = useRef<Map<string, L.Marker>>(new Map());
+  const userMarkerRef = useRef<L.Marker | null>(null);
+  const routeLayerRef = useRef<L.LayerGroup | null>(null);
+
   const onSelectRef = useRef(onSelectBranch);
+  const onRequestRouteRef = useRef(onRequestRoute);
+  const onPickOriginRef = useRef(onPickOrigin);
+  const pickOriginModeRef = useRef(pickOriginMode);
   const selectedIdRef = useRef(selectedId);
+  const hasRouteRef = useRef(Boolean(routeCoords && routeCoords.length >= 2));
 
   useEffect(() => {
     onSelectRef.current = onSelectBranch;
   }, [onSelectBranch]);
 
   useEffect(() => {
+    onRequestRouteRef.current = onRequestRoute;
+  }, [onRequestRoute]);
+
+  useEffect(() => {
+    onPickOriginRef.current = onPickOrigin;
+  }, [onPickOrigin]);
+
+  useEffect(() => {
+    pickOriginModeRef.current = pickOriginMode;
+  }, [pickOriginMode]);
+
+  useEffect(() => {
     selectedIdRef.current = selectedId;
   }, [selectedId]);
+
+  useEffect(() => {
+    hasRouteRef.current = Boolean(routeCoords && routeCoords.length >= 2);
+  }, [routeCoords]);
 
   // Khởi tạo bản đồ Leaflet
   useEffect(() => {
@@ -99,6 +145,12 @@ export function StoreLocatorMap({
       maxZoom: 20,
     }).addTo(map);
 
+    map.on("click", (e: L.LeafletMouseEvent) => {
+      if (pickOriginModeRef.current && onPickOriginRef.current) {
+        onPickOriginRef.current({ lat: e.latlng.lat, lng: e.latlng.lng });
+      }
+    });
+
     mapRef.current = map;
     const markers = markersRef.current;
 
@@ -106,10 +158,12 @@ export function StoreLocatorMap({
       map.remove();
       mapRef.current = null;
       markers.clear();
+      userMarkerRef.current = null;
+      routeLayerRef.current = null;
     };
   }, [defaultZoom, mapStyle]);
 
-  // Đồng bộ danh sách marker khi branches hoặc pinIconUrl thay đổi (KHÔNG phụ thuộc selectedId để tránh giật fitBounds khi bấm chọn quán)
+  // Đồng bộ danh sách marker khi branches hoặc pinIconUrl thay đổi
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -130,31 +184,48 @@ export function StoreLocatorMap({
       }).addTo(map);
 
       const mapsHref = escapeHtml(buildGoogleMapsUrl(b));
-      const popupHtml = `
-        <div style="min-width:210px;max-width:260px;font-family:var(--font-open-sans),var(--font-lexend-deca),sans-serif;">
-          <div style="font-weight:700;font-size:13px;color:#000000;text-transform:uppercase;margin-bottom:5px;line-height:1.35;">${escapeHtml(b.name)}</div>
-          <div style="font-size:12px;color:#444444;line-height:1.45;margin-bottom:3px;"><strong>Địa chỉ:</strong> ${escapeHtml(b.address)}</div>
-          ${b.phone ? `<div style="font-size:12px;color:#444444;margin-bottom:2px;"><strong>SĐT:</strong> ${escapeHtml(b.phone)}</div>` : ""}
-          ${b.hours ? `<div style="font-size:12px;color:#444444;margin-bottom:6px;"><strong>Giờ mở cửa:</strong> ${escapeHtml(b.hours)}</div>` : ""}
-          <a href="${mapsHref}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:2px;font-size:12px;font-weight:700;color:#b7985b;text-decoration:underline;">Đến Google Map →</a>
+      const popupEl = document.createElement("div");
+      popupEl.style.cssText =
+        "min-width:215px;max-width:265px;font-family:var(--font-open-sans),var(--font-lexend-deca),sans-serif;";
+      popupEl.innerHTML = `
+        <div style="font-weight:700;font-size:13px;color:#000000;text-transform:uppercase;margin-bottom:5px;line-height:1.35;">${escapeHtml(b.name)}</div>
+        <div style="font-size:12px;color:#444444;line-height:1.45;margin-bottom:3px;"><strong>Địa chỉ:</strong> ${escapeHtml(b.address)}</div>
+        ${b.phone ? `<div style="font-size:12px;color:#444444;margin-bottom:2px;"><strong>SĐT:</strong> ${escapeHtml(b.phone)}</div>` : ""}
+        ${b.hours ? `<div style="font-size:12px;color:#444444;margin-bottom:8px;"><strong>Giờ mở cửa:</strong> ${escapeHtml(b.hours)}</div>` : ""}
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px;">
+          ${enableInMapRouting ? `<button type="button" data-route-btn="1" style="background:#111111;color:#ffffff;border:none;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;">Tìm đường ngay</button>` : ""}
+          <a href="${mapsHref}" target="_blank" rel="noopener noreferrer" style="font-size:12px;font-weight:700;color:#b7985b;text-decoration:underline;">Google Map →</a>
         </div>
       `;
-      marker.bindPopup(popupHtml);
+
+      const routeBtn = popupEl.querySelector<HTMLButtonElement>("[data-route-btn='1']");
+      if (routeBtn) {
+        routeBtn.addEventListener("click", (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          onRequestRouteRef.current?.(b.id);
+        });
+      }
+
+      marker.bindPopup(popupEl);
       marker.on("click", () => {
+        if (pickOriginModeRef.current) return;
         onSelectRef.current(b.id);
       });
 
       markersRef.current.set(b.id, marker);
     }
 
-    if (validCoords.length === 1) {
-      map.setView(validCoords[0], 15, { animate: true });
-    } else if (validCoords.length > 1) {
-      map.fitBounds(L.latLngBounds(validCoords), { padding: [40, 40], maxZoom: 15 });
+    if (!hasRouteRef.current) {
+      if (validCoords.length === 1) {
+        map.setView(validCoords[0], 15, { animate: true });
+      } else if (validCoords.length > 1) {
+        map.fitBounds(L.latLngBounds(validCoords), { padding: [40, 40], maxZoom: 15 });
+      }
     }
-  }, [branches, pinIconUrl]);
+  }, [branches, pinIconUrl, enableInMapRouting]);
 
-  // Khi bấm chọn thẻ quán bên danh sách hoặc ghim trên bản đồ -> cập nhật ghim nổi bật, flyTo mượt và mở popup
+  // Khi chọn chi nhánh -> nổi bật ghim, flyTo mượt và mở popup (chỉ flyTo khi chưa vẽ tuyến)
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -164,7 +235,7 @@ export function StoreLocatorMap({
       m.setZIndexOffset(id === selectedId ? 1000 : 0);
     });
 
-    if (!selectedId) return;
+    if (!selectedId || hasRouteRef.current) return;
     const target = markersRef.current.get(selectedId);
     if (target) {
       const ll = target.getLatLng();
@@ -173,10 +244,75 @@ export function StoreLocatorMap({
     }
   }, [selectedId, pinIconUrl]);
 
+  // Chấm xanh vị trí xuất phát của người dùng
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    if (userMarkerRef.current) {
+      userMarkerRef.current.remove();
+      userMarkerRef.current = null;
+    }
+    if (!userPos) return;
+
+    const m = L.marker([userPos.lat, userPos.lng], {
+      icon: createUserOriginIcon(),
+      zIndexOffset: 900,
+    })
+      .bindTooltip("Điểm xuất phát của bạn", { direction: "top", offset: [0, -10] })
+      .addTo(map);
+    userMarkerRef.current = m;
+  }, [userPos]);
+
+  // Vẽ tuyến đường đi trên bản đồ
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    if (routeLayerRef.current) {
+      routeLayerRef.current.remove();
+      routeLayerRef.current = null;
+    }
+
+    if (!routeCoords || routeCoords.length < 2) return;
+
+    const group = L.layerGroup().addTo(map);
+    // Viền trắng bên ngoài giúp đường đi nổi rõ trên mọi loại nền bản đồ
+    L.polyline(routeCoords, {
+      color: "#ffffff",
+      weight: 9,
+      opacity: 0.9,
+      lineCap: "round",
+      lineJoin: "round",
+    }).addTo(group);
+
+    L.polyline(routeCoords, {
+      color: "#1a73e8",
+      weight: 5,
+      opacity: 0.95,
+      lineCap: "round",
+      lineJoin: "round",
+      dashArray: routeIsFallback ? "8 10" : undefined,
+    }).addTo(group);
+
+    routeLayerRef.current = group;
+
+    const bounds = L.latLngBounds(routeCoords);
+    map.fitBounds(bounds, {
+      paddingTopLeft: [48, 48],
+      paddingBottomRight: [48, 150],
+      maxZoom: 16,
+      animate: true,
+    });
+  }, [routeCoords, routeIsFallback]);
+
   return (
     <div
       ref={containerRef}
-      style={{ minHeight: `${Math.max(380, heightPx)}px` }}
+      style={{
+        minHeight: `${Math.max(380, heightPx)}px`,
+        cursor: pickOriginMode ? "crosshair" : undefined,
+      }}
       className="w-full h-full z-0"
       aria-label="Bản đồ hệ thống chi nhánh"
     />

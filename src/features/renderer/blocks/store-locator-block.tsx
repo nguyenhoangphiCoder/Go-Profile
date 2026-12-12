@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import {
   MapPin,
@@ -12,8 +12,15 @@ import {
   Map as MapIcon,
   LocateFixed,
   X,
+  Car,
+  Footprints,
+  ChevronDown,
+  ChevronUp,
+  Crosshair,
+  ExternalLink,
 } from "lucide-react";
 import type { StoreLocatorBlockPayload } from "@/features/pages/types";
+import type { DirectionsResponseDTO } from "@/app/api/directions/route";
 import { normalizeViSearch } from "@/features/branches/geo-utils";
 import { PhoneActionButton } from "../phone-action-sheet";
 import type { BlockRenderProps } from "../types";
@@ -41,6 +48,19 @@ function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): nu
   return 2 * R * Math.asin(Math.sqrt(a));
 }
 
+function formatDistance(meters: number): string {
+  if (meters < 1000) return `${Math.max(10, Math.round(meters / 10) * 10)} m`;
+  return `${(meters / 1000).toFixed(1)} km`;
+}
+
+function formatDuration(seconds: number): string {
+  const mins = Math.max(1, Math.round(seconds / 60));
+  if (mins < 60) return `${mins} phút`;
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return m > 0 ? `${h} giờ ${m} phút` : `${h} giờ`;
+}
+
 export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
   const p = block.payload as StoreLocatorBlockPayload;
   const allBranches = useMemo(() => ctx.branches || [], [ctx.branches]);
@@ -55,6 +75,7 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
   const showPhone = p.showPhone !== false;
   const showHours = p.showHours !== false;
   const showDirections = p.showDirections !== false;
+  const enableInMapRouting = showDirections && p.enableInMapRouting !== false;
   const showNearbyButton = Boolean(p.showNearbyButton);
   const searchPlaceholder =
     p.searchPlaceholder?.trim() || "Tìm tên đường, phường, quận (không cần dấu)...";
@@ -66,6 +87,14 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
   const [userPos, setUserPos] = useState<{ lat: number; lng: number } | null>(null);
   const [locating, setLocating] = useState(false);
   const [locateError, setLocateError] = useState<string | null>(null);
+
+  // In-map routing state
+  const [routeTargetId, setRouteTargetId] = useState<string | null>(null);
+  const [routeProfile, setRouteProfile] = useState<"driving" | "walking">("driving");
+  const [routeData, setRouteData] = useState<DirectionsResponseDTO | null>(null);
+  const [routeLoading, setRouteLoading] = useState(false);
+  const [showSteps, setShowSteps] = useState(false);
+  const [pickOriginMode, setPickOriginMode] = useState(false);
 
   const cardRefs = useRef<Map<string, HTMLDivElement>>(new Map());
 
@@ -101,6 +130,120 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
     });
   }, [allBranches, search, district, userPos]);
 
+  const routeTargetBranch = useMemo(
+    () => (routeTargetId ? allBranches.find((b) => b.id === routeTargetId) || null : null),
+    [allBranches, routeTargetId]
+  );
+
+  const fetchRoute = useCallback(
+    async (
+      origin: { lat: number; lng: number },
+      branchId: string,
+      profile: "driving" | "walking"
+    ) => {
+      const target = allBranches.find((b) => b.id === branchId);
+      if (!target || typeof target.lat !== "number" || typeof target.lng !== "number") {
+        setLocateError("Chi nhánh này chưa có toạ độ trên bản đồ.");
+        return;
+      }
+
+      setRouteTargetId(branchId);
+      setSelectedId(branchId);
+      setRouteProfile(profile);
+      setRouteLoading(true);
+      setLocateError(null);
+      setMobileView("map");
+
+      try {
+        const qs = new URLSearchParams({
+          fromLat: String(origin.lat),
+          fromLng: String(origin.lng),
+          toLat: String(target.lat),
+          toLng: String(target.lng),
+          profile,
+        });
+        const res = await fetch(`/api/directions?${qs.toString()}`);
+        if (!res.ok) throw new Error("Route request failed");
+        const data = (await res.json()) as DirectionsResponseDTO;
+        setRouteData(data);
+      } catch {
+        setLocateError("Không tính được lộ trình lúc này. Bạn có thể bấm 'Mở Google Maps'.");
+      } finally {
+        setRouteLoading(false);
+      }
+    },
+    [allBranches]
+  );
+
+  const handleRequestRoute = useCallback(
+    (branchId: string) => {
+      if (ctx.mode !== "public") return;
+      setLocateError(null);
+      setPickOriginMode(false);
+      setRouteTargetId(branchId);
+      setSelectedId(branchId);
+      setMobileView("map");
+
+      if (userPos) {
+        void fetchRoute(userPos, branchId, routeProfile);
+        return;
+      }
+
+      if (typeof navigator === "undefined" || !navigator.geolocation) {
+        setPickOriginMode(true);
+        setLocateError(
+          "Trình duyệt không có GPS. Hãy bấm vào vị trí bất kỳ trên bản đồ để chọn điểm xuất phát."
+        );
+        return;
+      }
+
+      setLocating(true);
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const origin = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          setUserPos(origin);
+          setLocating(false);
+          void fetchRoute(origin, branchId, routeProfile);
+        },
+        (err) => {
+          setLocating(false);
+          setPickOriginMode(true);
+          if (err.code === err.PERMISSION_DENIED) {
+            setLocateError(
+              "Chưa có quyền GPS — bạn hãy bấm thẳng lên bản đồ để chọn điểm xuất phát."
+            );
+          } else {
+            setLocateError(
+              "Không lấy được GPS — hãy bấm 1 điểm trên bản đồ làm điểm xuất phát để vẽ đường."
+            );
+          }
+        },
+        { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+      );
+    },
+    [ctx.mode, userPos, fetchRoute, routeProfile]
+  );
+
+  const handlePickOrigin = useCallback(
+    (pos: { lat: number; lng: number }) => {
+      setUserPos(pos);
+      setPickOriginMode(false);
+      setLocateError(null);
+      const targetId = routeTargetId || selectedId;
+      if (targetId) {
+        void fetchRoute(pos, targetId, routeProfile);
+      }
+    },
+    [routeTargetId, selectedId, fetchRoute, routeProfile]
+  );
+
+  const clearRoute = () => {
+    setRouteData(null);
+    setRouteTargetId(null);
+    setShowSteps(false);
+    setPickOriginMode(false);
+  };
+
   const handleLocateMe = () => {
     if (ctx.mode !== "public") return;
     setLocateError(null);
@@ -117,7 +260,6 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
         setSearch("");
         setLocating(false);
 
-        // Tự động chọn và bay tới chi nhánh gần nhất
         let nearestId: string | null = null;
         let minKm = Number.POSITIVE_INFINITY;
         for (const b of allBranches) {
@@ -164,6 +306,9 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
   const handleSelectFromList = (id: string) => {
     setSelectedId(id);
     setMobileView("map");
+    if (routeData && userPos) {
+      void fetchRoute(userPos, id, routeProfile);
+    }
   };
 
   const getMapsHref = (b: {
@@ -172,6 +317,10 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
     lng?: number | null;
     address: string;
   }) => {
+    if (userPos && typeof b.lat === "number" && typeof b.lng === "number") {
+      const mode = routeProfile === "walking" ? "walking" : "driving";
+      return `https://www.google.com/maps/dir/?api=1&origin=${userPos.lat},${userPos.lng}&destination=${b.lat},${b.lng}&travelmode=${mode}`;
+    }
     if (b.maps_url && /^https?:\/\//i.test(b.maps_url)) return b.maps_url;
     if (typeof b.lat === "number" && typeof b.lng === "number") {
       return `https://www.google.com/maps/dir/?api=1&destination=${b.lat},${b.lng}`;
@@ -182,6 +331,156 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
   const mapColClass = splitRatio === "50-50" ? "@min-[56rem]:col-span-6" : "@min-[56rem]:col-span-7";
   const listColClass =
     splitRatio === "50-50" ? "@min-[56rem]:col-span-6" : "@min-[56rem]:col-span-5";
+
+  const renderMapOverlays = () => (
+    <>
+      {pickOriginMode && (
+        <div className="absolute top-3 left-1/2 -translate-x-1/2 z-[450] bg-[#111111] text-white px-3.5 py-2 text-xs font-semibold shadow-lg flex items-center gap-2.5 max-w-[92%]">
+          <Crosshair className="w-4 h-4 text-[#b7985b] shrink-0" />
+          <span>Bấm vào 1 điểm bất kỳ trên bản đồ để chọn điểm xuất phát</span>
+          <button
+            type="button"
+            onClick={() => setPickOriginMode(false)}
+            aria-label="Huỷ chọn điểm đi"
+            className="p-0.5 hover:opacity-75 cursor-pointer"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
+
+      {routeLoading && (
+        <div className="absolute top-3 right-3 z-[450] bg-white/95 text-[#111111] border border-zinc-200 px-3 py-1.5 text-xs font-semibold shadow-md">
+          Đang tính đường đi...
+        </div>
+      )}
+
+      {routeData && routeTargetBranch && (
+        <div className="absolute left-3 right-3 bottom-3 z-[450] bg-white/98 border border-zinc-200 shadow-xl text-left">
+          <div className="p-3 space-y-2">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#b7985b]">
+                  Lộ trình tới chi nhánh
+                </p>
+                <p className="text-xs font-bold text-[#000000] truncate">
+                  {routeTargetBranch.name}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={clearRoute}
+                aria-label="Đóng lộ trình"
+                className="p-1 text-zinc-500 hover:text-black cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-baseline gap-2">
+                <span className="text-base font-bold text-[#1a73e8]">
+                  {formatDuration(routeData.durationSeconds)}
+                </span>
+                <span className="text-xs font-semibold text-zinc-600">
+                  ({formatDistance(routeData.distanceMeters)})
+                </span>
+              </div>
+
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() =>
+                    userPos && void fetchRoute(userPos, routeTargetBranch.id, "driving")
+                  }
+                  className={`inline-flex items-center gap-1 px-2 py-1 text-[11px] font-semibold border cursor-pointer ${
+                    routeProfile === "driving"
+                      ? "bg-[#111111] text-white border-[#111111]"
+                      : "bg-white text-zinc-700 border-zinc-300"
+                  }`}
+                >
+                  <Car className="w-3 h-3" />
+                  <span>Xe máy / Ô tô</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    userPos && void fetchRoute(userPos, routeTargetBranch.id, "walking")
+                  }
+                  className={`inline-flex items-center gap-1 px-2 py-1 text-[11px] font-semibold border cursor-pointer ${
+                    routeProfile === "walking"
+                      ? "bg-[#111111] text-white border-[#111111]"
+                      : "bg-white text-zinc-700 border-zinc-300"
+                  }`}
+                >
+                  <Footprints className="w-3 h-3" />
+                  <span>Đi bộ</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-zinc-100">
+              {routeData.steps.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setShowSteps((v) => !v)}
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#111111] hover:text-[#b7985b] cursor-pointer"
+                >
+                  {showSteps ? (
+                    <ChevronDown className="w-3.5 h-3.5" />
+                  ) : (
+                    <ChevronUp className="w-3.5 h-3.5" />
+                  )}
+                  <span>
+                    {showSteps ? "Ẩn hướng dẫn" : `Hướng dẫn (${routeData.steps.length} bước)`}
+                  </span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setPickOriginMode(true)}
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-zinc-600 hover:text-black cursor-pointer"
+              >
+                <Crosshair className="w-3 h-3" />
+                <span>Đổi điểm đi</span>
+              </button>
+
+              <a
+                href={getMapsHref(routeTargetBranch)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ml-auto inline-flex items-center gap-1 px-2.5 py-1 bg-[#1a73e8] text-white text-[11px] font-semibold hover:opacity-90"
+              >
+                <span>Mở Google Maps</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
+            </div>
+          </div>
+
+          {showSteps && routeData.steps.length > 0 && (
+            <div className="max-h-[150px] overflow-y-auto border-t border-zinc-200 bg-zinc-50 px-3 py-2 space-y-1.5">
+              {routeData.steps.map((st, idx) => (
+                <div
+                  key={idx}
+                  className="flex items-start justify-between gap-2 text-[11px] text-zinc-700"
+                >
+                  <span>
+                    <strong className="text-zinc-900">{idx + 1}.</strong> {st.instruction}
+                  </span>
+                  {st.distanceMeters > 0 && (
+                    <span className="shrink-0 text-zinc-500 tabular-nums">
+                      {formatDistance(st.distanceMeters)}
+                    </span>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </>
+  );
 
   const renderSearchControls = () => {
     if (!showSearch && !showDistrictFilter && !showNearbyButton) return null;
@@ -248,10 +547,22 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
         )}
 
         {locateError && (
-          <p className="text-[11px] text-red-600 leading-snug">{locateError}</p>
+          <div className="flex items-center justify-between gap-2 text-[11px] text-red-600 leading-snug">
+            <span>{locateError}</span>
+            {enableInMapRouting && !pickOriginMode && (
+              <button
+                type="button"
+                onClick={() => setPickOriginMode(true)}
+                className="shrink-0 underline font-semibold text-[#111111] cursor-pointer"
+              >
+                Chọn trên bản đồ
+              </button>
+            )}
+          </div>
         )}
 
-        {showDistrictFilter && districts.length > 0 &&
+        {showDistrictFilter &&
+          districts.length > 0 &&
           (isClassic ? (
             <div className="flex items-center gap-2">
               <select
@@ -329,6 +640,7 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
       ) : (
         filtered.map((b) => {
           const isSelected = selectedId === b.id;
+          const isRoutingHere = routeTargetId === b.id && Boolean(routeData);
           const distKm =
             userPos && typeof b.lat === "number" && typeof b.lng === "number"
               ? haversineKm(userPos.lat, userPos.lng, b.lat, b.lng)
@@ -387,16 +699,30 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
 
                   {(showDirections || (showPhone && b.phone && ctx.mode === "public")) && (
                     <div
-                      className="flex flex-wrap items-center gap-4 pt-1"
+                      className="flex flex-wrap items-center gap-3 pt-1.5"
                       onClick={(e) => e.stopPropagation()}
                     >
+                      {enableInMapRouting && ctx.mode === "public" && (
+                        <button
+                          type="button"
+                          onClick={() => handleRequestRoute(b.id)}
+                          className={`inline-flex items-center gap-1.5 px-3 py-1 text-[12px] font-bold transition-colors cursor-pointer ${
+                            isRoutingHere
+                              ? "bg-[#1a73e8] text-white"
+                              : "bg-[#111111] text-white hover:bg-[#333333]"
+                          }`}
+                        >
+                          <Navigation className="w-3 h-3" />
+                          <span>{isRoutingHere ? "Đang chỉ đường" : "Tìm đường"}</span>
+                        </button>
+                      )}
                       {showDirections && (
                         <a
                           href={ctx.mode === "public" ? getMapsHref(b) : undefined}
                           onClick={ctx.mode === "public" ? undefined : (e) => e.preventDefault()}
                           target={ctx.mode === "public" ? "_blank" : undefined}
                           rel="noopener noreferrer"
-                          className="text-[13px] font-bold text-[#333333] hover:text-[#b7985b] underline-offset-4 hover:underline transition-colors"
+                          className="text-[12px] font-bold text-[#333333] hover:text-[#b7985b] underline-offset-4 hover:underline transition-colors"
                         >
                           Đến Google Map
                         </a>
@@ -461,19 +787,32 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
 
               {(showDirections || (showPhone && b.phone && ctx.mode === "public")) && (
                 <div
-                  className="flex items-center gap-2 pt-1"
+                  className="flex flex-wrap items-center gap-2 pt-1"
                   onClick={(e) => e.stopPropagation()}
                 >
+                  {enableInMapRouting && ctx.mode === "public" && (
+                    <button
+                      type="button"
+                      onClick={() => handleRequestRoute(b.id)}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer ${
+                        isRoutingHere
+                          ? "bg-[#1a73e8] text-white"
+                          : "bg-[#111111] text-white hover:bg-zinc-800"
+                      }`}
+                    >
+                      <Navigation className="w-3 h-3" />
+                      <span>{isRoutingHere ? "Đang chỉ đường" : "Tìm đường"}</span>
+                    </button>
+                  )}
                   {showDirections && (
                     <a
                       href={ctx.mode === "public" ? getMapsHref(b) : undefined}
                       onClick={ctx.mode === "public" ? undefined : (e) => e.preventDefault()}
                       target={ctx.mode === "public" ? "_blank" : undefined}
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#111111] text-white text-[11px] font-semibold hover:bg-zinc-800 transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-300 bg-white text-[#111111] text-[11px] font-semibold hover:bg-zinc-50 transition-colors"
                     >
-                      <Navigation className="w-3 h-3" />
-                      <span>Chỉ đường</span>
+                      <span>Google Maps</span>
                     </a>
                   )}
                   {showPhone && b.phone && ctx.mode === "public" && (
@@ -495,14 +834,34 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
     </div>
   );
 
-  // Classic go-cafe.com/danh-sach-chi-nhanh/ layout: Left Map | Right "CHI NHÁNH" heading + shadowed card box
+  const mapNode = (
+    <>
+      <StoreLocatorMap
+        branches={filtered}
+        selectedId={selectedId}
+        defaultZoom={p.defaultZoom || 12}
+        heightPx={heightPx}
+        pinIconUrl={p.pinIconUrl}
+        mapStyle={p.mapStyle || "standard"}
+        userPos={userPos}
+        routeCoords={routeData?.coordinates || null}
+        routeIsFallback={Boolean(routeData?.isFallback)}
+        pickOriginMode={pickOriginMode}
+        enableInMapRouting={enableInMapRouting}
+        onSelectBranch={handleSelectFromMap}
+        onRequestRoute={handleRequestRoute}
+        onPickOrigin={handlePickOrigin}
+      />
+      {renderMapOverlays()}
+    </>
+  );
+
   if (isClassic) {
     return (
       <section
         id={p.anchorId || undefined}
         className="py-4 @min-[48rem]:py-8 space-y-5 scroll-mt-24"
       >
-        {/* Mobile tab switcher */}
         <div className="flex @min-[56rem]:hidden items-center gap-1.5 p-1 border border-zinc-200 bg-zinc-100/80">
           <button
             type="button"
@@ -527,25 +886,15 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
         </div>
 
         <div className="grid grid-cols-1 @min-[56rem]:grid-cols-12 gap-6 @min-[56rem]:gap-8 items-start">
-          {/* Left Map */}
           <div
             className={`${mapColClass} relative border border-[#e3e3e3] bg-white overflow-hidden ${
               mobileView === "map" ? "block" : "hidden @min-[56rem]:block"
             }`}
             style={{ height: `${heightPx}px` }}
           >
-            <StoreLocatorMap
-              branches={filtered}
-              selectedId={selectedId}
-              defaultZoom={p.defaultZoom || 12}
-              heightPx={heightPx}
-              pinIconUrl={p.pinIconUrl}
-              mapStyle={p.mapStyle || "standard"}
-              onSelectBranch={handleSelectFromMap}
-            />
+            {mapNode}
           </div>
 
-          {/* Right Title + Searchable Shadowed List */}
           <div
             className={`${listColClass} flex flex-col ${
               mobileView === "list" ? "flex" : "hidden @min-[56rem]:flex"
@@ -601,7 +950,6 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
         </div>
       )}
 
-      {/* Mobile tab switcher (Bản đồ / Danh sách) */}
       <div className="flex @min-[56rem]:hidden items-center gap-1.5 p-1 rounded-xl border border-zinc-200 bg-zinc-100/80">
         <button
           type="button"
@@ -625,7 +973,6 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
         </button>
       </div>
 
-      {/* 2-way Interactive Map <-> List */}
       <div
         className="grid grid-cols-1 @min-[56rem]:grid-cols-12 rounded-3xl border overflow-hidden shadow-xs"
         style={{ borderColor: "var(--gp-surface-border)", backgroundColor: "#FFFFFF" }}
@@ -636,15 +983,7 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
           }`}
           style={{ height: `${heightPx}px` }}
         >
-          <StoreLocatorMap
-            branches={filtered}
-            selectedId={selectedId}
-            defaultZoom={p.defaultZoom || 12}
-            heightPx={heightPx}
-            pinIconUrl={p.pinIconUrl}
-            mapStyle={p.mapStyle || "standard"}
-            onSelectBranch={handleSelectFromMap}
-          />
+          {mapNode}
         </div>
 
         <div
