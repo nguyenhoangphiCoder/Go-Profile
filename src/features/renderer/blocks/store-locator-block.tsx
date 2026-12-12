@@ -65,6 +65,7 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
   const [mobileView, setMobileView] = useState<"map" | "list">("map");
   const [userPos, setUserPos] = useState<{ lat: number; lng: number } | null>(null);
   const [locating, setLocating] = useState(false);
+  const [locateError, setLocateError] = useState<string | null>(null);
 
   const cardRefs = useRef<Map<string, HTMLDivElement>>(new Map());
 
@@ -101,17 +102,54 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
   }, [allBranches, search, district, userPos]);
 
   const handleLocateMe = () => {
-    if (ctx.mode !== "public" || typeof navigator === "undefined" || !navigator.geolocation) return;
+    if (ctx.mode !== "public") return;
+    setLocateError(null);
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      setLocateError("Trình duyệt không hỗ trợ định vị GPS.");
+      return;
+    }
     setLocating(true);
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        setUserPos({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        const nextPos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        setUserPos(nextPos);
+        setDistrict("all");
+        setSearch("");
         setLocating(false);
+
+        // Tự động chọn và bay tới chi nhánh gần nhất
+        let nearestId: string | null = null;
+        let minKm = Number.POSITIVE_INFINITY;
+        for (const b of allBranches) {
+          if (typeof b.lat === "number" && typeof b.lng === "number") {
+            const d = haversineKm(nextPos.lat, nextPos.lng, b.lat, b.lng);
+            if (d < minKm) {
+              minKm = d;
+              nearestId = b.id;
+            }
+          }
+        }
+        if (nearestId) {
+          setSelectedId(nearestId);
+          setTimeout(() => {
+            const cardEl = cardRefs.current.get(nearestId!);
+            cardEl?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }, 80);
+        }
       },
-      () => {
+      (err) => {
         setLocating(false);
+        if (err.code === err.PERMISSION_DENIED) {
+          setLocateError(
+            "Bạn chưa cấp quyền vị trí cho trình duyệt. Vui lòng bấm biểu tượng ổ khóa trên thanh địa chỉ để cho phép."
+          );
+        } else if (err.code === err.TIMEOUT) {
+          setLocateError("Hết thời gian lấy vị trí. Vui lòng thử bấm lại.");
+        } else {
+          setLocateError("Không lấy được vị trí hiện tại. Vui lòng bật dịch vụ vị trí trên thiết bị.");
+        }
       },
-      { enableHighAccuracy: false, timeout: 8000 }
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
     );
   };
 
@@ -207,6 +245,10 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
               </button>
             )}
           </div>
+        )}
+
+        {locateError && (
+          <p className="text-[11px] text-red-600 leading-snug">{locateError}</p>
         )}
 
         {showDistrictFilter && districts.length > 0 &&
