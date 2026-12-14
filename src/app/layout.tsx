@@ -103,6 +103,7 @@ const patrickHand = Patrick_Hand({
 
 const josefinSans = Josefin_Sans({
   subsets: ["latin", "vietnamese"],
+  style: ["normal", "italic"],
   variable: "--font-josefin-sans",
   display: "swap",
   preload: false,

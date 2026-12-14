@@ -209,3 +209,46 @@ select:hover {
 .gp-rich-text strike {
   text-decoration: line-through;
 }
+
+/* Trang Câu hỏi thường gặp (/qa) khớp chính xác typography của go-cafe.com/qa/ */
+.gp-qa-editorial,
+.gp-qa-editorial .gp-rich-text {
+  font-family: var(--font-josefin-sans), "Josefin Sans", sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.625;
+  color: #5b5151;
+  letter-spacing: normal;
+  text-align: justify;
+  -webkit-font-smoothing: antialiased;
+}
+.gp-qa-editorial .gp-rich-text h3,
+.gp-qa-editorial .gp-rich-text h4 {
+  font-family: var(--font-josefin-sans), "Josefin Sans", sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.625;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #b38302;
+  text-align: justify;
+  margin: 29.25px 0 0 0;
+}
+.gp-qa-editorial .gp-rich-text h3:first-child,
+.gp-qa-editorial .gp-rich-text h4:first-child {
+  margin-top: 0;
+}
+.gp-qa-editorial .gp-rich-text p,
+.gp-qa-editorial .gp-rich-text div {
+  margin: 0;
+}
+.gp-qa-editorial .gp-rich-text b,
+.gp-qa-editorial .gp-rich-text strong {
+  font-weight: inherit;
+}
+.gp-qa-editorial .gp-rich-text em {
+  font-style: normal;
+}
+.gp-qa-editorial .gp-rich-text i {
+  font-style: italic;
+}

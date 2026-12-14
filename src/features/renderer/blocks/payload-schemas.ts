@@ -128,6 +128,8 @@ export const BLOCK_PAYLOAD_SCHEMAS: Record<BlockType, z.ZodType<Record<string, u
   text: styled({
     content: optText(25000),
     align: optToken,
+    variant: optToken,
+    title: optText(300),
   }),
   link_list: styled({
     layout: optToken,

@@ -113,7 +113,31 @@ export function HeadingBlock({ block, ctx }: BlockRenderProps) {
 }
 
 export function TextBlock({ block, ctx }: BlockRenderProps) {
-  const payload = block.payload as { content?: string; align?: "left" | "center" | "right" };
+  const payload = block.payload as {
+    content?: string;
+    align?: "left" | "center" | "right";
+    variant?: string;
+    title?: string;
+  };
+
+  if (payload.variant === "editorial-qa") {
+    return (
+      <article className="w-full max-w-[1140px] mx-auto px-[10px] pt-8 md:pt-[52px] pb-12 md:pb-[70px] select-text">
+        {payload.title && (
+          <h1
+            className="text-center uppercase text-black font-extrabold text-[26px] sm:text-[34px] md:text-[42px] leading-[1.3] md:leading-[54px] tracking-[4px] sm:tracking-[7px] md:tracking-[10px] mb-10 md:mb-[74px]"
+            style={{ fontFamily: 'var(--font-josefin-sans), "Josefin Sans", sans-serif' }}
+          >
+            {payload.title}
+          </h1>
+        )}
+        <div className="gp-qa-editorial">
+          {renderLnkBioFormattedText(payload.content || "", "left", "#b38302")}
+        </div>
+      </article>
+    );
+  }
+
   const isCard = ctx.variant === "beacons-card";
   const hasExplicitMaxWidth = Boolean(readBlockStyle(block.payload)?.maxWidth);
   const effectiveAlign = resolveBlockAlign(
