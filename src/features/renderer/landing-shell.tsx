@@ -60,10 +60,14 @@ function FooterContactForm({
   pageSlug,
   col,
   isPreview,
+  isDarkFooter = false,
+  accentColor,
 }: {
   pageSlug: string;
   col: SiteFooterColumn;
   isPreview: boolean;
+  isDarkFooter?: boolean;
+  accentColor?: string;
 }) {
   const formName = col.formName || col.title || "Liên hệ chân trang";
   const submitLabel = col.submitLabel || "GỬI ĐI";
@@ -173,7 +177,20 @@ function FooterContactForm({
           <button
             type="submit"
             disabled={submitting}
-            className="w-full bg-transparent text-[#000000] border-2 border-[#000000] rounded-none py-[8px] px-3 text-[13px] font-bold uppercase tracking-[0.06em] hover:bg-[#000000] hover:text-white transition-colors cursor-pointer disabled:opacity-50"
+            className={
+              isDarkFooter
+                ? "w-full rounded-none py-[8px] px-3 text-[13px] font-bold uppercase tracking-[0.06em] transition-opacity hover:opacity-90 cursor-pointer disabled:opacity-50 border-2"
+                : "w-full bg-transparent text-[#000000] border-2 border-[#000000] rounded-none py-[8px] px-3 text-[13px] font-bold uppercase tracking-[0.06em] hover:bg-[#000000] hover:text-white transition-colors cursor-pointer disabled:opacity-50"
+            }
+            style={
+              isDarkFooter
+                ? {
+                    backgroundColor: accentColor || "#C19646",
+                    borderColor: accentColor || "#C19646",
+                    color: "#111111",
+                  }
+                : undefined
+            }
           >
             {submitting ? "ĐANG GỬI..." : submitLabel}
           </button>
@@ -1321,6 +1338,18 @@ export function LandingShell({
                               pageSlug={currentSlug || headerConfig.homePageSlug || "trang-chu"}
                               col={col}
                               isPreview={isPreview}
+                              isDarkFooter={(() => {
+                                const m = (fBg || "").match(/^#([0-9a-f]{6})$/i);
+                                if (!m) return false;
+                                const n = Number.parseInt(m[1], 16);
+                                const lum =
+                                  (0.299 * ((n >> 16) & 255) +
+                                    0.587 * ((n >> 8) & 255) +
+                                    0.114 * (n & 255)) /
+                                  255;
+                                return lum < 0.45;
+                              })()}
+                              accentColor={fAccent}
                             />
                           ) : (
                             <>
