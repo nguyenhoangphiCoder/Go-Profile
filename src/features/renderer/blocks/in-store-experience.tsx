@@ -13,6 +13,7 @@ import {
   Users,
   UtensilsCrossed,
 } from "lucide-react";
+import { isSafeColor } from "@/config/theme-tokens";
 import { resolveMediaUrl } from "../media";
 import type { RenderContext } from "../types";
 
@@ -26,6 +27,13 @@ export interface InStoreExperiencePayload {
   variant?: string;
   title?: string;
   subtitle?: string;
+  showCtas?: boolean;
+  showPhotos?: boolean;
+  showHighlights?: boolean;
+  showBookingForm?: boolean;
+  highlightsColumns?: 2 | 3;
+  accentColor?: string;
+  bookingBgColor?: string;
   ctaPrimaryLabel?: string;
   ctaPrimaryHref?: string;
   ctaSecondaryLabel?: string;
@@ -38,6 +46,20 @@ export interface InStoreExperiencePayload {
   bookingSubmitLabel?: string;
   hotline?: string;
   hotlineHours?: string;
+  hotlineLabel?: string;
+  hotlineHoursLabel?: string;
+  namePlaceholder?: string;
+  emailPlaceholder?: string;
+  phonePlaceholder?: string;
+  branchPlaceholder?: string;
+  specialRequestsLabel?: string;
+  specialRequestsPlaceholder?: string;
+  seatOptions?: string[];
+  timeOptions?: string[];
+  successMessage?: string;
+  resetButtonLabel?: string;
+  footerLinkLabel?: string;
+  footerLinkHref?: string;
   heroPhotoUrl?: string;
   galleryLeftUrl?: string;
   galleryRightUrl?: string;
@@ -69,7 +91,7 @@ export const DEFAULT_BOOKING_POLICY_LINES = [
   "Dưới 15 khách, quý khách vui lòng đến trực tiếp cửa hàng không cần phải đặt bàn trước.",
 ];
 
-const SEAT_OPTIONS = [
+export const DEFAULT_SEAT_OPTIONS = [
   "15 người",
   "16 người",
   "17 người",
@@ -89,7 +111,7 @@ const SEAT_OPTIONS = [
   "Trên 31 người",
 ];
 
-const TIME_OPTIONS = [
+export const DEFAULT_TIME_OPTIONS = [
   "06:00",
   "06:30",
   "07:00",
@@ -145,6 +167,22 @@ export function InStoreExperienceView({
   const hotline = payload.hotline || "1900-9246";
   const hotlineDigits = hotline.replace(/\D/g, "");
   const hotlineHours = payload.hotlineHours || "7:30 – 16:30";
+  const accentColor = isSafeColor(payload.accentColor) ? payload.accentColor : "#b7985b";
+  const bookingBgColor = isSafeColor(payload.bookingBgColor) ? payload.bookingBgColor : "#F7F6F3";
+  const showCtas = payload.showCtas !== false;
+  const showPhotos = payload.showPhotos !== false;
+  const showHighlights = payload.showHighlights !== false;
+  const showBookingForm = payload.showBookingForm !== false;
+  const highlightsColsClass =
+    payload.highlightsColumns === 2 ? "grid-cols-1 md:grid-cols-2" : "grid-cols-1 md:grid-cols-3";
+  const seatOptions =
+    payload.seatOptions && payload.seatOptions.length > 0
+      ? payload.seatOptions
+      : DEFAULT_SEAT_OPTIONS;
+  const timeOptions =
+    payload.timeOptions && payload.timeOptions.length > 0
+      ? payload.timeOptions
+      : DEFAULT_TIME_OPTIONS;
   const highlights =
     payload.highlights && payload.highlights.length > 0
       ? payload.highlights
@@ -157,9 +195,9 @@ export function InStoreExperienceView({
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  const [seats, setSeats] = useState("15 người");
+  const [seats, setSeats] = useState(seatOptions[0] || "15 người");
   const [date, setDate] = useState("");
-  const [time, setTime] = useState("09:00");
+  const [time, setTime] = useState(timeOptions.includes("09:00") ? "09:00" : timeOptions[0] || "09:00");
   const [branch, setBranch] = useState("");
   const [specialRequests, setSpecialRequests] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -205,9 +243,15 @@ export function InStoreExperienceView({
           text: data?.error || "Không thể gửi yêu cầu lúc này. Vui lòng thử lại hoặc gọi hotline.",
         });
       } else {
+        const defaultOk = `Gờ Cafe đã tiếp nhận yêu cầu đặt bàn (${seats}). Bộ phận CSKH sẽ liên hệ xác nhận trong khung giờ ${hotlineHours}.`;
+        const customOk = payload.successMessage?.trim()
+          ? payload.successMessage
+              .replace(/\{seats\}/g, seats)
+              .replace(/\{hours\}/g, hotlineHours)
+          : defaultOk;
         setFeedback({
           type: "ok",
-          text: `Gờ Cafe đã tiếp nhận yêu cầu đặt bàn (${seats}). Bộ phận CSKH sẽ liên hệ xác nhận trong khung giờ ${hotlineHours}.`,
+          text: customOk,
         });
         setFullName("");
         setEmail("");
@@ -249,34 +293,40 @@ export function InStoreExperienceView({
             "Không gian mở thân thuộc, cà phê rang xay mỗi ngày và trải nghiệm thoải mái đủ để bạn ghé lại thường xuyên tại hệ thống cửa hàng Gờ Cafe TP. Hồ Chí Minh."}
         </p>
 
-        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-          <Link
-            href={payload.ctaPrimaryHref || "/danh-sach-chi-nhanh"}
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-black text-white text-[13px] font-bold uppercase tracking-[0.08em] hover:bg-[#b7985b] transition-colors"
-          >
-            <MapPin className="w-4 h-4" />
-            <span>{payload.ctaPrimaryLabel || "Tìm chi nhánh gần bạn"}</span>
-          </Link>
-          <Link
-            href={payload.ctaSecondaryHref || "/menu"}
-            className="inline-flex items-center gap-2 px-5 py-2.5 border-2 border-black text-black text-[13px] font-bold uppercase tracking-[0.08em] hover:bg-black hover:text-white transition-colors"
-          >
-            <UtensilsCrossed className="w-4 h-4" />
-            <span>{payload.ctaSecondaryLabel || "Xem Menu tại quán"}</span>
-          </Link>
-          <a
-            href="#dat-ban"
-            className="inline-flex items-center gap-2 px-5 py-2.5 border-2 border-[#b7985b] text-[#8a6a2a] text-[13px] font-bold uppercase tracking-[0.08em] hover:bg-[#b7985b] hover:text-white transition-colors"
-          >
-            <Calendar className="w-4 h-4" />
-            <span>{payload.ctaBookingLabel || "Đặt bàn nhóm 15+ khách"}</span>
-          </a>
-        </div>
+        {showCtas && (
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <Link
+              href={payload.ctaPrimaryHref || "/danh-sach-chi-nhanh"}
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-black text-white text-[13px] font-bold uppercase tracking-[0.08em] hover:opacity-85 transition-opacity"
+            >
+              <MapPin className="w-4 h-4" />
+              <span>{payload.ctaPrimaryLabel || "Tìm chi nhánh gần bạn"}</span>
+            </Link>
+            <Link
+              href={payload.ctaSecondaryHref || "/menu"}
+              className="inline-flex items-center gap-2 px-5 py-2.5 border-2 border-black text-black text-[13px] font-bold uppercase tracking-[0.08em] hover:bg-black hover:text-white transition-colors"
+            >
+              <UtensilsCrossed className="w-4 h-4" />
+              <span>{payload.ctaSecondaryLabel || "Xem Menu tại quán"}</span>
+            </Link>
+            {showBookingForm && (
+              <a
+                href="#dat-ban"
+                className="inline-flex items-center gap-2 px-5 py-2.5 border-2 text-[13px] font-bold uppercase tracking-[0.08em] hover:opacity-85 transition-opacity"
+                style={{ borderColor: accentColor, color: accentColor }}
+              >
+                <Calendar className="w-4 h-4" />
+                <span>{payload.ctaBookingLabel || "Đặt bàn nhóm 15+ khách"}</span>
+              </a>
+            )}
+          </div>
+        )}
       </section>
 
       {/* 2. Store Atmosphere Photo Strip + Dynamic Highlight Cards */}
+      {(showPhotos || showHighlights) && (
       <section className="w-full max-w-[1140px] mx-auto px-5 pb-14 md:pb-20 space-y-10">
-        {(heroPhoto || galleryLeft || galleryRight) && (
+        {showPhotos && (heroPhoto || galleryLeft || galleryRight) && (
           <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
             {heroPhoto && (
               <div className="md:col-span-6 overflow-hidden bg-[#1a1a1a] aspect-[16/10] md:aspect-auto md:h-[360px]">
@@ -311,10 +361,14 @@ export function InStoreExperienceView({
           </div>
         )}
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {showHighlights && (
+        <div className={`grid ${highlightsColsClass} gap-6`}>
           {highlights.map((card, idx) => (
             <div key={idx} className="border border-[#e5e5e5] p-6 space-y-2.5 bg-[#fafafa]">
-              <div className="w-10 h-10 bg-black text-[#C19646] flex items-center justify-center">
+              <div
+                className="w-10 h-10 bg-black flex items-center justify-center"
+                style={{ color: accentColor }}
+              >
                 {renderHighlightIcon(card.icon)}
               </div>
               <h2
@@ -327,16 +381,23 @@ export function InStoreExperienceView({
             </div>
           ))}
         </div>
+        )}
       </section>
+      )}
 
       {/* 3. Đặt bàn tại cửa hàng (Reservation Form) */}
+      {showBookingForm && (
       <section
         id="dat-ban"
-        className="w-full bg-[#F7F6F3] border-t border-[#e8e5de] py-14 md:py-20 scroll-mt-20"
+        className="w-full border-t border-[#e8e5de] py-14 md:py-20 scroll-mt-20"
+        style={{ backgroundColor: bookingBgColor }}
       >
         <div className="w-full max-w-[920px] mx-auto px-5 space-y-8">
           <div className="text-center space-y-3">
-            <p className="text-[12px] font-bold uppercase tracking-[0.2em] text-[#b7985b]">
+            <p
+              className="text-[12px] font-bold uppercase tracking-[0.2em]"
+              style={{ color: accentColor }}
+            >
               {payload.bookingEyebrow || "ĐẶT BÀN TRƯỚC"}
             </p>
             <h2
@@ -350,11 +411,15 @@ export function InStoreExperienceView({
                 <p key={idx}>{line}</p>
               ))}
               <p className="pt-1 font-semibold text-black">
-                Số điện thoại đặt bàn:{" "}
-                <a href={`tel:${hotlineDigits}`} className="text-[#b38302] hover:underline">
+                {payload.hotlineLabel || "Số điện thoại đặt bàn:"}{" "}
+                <a
+                  href={`tel:${hotlineDigits}`}
+                  className="hover:underline"
+                  style={{ color: accentColor }}
+                >
                   {hotline}
                 </a>{" "}
-                – Giờ làm việc: {hotlineHours}
+                – {payload.hotlineHoursLabel || "Giờ làm việc:"} {hotlineHours}
               </p>
             </div>
           </div>
@@ -373,9 +438,9 @@ export function InStoreExperienceView({
                   <button
                     type="button"
                     onClick={() => setFeedback(null)}
-                    className="px-5 py-2.5 bg-black text-white text-xs font-bold uppercase tracking-[0.08em] hover:bg-[#b7985b] transition-colors cursor-pointer"
+                    className="px-5 py-2.5 bg-black text-white text-xs font-bold uppercase tracking-[0.08em] hover:opacity-85 transition-opacity cursor-pointer"
                   >
-                    Đặt thêm bàn khác
+                    {payload.resetButtonLabel || "Đặt thêm bàn khác"}
                   </button>
                   <a
                     href={`tel:${hotlineDigits}`}
@@ -394,7 +459,7 @@ export function InStoreExperienceView({
                     required
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Họ tên (*)"
+                    placeholder={payload.namePlaceholder || "Họ tên (*)"}
                     className={inputClass}
                   />
                   <input
@@ -402,7 +467,7 @@ export function InStoreExperienceView({
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="Email (*)"
+                    placeholder={payload.emailPlaceholder || "Email (*)"}
                     className={inputClass}
                   />
                 </div>
@@ -413,7 +478,7 @@ export function InStoreExperienceView({
                     required
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    placeholder="Điện thoại (*)"
+                    placeholder={payload.phonePlaceholder || "Điện thoại (*)"}
                     className={inputClass}
                   />
                   <select
@@ -422,7 +487,7 @@ export function InStoreExperienceView({
                     aria-label="Số lượng khách"
                     className={inputClass}
                   >
-                    {SEAT_OPTIONS.map((opt) => (
+                    {seatOptions.map((opt) => (
                       <option key={opt} value={opt}>
                         {opt}
                       </option>
@@ -445,7 +510,7 @@ export function InStoreExperienceView({
                     aria-label="Giờ đặt bàn"
                     className={inputClass}
                   >
-                    {TIME_OPTIONS.map((t) => (
+                    {timeOptions.map((t) => (
                       <option key={t} value={t}>
                         {t}
                       </option>
@@ -455,20 +520,23 @@ export function InStoreExperienceView({
                     type="text"
                     value={branch}
                     onChange={(e) => setBranch(e.target.value)}
-                    placeholder="Chi nhánh mong muốn (tùy chọn)"
+                    placeholder={payload.branchPlaceholder || "Chi nhánh mong muốn (tùy chọn)"}
                     className={inputClass}
                   />
                 </div>
 
                 <div className="space-y-2 pt-1">
                   <label className="block text-[14px] font-bold uppercase tracking-[0.06em] text-black">
-                    Yêu cầu đặc biệt
+                    {payload.specialRequestsLabel || "Yêu cầu đặc biệt"}
                   </label>
                   <textarea
                     rows={4}
                     value={specialRequests}
                     onChange={(e) => setSpecialRequests(e.target.value)}
-                    placeholder="Ghi chú thêm về chỗ ngồi (có máy lạnh, đậu xe hơi, chuẩn bị trước nước uống...)"
+                    placeholder={
+                      payload.specialRequestsPlaceholder ||
+                      "Ghi chú thêm về chỗ ngồi (có máy lạnh, đậu xe hơi, chuẩn bị trước nước uống...)"
+                    }
                     className={`${inputClass} resize-y`}
                   />
                 </div>
@@ -478,17 +546,21 @@ export function InStoreExperienceView({
                 )}
 
                 <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-                  <Link
-                    href="/tuyen-dung"
-                    className="text-xs font-semibold text-[#666666] hover:text-black underline underline-offset-4"
-                  >
-                    Bạn đang tìm việc làm tại cửa hàng Gờ Cafe? →
-                  </Link>
+                  {(payload.footerLinkLabel ?? "Bạn đang tìm việc làm tại cửa hàng Gờ Cafe? →").trim() ? (
+                    <Link
+                      href={payload.footerLinkHref || "/tuyen-dung"}
+                      className="text-xs font-semibold text-[#666666] hover:text-black underline underline-offset-4"
+                    >
+                      {payload.footerLinkLabel || "Bạn đang tìm việc làm tại cửa hàng Gờ Cafe? →"}
+                    </Link>
+                  ) : (
+                    <span />
+                  )}
 
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="inline-flex items-center gap-2 px-8 py-3 bg-black text-white border-2 border-black text-[13px] font-bold uppercase tracking-[0.1em] hover:bg-[#b7985b] hover:border-[#b7985b] transition-colors cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-2 px-8 py-3 bg-black text-white border-2 border-black text-[13px] font-bold uppercase tracking-[0.1em] hover:opacity-85 transition-opacity cursor-pointer disabled:opacity-50"
                   >
                     <Send className="w-4 h-4" />
                     <span>
@@ -503,6 +575,7 @@ export function InStoreExperienceView({
           </form>
         </div>
       </section>
+      )}
     </div>
   );
 }

@@ -180,6 +180,44 @@ export function RoasteryEditorialEditor({
                     placeholder="URL icon (tùy chọn)"
                     className={`${inputCls} font-mono`}
                   />
+                  {availableMedia.length > 0 && (
+                    <select
+                      value=""
+                      onChange={(e) => {
+                        if (e.target.value) updateStat(idx, { iconUrl: e.target.value });
+                      }}
+                      className={inputCls}
+                    >
+                      <option value="">-- Chọn icon từ Thư viện Media --</option>
+                      {availableMedia
+                        .filter((m) => Boolean(m.publicUrl))
+                        .map((m) => (
+                          <option key={m.id} value={m.publicUrl || ""}>
+                            {m.originalFilename || m.publicUrl}
+                          </option>
+                        ))}
+                    </select>
+                  )}
+                  <div className="flex flex-wrap items-center gap-3 pt-1">
+                    <label className="flex items-center gap-1.5 text-[11px] text-muted-foreground cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={st.highlightGold !== false}
+                        onChange={(e) => updateStat(idx, { highlightGold: e.target.checked })}
+                        className="w-3.5 h-3.5 accent-primary"
+                      />
+                      <span>Con số màu nhấn</span>
+                    </label>
+                    <label className="flex items-center gap-1.5 text-[11px] text-muted-foreground cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(st.subLabelGold)}
+                        onChange={(e) => updateStat(idx, { subLabelGold: e.target.checked })}
+                        className="w-3.5 h-3.5 accent-primary"
+                      />
+                      <span>Mô tả dưới màu nhấn</span>
+                    </label>
+                  </div>
                 </div>
               ))}
             </div>
@@ -389,6 +427,140 @@ export function RoasteryEditorialEditor({
                 </div>
               );
             })}
+          </div>
+        )}
+      </div>
+      {/* 5. Nhãn bảng giá, Bố cục & Màu sắc */}
+      <div className="rounded-xl border border-border bg-card overflow-hidden">
+        <button
+          type="button"
+          onClick={() => toggle("layout")}
+          className="w-full px-3 py-2 flex items-center justify-between text-xs font-semibold hover:bg-muted/40 cursor-pointer"
+        >
+          <span>5. Nhãn bảng giá, Ẩn/Hiện Section & Màu sắc</span>
+          {openSec === "layout" ? (
+            <ChevronUp className="w-4 h-4" />
+          ) : (
+            <ChevronDown className="w-4 h-4" />
+          )}
+        </button>
+        {openSec === "layout" && (
+          <div className="p-3 pt-2 border-t border-border space-y-3.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                  Tiêu đề cột 1 bảng giá
+                </label>
+                <input
+                  type="text"
+                  value={ed.colCoffeeLabel ?? "LOẠI CÀ PHÊ"}
+                  onChange={(e) => updateEditorial({ colCoffeeLabel: e.target.value })}
+                  className={inputCls}
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                  Tiêu đề cột 2 bảng giá
+                </label>
+                <input
+                  type="text"
+                  value={ed.colDescLabel ?? "MÔ TẢ"}
+                  onChange={(e) => updateEditorial({ colDescLabel: e.target.value })}
+                  className={inputCls}
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                Gợi ý vuốt bảng giá trên điện thoại
+              </label>
+              <input
+                type="text"
+                value={ed.mobileSwipeHint ?? "Vuốt phải xem bảng giá →"}
+                onChange={(e) => updateEditorial({ mobileSwipeHint: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+
+            <div className="grid grid-cols-3 gap-2.5 pt-2 border-t border-border/60">
+              <label className="space-y-1 text-[10px] font-medium text-muted-foreground">
+                <span className="block">Màu nhấn vàng</span>
+                <input
+                  type="color"
+                  value={ed.accentColor || "#eaa137"}
+                  onChange={(e) => updateEditorial({ accentColor: e.target.value })}
+                  className="w-full h-8 rounded cursor-pointer border border-input bg-transparent"
+                />
+              </label>
+              <label className="space-y-1 text-[10px] font-medium text-muted-foreground">
+                <span className="block">Màu nền cột chính</span>
+                <input
+                  type="color"
+                  value={ed.columnBgColor || "#0f0f0f"}
+                  onChange={(e) => updateEditorial({ columnBgColor: e.target.value })}
+                  className="w-full h-8 rounded cursor-pointer border border-input bg-transparent"
+                />
+              </label>
+              <label className="space-y-1 text-[10px] font-medium text-muted-foreground">
+                <span className="block">Màu nền ngoài</span>
+                <input
+                  type="color"
+                  value={ed.pageBgColor || "#ffffff"}
+                  onChange={(e) => updateEditorial({ pageBgColor: e.target.value })}
+                  className="w-full h-8 rounded cursor-pointer border border-input bg-transparent"
+                />
+              </label>
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                Độ rộng cột nội dung ({ed.maxWidthPx || 1140}px)
+              </label>
+              <input
+                type="range"
+                min={840}
+                max={1400}
+                step={20}
+                value={ed.maxWidthPx || 1140}
+                onChange={(e) => updateEditorial({ maxWidthPx: Number(e.target.value) })}
+                className="w-full accent-primary"
+              />
+            </div>
+
+            <div className="pt-2 border-t border-border/60 space-y-2">
+              <div className="text-[11px] font-bold text-foreground">
+                Bật / Tắt từng khu vực trên trang
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                {(
+                  [
+                    { key: "showIntro", label: "1. Đoạn giới thiệu" },
+                    { key: "showCircleStats", label: "2. Ảnh tròn & 3 Chỉ số" },
+                    { key: "showPhilosophy", label: "3. Khung Triết lý rang" },
+                    { key: "showPricing", label: "4. Bảng báo giá" },
+                    { key: "showPackaging", label: "5. Ảnh 5 gói cà phê" },
+                    { key: "showCommitments", label: "6. Cam kết chất lượng" },
+                    { key: "showHarvest", label: "7. Cặp ảnh thu hoạch" },
+                    { key: "showBenefits", label: "8. Quyền lợi khách hàng" },
+                    { key: "showDecoRings", label: "Vòng cung nét đứt trang trí" },
+                  ] as const
+                ).map((item) => (
+                  <label
+                    key={item.key}
+                    className="flex items-center gap-2 text-xs text-foreground cursor-pointer"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={ed[item.key] !== false}
+                      onChange={(e) => updateEditorial({ [item.key]: e.target.checked })}
+                      className="w-3.5 h-3.5 accent-primary"
+                    />
+                    <span>{item.label}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
           </div>
         )}
       </div>

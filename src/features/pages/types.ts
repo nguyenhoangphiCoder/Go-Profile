@@ -241,6 +241,22 @@ export interface RoasteryEditorialConfig {
   harvestRightUrl?: string;
   benefitsTitle?: string;
   benefitLines?: string[];
+  colCoffeeLabel?: string;
+  colDescLabel?: string;
+  mobileSwipeHint?: string;
+  pageBgColor?: string;
+  columnBgColor?: string;
+  accentColor?: string;
+  maxWidthPx?: number;
+  showIntro?: boolean;
+  showCircleStats?: boolean;
+  showPhilosophy?: boolean;
+  showPricing?: boolean;
+  showPackaging?: boolean;
+  showCommitments?: boolean;
+  showHarvest?: boolean;
+  showBenefits?: boolean;
+  showDecoRings?: boolean;
 }
 
 export interface PricingTableBlockPayload {

@@ -1,15 +1,16 @@
 import type { PricingTableBlockPayload, RoasteryEditorialConfig } from "@/features/pages/types";
+import { isSafeColor } from "@/config/theme-tokens";
 import { resolveMediaUrl } from "../media";
 
 /**
- * Render chuỗi có hỗ trợ nhấn vàng `#eaa137` bằng cú pháp **từ khoá** (không dùng innerHTML).
+ * Render chuỗi có hỗ trợ nhấn vàng bằng cú pháp **từ khoá** (không dùng innerHTML).
  */
 function renderHighlightedText(text: string) {
   const parts = text.split(/(\*\*[^*]+\*\*)/g);
   return parts.map((part, idx) => {
     if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
       return (
-        <strong key={idx} className="font-bold text-[#eaa137]">
+        <strong key={idx} className="font-bold text-[var(--re-accent)]">
           {part.slice(2, -2)}
         </strong>
       );
@@ -41,15 +42,41 @@ export function RoasteryEditorialView({ payload }: { payload: PricingTableBlockP
   const boxedCommitments = ed.boxedCommitments || [];
   const benefitLines = ed.benefitLines || [];
 
+  const pageBgColor = isSafeColor(ed.pageBgColor) ? ed.pageBgColor : "#ffffff";
+  const columnBgColor = isSafeColor(ed.columnBgColor) ? ed.columnBgColor : "#0f0f0f";
+  const accentColor = isSafeColor(ed.accentColor) ? ed.accentColor : "#eaa137";
+  const maxWidthPx =
+    typeof ed.maxWidthPx === "number" && ed.maxWidthPx >= 760 && ed.maxWidthPx <= 1440
+      ? ed.maxWidthPx
+      : 1140;
+
+  const showIntro = ed.showIntro !== false;
+  const showCircleStats = ed.showCircleStats !== false;
+  const showPhilosophy = ed.showPhilosophy !== false;
+  const showPricing = ed.showPricing !== false;
+  const showPackaging = ed.showPackaging !== false;
+  const showCommitments = ed.showCommitments !== false;
+  const showHarvest = ed.showHarvest !== false;
+  const showBenefits = ed.showBenefits !== false;
+  const showDecoRings = ed.showDecoRings !== false;
+
   return (
     <div
       id={payload.anchorId || undefined}
-      className="w-full bg-white"
-      style={{ fontFamily: "var(--font-montserrat), var(--font-be-vietnam-pro), sans-serif" }}
+      className="w-full"
+      style={{
+        fontFamily: "var(--font-montserrat), var(--font-be-vietnam-pro), sans-serif",
+        backgroundColor: pageBgColor,
+        ["--re-accent" as string]: accentColor,
+      }}
     >
-      {/* Cột nội dung nền tối căn giữa chuẩn 1140px giống go-cafe.com/xuong-rang-ca-phe/ */}
-      <article className="w-full max-w-[1140px] mx-auto bg-[#0f0f0f] text-white overflow-hidden">
+      {/* Cột nội dung nền tối căn giữa */}
+      <article
+        className="w-full mx-auto text-white overflow-hidden"
+        style={{ maxWidth: `${maxWidthPx}px`, backgroundColor: columnBgColor }}
+      >
         {/* ==================== SECTION 1: INTRO COPY (bg-1-1.jpg) ==================== */}
+        {showIntro && (
         <section
           className="relative px-6 @min-[40rem]:px-14 @min-[56rem]:px-20 pt-12 @min-[48rem]:pt-16 pb-24 @min-[48rem]:pb-36 bg-cover bg-center"
           style={bg1 ? { backgroundImage: `url(${bg1})` } : undefined}
@@ -60,8 +87,10 @@ export function RoasteryEditorialView({ payload }: { payload: PricingTableBlockP
             ))}
           </div>
         </section>
+        )}
 
         {/* ==================== SECTION 2: CIRCLE SHOWCASE + 3 STATS (bg-1-2.jpg) ==================== */}
+        {showCircleStats && (
         <section
           className="relative px-6 @min-[40rem]:px-14 pt-4 pb-20 @min-[48rem]:pb-24 bg-cover bg-center"
           style={bg2 ? { backgroundImage: `url(${bg2})` } : undefined}
@@ -95,7 +124,7 @@ export function RoasteryEditorialView({ payload }: { payload: PricingTableBlockP
                   return (
                     <div key={idx} className="flex flex-col items-center justify-center space-y-1.5">
                       {st.topLabel && (
-                        <div className="text-[22px] @min-[48rem]:text-[28px] font-bold uppercase tracking-[0.04em] text-[#eaa137] leading-none">
+                        <div className="text-[22px] @min-[48rem]:text-[28px] font-bold uppercase tracking-[0.04em] text-[var(--re-accent)] leading-none">
                           {st.topLabel}
                         </div>
                       )}
@@ -110,7 +139,7 @@ export function RoasteryEditorialView({ payload }: { payload: PricingTableBlockP
                       {st.highlight && (
                         <div
                           className={`text-[19px] @min-[48rem]:text-[23px] font-bold uppercase leading-tight ${
-                            st.highlightGold === false ? "text-white" : "text-[#eaa137]"
+                            st.highlightGold === false ? "text-white" : "text-[var(--re-accent)]"
                           }`}
                         >
                           {st.highlight}
@@ -120,7 +149,7 @@ export function RoasteryEditorialView({ payload }: { payload: PricingTableBlockP
                         <div
                           className={`text-[14px] @min-[48rem]:text-[17px] font-bold uppercase leading-tight ${
                             st.subLabelGold
-                              ? "text-[#eaa137] text-[20px] @min-[48rem]:text-[24px]"
+                              ? "text-[var(--re-accent)] text-[20px] @min-[48rem]:text-[24px]"
                               : "text-white"
                           }`}
                         >
@@ -134,15 +163,18 @@ export function RoasteryEditorialView({ payload }: { payload: PricingTableBlockP
             )}
           </div>
         </section>
+        )}
 
         {/* ==================== SECTION 3 & 4: PHILOSOPHY BOX + PRICING TABLE (bg-2.jpg) ==================== */}
+        {(showPhilosophy || showPricing || showPackaging) && (
         <section
           className="relative bg-cover bg-center"
           style={bg3 ? { backgroundImage: `url(${bg3})` } : undefined}
         >
+          {(showPhilosophy || showPricing) && (
           <div className="relative z-10 px-6 @min-[40rem]:px-12 @min-[56rem]:px-16 pt-12 pb-10 space-y-16">
             {/* Khung viền trắng "CÀ PHÊ CỦA GỜ ĐƯỢC TẠO THÀNH TỪ:" */}
-            {philosophyParagraphs.length > 0 && (
+            {showPhilosophy && philosophyParagraphs.length > 0 && (
               <div className="relative pt-8">
                 {/* Đường viền trên chia 2 bên tiêu đề */}
                 <div className="flex items-center justify-center gap-4 @min-[40rem]:gap-6 -mb-6 relative z-10">
@@ -164,7 +196,7 @@ export function RoasteryEditorialView({ payload }: { payload: PricingTableBlockP
                   <div className="hidden @min-[36rem]:block flex-1 h-[2px] bg-white/90" />
                 </div>
 
-                {/* Khung 3 cạnh trái - đáy - phải (đúng border-width: 0 2px 2px 2px) */}
+                {/* Khung 3 cạnh trái - đáy - phải */}
                 <div className="border-x-2 border-b-2 border-white/90 pt-12 pb-10 px-6 @min-[48rem]:px-12 space-y-3.5 text-[15px] @min-[48rem]:text-[18px] leading-[1.7] font-light text-white">
                   {philosophyParagraphs.map((para, idx) => (
                     <p key={idx}>{renderHighlightedText(para)}</p>
@@ -174,9 +206,10 @@ export function RoasteryEditorialView({ payload }: { payload: PricingTableBlockP
             )}
 
             {/* BẢNG BÁO GIÁ */}
+            {showPricing && (
             <div id="bang-bao-gia" className="scroll-mt-24">
               <div className="text-center mb-7">
-                <h2 className="text-[30px] @min-[48rem]:text-[40px] font-bold uppercase tracking-[0.04em] text-[#eaa137]">
+                <h2 className="text-[30px] @min-[48rem]:text-[40px] font-bold uppercase tracking-[0.04em] text-[var(--re-accent)]">
                   {payload.title || "BẢNG BÁO GIÁ"}
                 </h2>
                 {payload.effectiveNote?.trim() && (
@@ -186,19 +219,19 @@ export function RoasteryEditorialView({ payload }: { payload: PricingTableBlockP
                 )}
               </div>
 
-              <p className="text-[11px] text-[#eaa137] text-right mb-1.5 @min-[48rem]:hidden">
-                Vuốt phải xem bảng giá →
+              <p className="text-[11px] text-[var(--re-accent)] text-right mb-1.5 @min-[48rem]:hidden">
+                {ed.mobileSwipeHint || "Vuốt phải xem bảng giá →"}
               </p>
 
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse min-w-[680px] text-left">
                   <thead>
-                    <tr className="border-t border-b border-white/85 text-[#eaa137] text-[15px] @min-[48rem]:text-[20px] font-bold uppercase">
+                    <tr className="border-t border-b border-white/85 text-[var(--re-accent)] text-[15px] @min-[48rem]:text-[20px] font-bold uppercase">
                       <th className="py-4 px-3 @min-[48rem]:px-5 border-r border-dashed border-white/60 w-[24%]">
-                        LOẠI CÀ PHÊ
+                        {ed.colCoffeeLabel || "LOẠI CÀ PHÊ"}
                       </th>
                       <th className="py-4 px-3 @min-[48rem]:px-5 border-r border-dashed border-white/60 w-[43%] text-center">
-                        MÔ TẢ
+                        {ed.colDescLabel || "MÔ TẢ"}
                       </th>
                       {columns.map((col, idx) => (
                         <th
@@ -249,10 +282,12 @@ export function RoasteryEditorialView({ payload }: { payload: PricingTableBlockP
                 </table>
               </div>
             </div>
+            )}
           </div>
+          )}
 
           {/* ==================== SECTION 5: 5 COFFEE BAGS STUDIO STRIP ==================== */}
-          {packagingImg && (
+          {showPackaging && packagingImg && (
             <div className="relative z-10 w-full">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -264,26 +299,35 @@ export function RoasteryEditorialView({ payload }: { payload: PricingTableBlockP
             </div>
           )}
         </section>
+        )}
 
         {/* ==================== SECTION 6, 7 & 8: CAM KẾT + HARVEST DUO + QUYỀN LỢI (bg-3.jpg) ==================== */}
+        {(showCommitments || showHarvest || showBenefits) && (
         <section
           className="relative px-6 @min-[40rem]:px-14 @min-[56rem]:px-20 pt-14 pb-20 bg-cover bg-center overflow-hidden"
           style={bg4 ? { backgroundImage: `url(${bg4})` } : undefined}
         >
           {/* Vòng cung nét đứt vàng trang trí góc trên phải & góc dưới trái */}
-          <div
-            aria-hidden="true"
-            className="hidden @min-[40rem]:block absolute -top-24 -right-24 w-72 h-72 rounded-full border-2 border-dashed border-[#eaa137]/75 pointer-events-none"
-          />
-          <div
-            aria-hidden="true"
-            className="hidden @min-[40rem]:block absolute -bottom-28 -left-24 w-80 h-80 rounded-full border-2 border-dashed border-[#eaa137]/75 pointer-events-none"
-          />
+          {showDecoRings && (
+            <>
+              <div
+                aria-hidden="true"
+                className="hidden @min-[40rem]:block absolute -top-24 -right-24 w-72 h-72 rounded-full border-2 border-dashed pointer-events-none"
+                style={{ borderColor: `color-mix(in srgb, ${accentColor} 75%, transparent)` }}
+              />
+              <div
+                aria-hidden="true"
+                className="hidden @min-[40rem]:block absolute -bottom-28 -left-24 w-80 h-80 rounded-full border-2 border-dashed pointer-events-none"
+                style={{ borderColor: `color-mix(in srgb, ${accentColor} 75%, transparent)` }}
+              />
+            </>
+          )}
 
           <div className="relative z-10 space-y-12">
             {/* CAM KẾT */}
+            {showCommitments && (
             <div>
-              <h2 className="text-[30px] @min-[48rem]:text-[40px] font-bold uppercase tracking-[0.04em] text-[#eaa137] mb-6">
+              <h2 className="text-[30px] @min-[48rem]:text-[40px] font-bold uppercase tracking-[0.04em] text-[var(--re-accent)] mb-6">
                 {ed.commitmentsTitle || "CAM KẾT"}
               </h2>
 
@@ -303,9 +347,10 @@ export function RoasteryEditorialView({ payload }: { payload: PricingTableBlockP
                 </div>
               )}
             </div>
+            )}
 
             {/* CẶP ẢNH THU HOẠCH CÀ PHÊ CHÍN */}
-            {(harvestLeftImg || harvestRightImg) && (
+            {showHarvest && (harvestLeftImg || harvestRightImg) && (
               <div className="grid grid-cols-1 @min-[36rem]:grid-cols-2 gap-6 @min-[48rem]:gap-8 pt-2">
                 {harvestLeftImg && (
                   <div className="flex justify-center">
@@ -333,9 +378,9 @@ export function RoasteryEditorialView({ payload }: { payload: PricingTableBlockP
             )}
 
             {/* QUYỀN LỢI KHÁCH HÀNG */}
-            {benefitLines.length > 0 && (
+            {showBenefits && benefitLines.length > 0 && (
               <div className="pt-6 @min-[48rem]:pl-[36%] space-y-3">
-                <h2 className="text-[24px] @min-[48rem]:text-[34px] font-bold uppercase tracking-[0.04em] text-[#eaa137]">
+                <h2 className="text-[24px] @min-[48rem]:text-[34px] font-bold uppercase tracking-[0.04em] text-[var(--re-accent)]">
                   {ed.benefitsTitle || "QUYỀN LỢI KHÁCH HÀNG"}
                 </h2>
                 <div className="space-y-1.5 text-[15px] @min-[48rem]:text-[19px] leading-[1.7] font-light text-white">
@@ -347,6 +392,7 @@ export function RoasteryEditorialView({ payload }: { payload: PricingTableBlockP
             )}
           </div>
         </section>
+        )}
       </article>
     </div>
   );

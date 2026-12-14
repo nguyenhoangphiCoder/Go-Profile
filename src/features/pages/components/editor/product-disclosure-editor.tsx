@@ -34,6 +34,7 @@ export function ProductDisclosureEditor({ payload, updatePayload }: ProductDiscl
   const p = payload as ProductDisclosurePayload;
   const items = p.items ?? [];
   const [expandedIdx, setExpandedIdx] = useState<number | null>(0);
+  const [tab, setTab] = useState<"docs" | "settings">("docs");
 
   const visibleCount = items.filter((it) => it.isVisible !== false).length;
   const hiddenCount = items.length - visibleCount;
@@ -106,36 +107,188 @@ export function ProductDisclosureEditor({ payload, updatePayload }: ProductDiscl
         </button>
       </div>
 
-      {/* General Settings */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 p-4 rounded-2xl border border-border/80 bg-card">
-        <div>
-          <label className={labelCls}>Tiêu đề trang</label>
-          <input
-            type="text"
-            value={p.title || "CÔNG BỐ SẢN PHẨM"}
-            onChange={(e) => updatePayload({ title: e.target.value })}
-            placeholder="CÔNG BỐ SẢN PHẨM"
-            className={inputCls}
-          />
-        </div>
-        <div>
-          <label className={labelCls}>Số văn bản mỗi trang</label>
-          <input
-            type="number"
-            min={5}
-            max={50}
-            value={p.pageSize ?? 10}
-            onChange={(e) =>
-              updatePayload({
-                pageSize: Math.min(50, Math.max(5, Number(e.target.value) || 10)),
-              })
-            }
-            className={inputCls}
-          />
-        </div>
+      {/* Top tabs */}
+      <div className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl bg-muted/40 border border-border/70">
+        {(
+          [
+            { id: "docs", label: `1. Danh sách văn bản (${items.length})` },
+            { id: "settings", label: "2. Tiêu đề, Cột bảng & Màu sắc" },
+          ] as const
+        ).map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            onClick={() => setTab(t.id)}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+              tab === t.id
+                ? "bg-foreground text-background shadow-xs"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
       </div>
 
+      {tab === "settings" && (
+        <div className="p-4 rounded-2xl border border-border/80 bg-card space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label className={labelCls}>Tiêu đề trang</label>
+              <input
+                type="text"
+                value={p.title ?? "CÔNG BỐ SẢN PHẨM"}
+                onChange={(e) => updatePayload({ title: e.target.value })}
+                placeholder="CÔNG BỐ SẢN PHẨM"
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Số văn bản mỗi trang</label>
+              <input
+                type="number"
+                min={5}
+                max={50}
+                value={p.pageSize ?? 10}
+                onChange={(e) =>
+                  updatePayload({
+                    pageSize: Math.min(50, Math.max(5, Number(e.target.value) || 10)),
+                  })
+                }
+                className={inputCls}
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className={labelCls}>Mô tả / Ghi chú đầu trang (tùy chọn)</label>
+            <textarea
+              rows={2}
+              value={p.subtitle || ""}
+              onChange={(e) => updatePayload({ subtitle: e.target.value })}
+              placeholder="VD: Danh sách các Bản Tự Công Bố Sản Phẩm theo quy định ATTP..."
+              className={`${inputCls} resize-y`}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label className={labelCls}>Tiêu đề cột 1</label>
+              <input
+                type="text"
+                value={p.colIndexLabel ?? "STT"}
+                onChange={(e) => updatePayload({ colIndexLabel: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Tiêu đề cột 2</label>
+              <input
+                type="text"
+                value={p.colTitleLabel ?? "NỘI DUNG"}
+                onChange={(e) => updatePayload({ colTitleLabel: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Tiêu đề cột 3</label>
+              <input
+                type="text"
+                value={p.colDateLabel ?? "NGÀY THÁNG NĂM"}
+                onChange={(e) => updatePayload({ colDateLabel: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className={labelCls}>Nút Trang trước</label>
+              <input
+                type="text"
+                value={p.prevPageLabel ?? "« Trang trước"}
+                onChange={(e) => updatePayload({ prevPageLabel: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Nút Trang sau</label>
+              <input
+                type="text"
+                value={p.nextPageLabel ?? "Trang sau »"}
+                onChange={(e) => updatePayload({ nextPageLabel: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+          </div>
+
+          <div className="space-y-2.5 pt-2 border-t border-border/60">
+            <label className="flex items-center gap-2 text-xs font-semibold text-foreground cursor-pointer">
+              <input
+                type="checkbox"
+                checked={Boolean(p.showSearch)}
+                onChange={(e) => updatePayload({ showSearch: e.target.checked })}
+                className="w-4 h-4 accent-primary"
+              />
+              <span>Hiện thanh tìm kiếm văn bản phía trên bảng</span>
+            </label>
+            {p.showSearch && (
+              <input
+                type="text"
+                value={p.searchPlaceholder ?? "Tìm theo tên văn bản hoặc ngày công bố..."}
+                onChange={(e) => updatePayload({ searchPlaceholder: e.target.value })}
+                className={inputCls}
+              />
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-border/60">
+            <label className="space-y-1 text-[11px] font-medium text-muted-foreground">
+              <span className="block">Màu nền đầu bảng</span>
+              <input
+                type="color"
+                value={p.headerBgColor || "#000000"}
+                onChange={(e) => updatePayload({ headerBgColor: e.target.value })}
+                className="w-full h-8 rounded cursor-pointer border border-input bg-transparent"
+              />
+            </label>
+            <label className="space-y-1 text-[11px] font-medium text-muted-foreground">
+              <span className="block">Màu chữ đầu bảng</span>
+              <input
+                type="color"
+                value={p.headerTextColor || "#ffffff"}
+                onChange={(e) => updatePayload({ headerTextColor: e.target.value })}
+                className="w-full h-8 rounded cursor-pointer border border-input bg-transparent"
+              />
+            </label>
+            <label className="space-y-1 text-[11px] font-medium text-muted-foreground">
+              <span className="block">Màu nhấn trang hiện tại</span>
+              <input
+                type="color"
+                value={p.accentColor || "#b7985b"}
+                onChange={(e) => updatePayload({ accentColor: e.target.value })}
+                className="w-full h-8 rounded cursor-pointer border border-input bg-transparent"
+              />
+            </label>
+          </div>
+
+          <div>
+            <label className={labelCls}>Độ rộng khung bảng ({p.maxWidthPx || 1280}px)</label>
+            <input
+              type="range"
+              min={800}
+              max={1520}
+              step={20}
+              value={p.maxWidthPx || 1280}
+              onChange={(e) => updatePayload({ maxWidthPx: Number(e.target.value) })}
+              className="w-full accent-primary"
+            />
+          </div>
+        </div>
+      )}
+
       {/* Compact Collapsible Document List */}
+      {tab === "docs" && (
       <div className="space-y-2.5">
         {items.length === 0 ? (
           <div className="p-8 rounded-2xl border border-dashed border-border text-center text-xs text-muted-foreground">
@@ -281,6 +434,7 @@ export function ProductDisclosureEditor({ payload, updatePayload }: ProductDiscl
           })
         )}
       </div>
+      )}
     </div>
   );
 }

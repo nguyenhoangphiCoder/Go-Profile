@@ -28,7 +28,7 @@ interface RecruitmentBoardEditorProps {
   }[];
 }
 
-type TopSectionTab = "jobs" | "banner" | "about" | "search";
+type TopSectionTab = "jobs" | "banner" | "about" | "search" | "popup";
 type JobEditorTab = "basic" | "desc" | "req";
 
 function linesToArray(text: string): string[] {
@@ -170,7 +170,8 @@ export function RecruitmentBoardEditor({
             { id: "jobs", label: `1. Tin tuyển dụng (${jobs.length})` },
             { id: "banner", label: "2. Banner & Ảnh" },
             { id: "about", label: "3. Công ty & Về chúng tôi" },
-            { id: "search", label: "4. Tìm kiếm & Bộ lọc" },
+            { id: "search", label: "4. Tìm kiếm, Lọc & Màu" },
+            { id: "popup", label: "5. Popup & Form ứng tuyển" },
           ] as const
         ).map((t) => (
           <button
@@ -721,6 +722,272 @@ export function RecruitmentBoardEditor({
               />
             </div>
           )}
+
+          <hr className="border-border/60" />
+
+          <div className="text-xs font-bold text-foreground">Nhãn nút, thẻ & bộ lọc</div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label className={labelCls}>Tiền tố badge tuyển</label>
+              <input
+                type="text"
+                value={p.openingsBadgePrefix ?? "Đang tuyển"}
+                onChange={(e) => updatePayload({ openingsBadgePrefix: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Hậu tố badge tuyển</label>
+              <input
+                type="text"
+                value={p.openingsBadgeSuffix ?? "vị trí"}
+                onChange={(e) => updatePayload({ openingsBadgeSuffix: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Nhãn nút Zalo HR</label>
+              <input
+                type="text"
+                value={p.zaloButtonLabel ?? "Zalo Nhân sự"}
+                onChange={(e) => updatePayload({ zaloButtonLabel: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className={labelCls}>Nhãn tab lọc 1</label>
+              <input
+                type="text"
+                value={p.filterAllLabel ?? "Tất cả"}
+                onChange={(e) => updatePayload({ filterAllLabel: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Nhãn tab lọc 2 (Cửa hàng)</label>
+              <input
+                type="text"
+                value={p.filterStoreLabel ?? "Tại cửa hàng"}
+                onChange={(e) => updatePayload({ filterStoreLabel: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Nhãn tab lọc 3 (Kho / VP)</label>
+              <input
+                type="text"
+                value={p.filterOfficeLabel ?? "Kho / Văn phòng"}
+                onChange={(e) => updatePayload({ filterOfficeLabel: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Nhãn tab lọc 4 (Không KN)</label>
+              <input
+                type="text"
+                value={p.filterNoExpLabel ?? "Không yêu cầu kinh nghiệm"}
+                onChange={(e) => updatePayload({ filterNoExpLabel: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Nút Xem chi tiết trên thẻ</label>
+              <input
+                type="text"
+                value={p.cardDetailLabel ?? "Chi tiết"}
+                onChange={(e) => updatePayload({ cardDetailLabel: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Nút Ứng tuyển trên thẻ</label>
+              <input
+                type="text"
+                value={p.cardApplyLabel ?? "Ứng tuyển"}
+                onChange={(e) => updatePayload({ cardApplyLabel: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className={labelCls}>Thông báo khi tìm không ra tin (để trống = mặc định)</label>
+            <input
+              type="text"
+              value={p.emptySearchMessage || ""}
+              onChange={(e) => updatePayload({ emptySearchMessage: e.target.value })}
+              placeholder="Không tìm thấy vị trí phù hợp..."
+              className={inputCls}
+            />
+          </div>
+
+          <hr className="border-border/60" />
+
+          <div>
+            <label className={labelCls}>Số cột danh sách tin (Desktop)</label>
+            <div className="grid grid-cols-2 gap-2">
+              {([1, 2] as const).map((cols) => (
+                <button
+                  key={cols}
+                  type="button"
+                  onClick={() => updatePayload({ jobsColumns: cols })}
+                  className={`py-1.5 rounded-xl border text-xs cursor-pointer ${
+                    (p.jobsColumns || 2) === cols
+                      ? "border-primary bg-primary/10 text-primary font-bold"
+                      : "border-border text-muted-foreground hover:bg-muted"
+                  }`}
+                >
+                  {cols} cột
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-3 gap-2.5">
+            <label className="space-y-1 text-[10px] font-medium text-muted-foreground">
+              <span className="block">Màu chủ đạo (Nút)</span>
+              <input
+                type="color"
+                value={p.primaryColor || "#1A63EB"}
+                onChange={(e) => updatePayload({ primaryColor: e.target.value })}
+                className="w-full h-8 rounded cursor-pointer border border-input bg-transparent"
+              />
+            </label>
+            <label className="space-y-1 text-[10px] font-medium text-muted-foreground">
+              <span className="block">Màu tiêu đề</span>
+              <input
+                type="color"
+                value={p.headingColor || "#102A52"}
+                onChange={(e) => updatePayload({ headingColor: e.target.value })}
+                className="w-full h-8 rounded cursor-pointer border border-input bg-transparent"
+              />
+            </label>
+            <label className="space-y-1 text-[10px] font-medium text-muted-foreground">
+              <span className="block">Màu nền trang</span>
+              <input
+                type="color"
+                value={p.pageBgColor || "#F4F6FA"}
+                onChange={(e) => updatePayload({ pageBgColor: e.target.value })}
+                className="w-full h-8 rounded cursor-pointer border border-input bg-transparent"
+              />
+            </label>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 5: POPUP CHI TIẾT & FORM ỨNG TUYỂN */}
+      {sectionTab === "popup" && (
+        <div className="p-4 rounded-2xl border border-border/80 bg-card space-y-4">
+          <div className="text-xs font-bold text-foreground">Tiêu đề các mục trong Popup Chi tiết</div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className={labelCls}>Mục 1 (Mô tả)</label>
+              <input
+                type="text"
+                value={p.modalDescTitle ?? "Mô tả công việc"}
+                onChange={(e) => updatePayload({ modalDescTitle: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Mục 2 (Ca làm)</label>
+              <input
+                type="text"
+                value={p.modalShiftsTitle ?? "Thời gian làm việc"}
+                onChange={(e) => updatePayload({ modalShiftsTitle: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Mục 3 (Địa điểm)</label>
+              <input
+                type="text"
+                value={p.modalWorkplaceTitle ?? "Địa điểm làm việc & Liên hệ nhanh"}
+                onChange={(e) => updatePayload({ modalWorkplaceTitle: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Mục 4 (Yêu cầu)</label>
+              <input
+                type="text"
+                value={p.modalReqTitle ?? "Yêu cầu công việc"}
+                onChange={(e) => updatePayload({ modalReqTitle: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Mục 5 (Quyền lợi)</label>
+              <input
+                type="text"
+                value={p.modalBenefitsTitle ?? "Quyền lợi & Thăng tiến"}
+                onChange={(e) => updatePayload({ modalBenefitsTitle: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Nút Ứng tuyển trong Popup</label>
+              <input
+                type="text"
+                value={p.modalApplyBtnLabel ?? "Ứng tuyển vị trí này"}
+                onChange={(e) => updatePayload({ modalApplyBtnLabel: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+          </div>
+
+          <hr className="border-border/60" />
+
+          <div className="text-xs font-bold text-foreground">Nội dung Form Ứng tuyển trực tuyến</div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className={labelCls}>Nhãn nhỏ đầu Form</label>
+              <input
+                type="text"
+                value={p.applyFormEyebrow ?? "Ứng tuyển trực tuyến • Gờ Cafe"}
+                onChange={(e) => updatePayload({ applyFormEyebrow: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Chữ trên nút Gửi hồ sơ</label>
+              <input
+                type="text"
+                value={p.applySubmitLabel ?? "Gửi hồ sơ ứng tuyển"}
+                onChange={(e) => updatePayload({ applySubmitLabel: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className={labelCls}>Gợi ý ô Ghi chú kinh nghiệm</label>
+            <input
+              type="text"
+              value={
+                p.applyNotePlaceholder ??
+                "Chia sẻ ngắn gọn kinh nghiệm làm việc hoặc thời gian có thể nhận việc..."
+              }
+              onChange={(e) => updatePayload({ applyNotePlaceholder: e.target.value })}
+              className={inputCls}
+            />
+          </div>
+
+          <div>
+            <label className={labelCls}>Thông báo gửi hồ sơ thành công</label>
+            <textarea
+              rows={2}
+              value={
+                p.applySuccessMessage ??
+                "Đã gửi thông tin ứng tuyển thành công! Bộ phận Nhân sự Gờ Cafe sẽ liên hệ bạn trong 1–3 ngày qua Zalo."
+              }
+              onChange={(e) => updatePayload({ applySuccessMessage: e.target.value })}
+              className={textareaCls}
+            />
+          </div>
         </div>
       )}
     </div>

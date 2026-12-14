@@ -6,6 +6,8 @@ import { Calendar, Plus, Store, Trash2 } from "lucide-react";
 import {
   DEFAULT_BOOKING_POLICY_LINES,
   DEFAULT_INSTORE_HIGHLIGHTS,
+  DEFAULT_SEAT_OPTIONS,
+  DEFAULT_TIME_OPTIONS,
   type InStoreExperiencePayload,
   type InStoreHighlightCard,
 } from "@/features/renderer/blocks/in-store-experience";
@@ -27,7 +29,7 @@ export function InStoreExperienceEditor({
   availableMedia = [],
 }: InStoreExperienceEditorProps) {
   const p = payload as InStoreExperiencePayload;
-  const [tab, setTab] = useState<"hero" | "cards" | "booking" | "photos">("hero");
+  const [tab, setTab] = useState<"hero" | "cards" | "booking" | "photos" | "layout">("hero");
 
   const highlights: InStoreHighlightCard[] =
     p.highlights && p.highlights.length > 0 ? p.highlights : DEFAULT_INSTORE_HIGHLIGHTS;
@@ -80,6 +82,7 @@ export function InStoreExperienceEditor({
             { id: "cards", label: `2. Thẻ nổi bật (${highlights.length})` },
             { id: "booking", label: "3. Form Đặt bàn" },
             { id: "photos", label: "4. Hình ảnh" },
+            { id: "layout", label: "5. Bố cục & Màu" },
           ] as const
         ).map((t) => (
           <button
@@ -311,6 +314,170 @@ export function InStoreExperienceEditor({
               className={inputCls}
             />
           </div>
+
+          <hr className="border-border/60" />
+
+          <div className="text-xs font-bold text-foreground">
+            Nhãn & Chữ gợi ý bên trong Form Đặt bàn
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className={labelCls}>Nhãn dòng Hotline</label>
+              <input
+                type="text"
+                value={p.hotlineLabel ?? "Số điện thoại đặt bàn:"}
+                onChange={(e) => updatePayload({ hotlineLabel: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Nhãn dòng Giờ làm việc</label>
+              <input
+                type="text"
+                value={p.hotlineHoursLabel ?? "Giờ làm việc:"}
+                onChange={(e) => updatePayload({ hotlineHoursLabel: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Gợi ý ô Họ tên</label>
+              <input
+                type="text"
+                value={p.namePlaceholder ?? "Họ tên (*)"}
+                onChange={(e) => updatePayload({ namePlaceholder: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Gợi ý ô Email</label>
+              <input
+                type="text"
+                value={p.emailPlaceholder ?? "Email (*)"}
+                onChange={(e) => updatePayload({ emailPlaceholder: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Gợi ý ô Điện thoại</label>
+              <input
+                type="text"
+                value={p.phonePlaceholder ?? "Điện thoại (*)"}
+                onChange={(e) => updatePayload({ phonePlaceholder: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Gợi ý ô Chi nhánh</label>
+              <input
+                type="text"
+                value={p.branchPlaceholder ?? "Chi nhánh mong muốn (tùy chọn)"}
+                onChange={(e) => updatePayload({ branchPlaceholder: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className={labelCls}>Tiêu đề mục Ghi chú đặc biệt</label>
+            <input
+              type="text"
+              value={p.specialRequestsLabel ?? "Yêu cầu đặc biệt"}
+              onChange={(e) => updatePayload({ specialRequestsLabel: e.target.value })}
+              className={inputCls}
+            />
+          </div>
+          <div>
+            <label className={labelCls}>Gợi ý trong ô Ghi chú đặc biệt</label>
+            <input
+              type="text"
+              value={
+                p.specialRequestsPlaceholder ??
+                "Ghi chú thêm về chỗ ngồi (có máy lạnh, đậu xe hơi, chuẩn bị trước nước uống...)"
+              }
+              onChange={(e) => updatePayload({ specialRequestsPlaceholder: e.target.value })}
+              className={inputCls}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className={labelCls}>Danh sách mức số khách (phân cách dấu phẩy)</label>
+              <textarea
+                rows={3}
+                value={(p.seatOptions?.length ? p.seatOptions : DEFAULT_SEAT_OPTIONS).join(", ")}
+                onChange={(e) =>
+                  updatePayload({
+                    seatOptions: e.target.value
+                      .split(",")
+                      .map((s) => s.trim())
+                      .filter(Boolean),
+                  })
+                }
+                className={`${inputCls} resize-y`}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Danh sách khung giờ (phân cách dấu phẩy)</label>
+              <textarea
+                rows={3}
+                value={(p.timeOptions?.length ? p.timeOptions : DEFAULT_TIME_OPTIONS).join(", ")}
+                onChange={(e) =>
+                  updatePayload({
+                    timeOptions: e.target.value
+                      .split(",")
+                      .map((s) => s.trim())
+                      .filter(Boolean),
+                  })
+                }
+                className={`${inputCls} resize-y`}
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className={labelCls}>
+              Thông báo gửi thành công (hỗ trợ <code>{"{seats}"}</code> và <code>{"{hours}"}</code>)
+            </label>
+            <textarea
+              rows={2}
+              value={
+                p.successMessage ??
+                "Gờ Cafe đã tiếp nhận yêu cầu đặt bàn ({seats}). Bộ phận CSKH sẽ liên hệ xác nhận trong khung giờ {hours}."
+              }
+              onChange={(e) => updatePayload({ successMessage: e.target.value })}
+              className={`${inputCls} resize-y`}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className={labelCls}>Nút đặt lại bàn mới</label>
+              <input
+                type="text"
+                value={p.resetButtonLabel ?? "Đặt thêm bàn khác"}
+                onChange={(e) => updatePayload({ resetButtonLabel: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Link phụ chân Form (để trống = ẩn)</label>
+              <input
+                type="text"
+                value={p.footerLinkLabel ?? "Bạn đang tìm việc làm tại cửa hàng Gờ Cafe? →"}
+                onChange={(e) => updatePayload({ footerLinkLabel: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+          </div>
+          <div>
+            <label className={labelCls}>Đường dẫn của link phụ chân Form</label>
+            <input
+              type="text"
+              value={p.footerLinkHref ?? "/tuyen-dung"}
+              onChange={(e) => updatePayload({ footerLinkHref: e.target.value })}
+              className={`${inputCls} font-mono text-xs`}
+            />
+          </div>
         </div>
       )}
 
@@ -365,6 +532,110 @@ export function InStoreExperienceEditor({
               </div>
             );
           })}
+        </div>
+      )}
+      {tab === "layout" && (
+        <div className="p-4 rounded-2xl border border-border/80 bg-card space-y-4">
+          <div className="space-y-2">
+            <div className="text-xs font-bold text-foreground">Bật / Tắt từng khu vực</div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <label className="flex items-center gap-2 text-xs text-foreground cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={p.showCtas !== false}
+                  onChange={(e) => updatePayload({ showCtas: e.target.checked })}
+                  className="w-4 h-4 accent-primary"
+                />
+                <span>Hiện 3 nút CTA đầu trang</span>
+              </label>
+              <label className="flex items-center gap-2 text-xs text-foreground cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={p.showPhotos !== false}
+                  onChange={(e) => updatePayload({ showPhotos: e.target.checked })}
+                  className="w-4 h-4 accent-primary"
+                />
+                <span>Hiện dải 3 ảnh không gian</span>
+              </label>
+              <label className="flex items-center gap-2 text-xs text-foreground cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={p.showHighlights !== false}
+                  onChange={(e) => updatePayload({ showHighlights: e.target.checked })}
+                  className="w-4 h-4 accent-primary"
+                />
+                <span>Hiện các thẻ điểm nổi bật</span>
+              </label>
+              <label className="flex items-center gap-2 text-xs text-foreground cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={p.showBookingForm !== false}
+                  onChange={(e) => updatePayload({ showBookingForm: e.target.checked })}
+                  className="w-4 h-4 accent-primary"
+                />
+                <span>Hiện Form Đặt bàn</span>
+              </label>
+            </div>
+          </div>
+
+          <hr className="border-border/60" />
+
+          <div>
+            <label className={labelCls}>Số cột lưới Thẻ nổi bật</label>
+            <div className="grid grid-cols-2 gap-2">
+              {([2, 3] as const).map((cols) => (
+                <button
+                  key={cols}
+                  type="button"
+                  onClick={() => updatePayload({ highlightsColumns: cols })}
+                  className={`py-1.5 rounded-xl border text-xs cursor-pointer ${
+                    (p.highlightsColumns || 3) === cols
+                      ? "border-primary bg-primary/10 text-primary font-bold"
+                      : "border-border text-muted-foreground hover:bg-muted"
+                  }`}
+                >
+                  {cols} cột
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <label className="space-y-1 text-xs font-medium text-muted-foreground">
+              <span className="block">Màu nhấn thương hiệu</span>
+              <div className="flex items-center gap-2">
+                <input
+                  type="color"
+                  value={p.accentColor || "#b7985b"}
+                  onChange={(e) => updatePayload({ accentColor: e.target.value })}
+                  className="w-9 h-9 rounded-lg cursor-pointer border border-input bg-transparent"
+                />
+                <input
+                  type="text"
+                  value={p.accentColor || "#b7985b"}
+                  onChange={(e) => updatePayload({ accentColor: e.target.value })}
+                  className={`${inputCls} font-mono text-xs`}
+                />
+              </div>
+            </label>
+            <label className="space-y-1 text-xs font-medium text-muted-foreground">
+              <span className="block">Màu nền khu vực Đặt bàn</span>
+              <div className="flex items-center gap-2">
+                <input
+                  type="color"
+                  value={p.bookingBgColor || "#F7F6F3"}
+                  onChange={(e) => updatePayload({ bookingBgColor: e.target.value })}
+                  className="w-9 h-9 rounded-lg cursor-pointer border border-input bg-transparent"
+                />
+                <input
+                  type="text"
+                  value={p.bookingBgColor || "#F7F6F3"}
+                  onChange={(e) => updatePayload({ bookingBgColor: e.target.value })}
+                  className={`${inputCls} font-mono text-xs`}
+                />
+              </div>
+            </label>
+          </div>
         </div>
       )}
     </div>

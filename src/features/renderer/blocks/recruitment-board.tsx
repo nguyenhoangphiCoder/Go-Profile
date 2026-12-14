@@ -19,6 +19,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { isSafeColor } from "@/config/theme-tokens";
 import { resolveMediaUrl } from "../media";
 import type { RenderContext } from "../types";
 
@@ -63,10 +64,34 @@ export interface RecruitmentBoardPayload {
   branchesLabel?: string;
   branchesHref?: string;
   showOpeningsBadge?: boolean;
+  openingsBadgePrefix?: string;
+  openingsBadgeSuffix?: string;
+  zaloButtonLabel?: string;
   jobsSectionTitle?: string;
   showSearch?: boolean;
   searchPlaceholder?: string;
   showFilterTabs?: boolean;
+  filterAllLabel?: string;
+  filterStoreLabel?: string;
+  filterOfficeLabel?: string;
+  filterNoExpLabel?: string;
+  cardDetailLabel?: string;
+  cardApplyLabel?: string;
+  emptySearchMessage?: string;
+  modalDescTitle?: string;
+  modalShiftsTitle?: string;
+  modalWorkplaceTitle?: string;
+  modalReqTitle?: string;
+  modalBenefitsTitle?: string;
+  modalApplyBtnLabel?: string;
+  applyFormEyebrow?: string;
+  applySubmitLabel?: string;
+  applySuccessMessage?: string;
+  applyNotePlaceholder?: string;
+  jobsColumns?: 1 | 2;
+  primaryColor?: string;
+  headingColor?: string;
+  pageBgColor?: string;
   jobs?: RecruitmentJobItem[];
 }
 
@@ -129,6 +154,10 @@ export function RecruitmentBoardView({
   const searchPlaceholder =
     payload.searchPlaceholder ||
     "Tìm kiếm nhanh (ví dụ: pha chế, phục vụ, bảo vệ, đóng gói, ca tối...)";
+  const primaryColor = isSafeColor(payload.primaryColor) ? payload.primaryColor : "#1A63EB";
+  const headingColor = isSafeColor(payload.headingColor) ? payload.headingColor : "#102A52";
+  const pageBgColor = isSafeColor(payload.pageBgColor) ? payload.pageBgColor : "#F4F6FA";
+  const jobsColsClass = payload.jobsColumns === 1 ? "grid-cols-1" : "grid-cols-1 md:grid-cols-2";
 
   const filteredJobs = useMemo(() => {
     const q = normalizeVietnamese(query);
@@ -210,6 +239,7 @@ export function RecruitmentBoardView({
         setSubmitStatus({
           type: "ok",
           message:
+            payload.applySuccessMessage?.trim() ||
             "Đã gửi thông tin ứng tuyển thành công! Bộ phận Nhân sự Gờ Cafe sẽ liên hệ bạn trong 1–3 ngày qua Zalo.",
         });
         setFullName("");
@@ -236,7 +266,14 @@ export function RecruitmentBoardView({
   ).length;
 
   return (
-    <div className="w-full bg-[#F4F6FA] text-[#212529] select-text pb-16">
+    <div
+      className="w-full text-[#212529] select-text pb-16"
+      style={{
+        backgroundColor: pageBgColor,
+        ["--rb-primary" as string]: primaryColor,
+        ["--rb-heading" as string]: headingColor,
+      }}
+    >
       <div className="w-full max-w-[1140px] mx-auto px-4 pt-6 md:pt-8 space-y-8">
         {/* 1. Hero Banner + Company Header Strip */}
         <section className="bg-white rounded-2xl shadow-[0_2px_20px_rgba(0,0,0,0.06)] overflow-hidden">
@@ -267,7 +304,7 @@ export function RecruitmentBoardView({
             <div className="flex-1 min-w-0 space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h1
-                  className="text-xl md:text-2xl font-bold text-[#102A52] tracking-tight"
+                  className="text-xl md:text-2xl font-bold text-[var(--rb-heading)] tracking-tight"
                   style={{ fontFamily: 'var(--font-josefin-sans), "Josefin Sans", sans-serif' }}
                 >
                   {companyName}
@@ -275,7 +312,8 @@ export function RecruitmentBoardView({
                 {showOpeningsBadge && (
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EDF7ED] text-[#1E7E34] text-xs font-semibold">
                     <Users className="w-3.5 h-3.5" />
-                    Đang tuyển {totalOpenings} vị trí
+                    {payload.openingsBadgePrefix || "Đang tuyển"} {totalOpenings}{" "}
+                    {payload.openingsBadgeSuffix || "vị trí"}
                   </span>
                 )}
               </div>
@@ -283,7 +321,7 @@ export function RecruitmentBoardView({
               <div className="flex flex-wrap items-center gap-2.5 text-[13px]">
                 <a
                   href={`tel:${hrPhoneDigits}`}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#E1EBFB] text-[#1A63EB] font-semibold hover:bg-[#d2e2f8] transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#E1EBFB] text-[var(--rb-primary)] font-semibold hover:opacity-85 transition-opacity"
                 >
                   <Phone className="w-3.5 h-3.5" />
                   <span>{hrPhone}</span>
@@ -292,13 +330,13 @@ export function RecruitmentBoardView({
                   href={hrZaloUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#E1EBFB] text-[#1A63EB] font-semibold hover:bg-[#d2e2f8] transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#E1EBFB] text-[var(--rb-primary)] font-semibold hover:opacity-85 transition-opacity"
                 >
                   <MessageCircle className="w-3.5 h-3.5" />
-                  <span>Zalo Nhân sự</span>
+                  <span>{payload.zaloButtonLabel || "Zalo Nhân sự"}</span>
                 </a>
                 <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F3F4F6] text-[#4B5563]">
-                  <MapPin className="w-3.5 h-3.5 text-[#1A63EB] shrink-0" />
+                  <MapPin className="w-3.5 h-3.5 text-[var(--rb-primary)] shrink-0" />
                   <span>{hqAddress}</span>
                 </span>
               </div>
@@ -325,9 +363,9 @@ export function RecruitmentBoardView({
 
             <div className={aboutSrc ? "md:col-span-7 space-y-4" : "md:col-span-12 space-y-4"}>
               <div>
-                <div className="w-12 h-1 rounded-full bg-[#1A63EB] mb-3" />
+                <div className="w-12 h-1 rounded-full bg-[var(--rb-primary)] mb-3" />
                 <h2
-                  className="text-2xl font-bold text-[#102A52]"
+                  className="text-2xl font-bold text-[var(--rb-heading)]"
                   style={{ fontFamily: 'var(--font-josefin-sans), "Josefin Sans", sans-serif' }}
                 >
                   {payload.aboutTitle || "Về chúng tôi"}
@@ -342,14 +380,14 @@ export function RecruitmentBoardView({
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <a
                   href="#tin-tuyen-dung"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1A63EB] text-white text-sm font-semibold hover:bg-[#1552c7] transition-colors shadow-sm"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--rb-primary)] text-white text-sm font-semibold hover:opacity-90 transition-opacity shadow-sm"
                 >
                   <span>{payload.ctaApplyLabel || "Ứng tuyển ngay"}</span>
                   <ArrowRight className="w-4 h-4" />
                 </a>
                 <Link
                   href={qaHref}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#D8E1EE] bg-[#F8FAFC] text-[#102A52] text-sm font-semibold hover:bg-[#EEF2F8] transition-colors"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#D8E1EE] bg-[#F8FAFC] text-[var(--rb-heading)] text-sm font-semibold hover:bg-[#EEF2F8] transition-colors"
                 >
                   <HelpCircle className="w-4 h-4 text-[#b38302]" />
                   <span>{payload.qaLabel || "Câu hỏi thường gặp"}</span>
@@ -358,7 +396,7 @@ export function RecruitmentBoardView({
                   href={branchesHref}
                   className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#D8E1EE] bg-white text-[#4A5568] text-sm font-medium hover:bg-[#F8FAFC] transition-colors"
                 >
-                  <MapPin className="w-4 h-4 text-[#1A63EB]" />
+                  <MapPin className="w-4 h-4 text-[var(--rb-primary)]" />
                   <span>{payload.branchesLabel || "Xem 50+ chi nhánh"}</span>
                 </Link>
               </div>
@@ -367,20 +405,20 @@ export function RecruitmentBoardView({
         </section>
         )}
 
-        {/* 3. Tin tuyển dụng (Search + Filter + 2-column Cards) */}
+        {/* 3. Tin tuyển dụng (Search + Filter + Cards) */}
         <section id="tin-tuyen-dung" className="scroll-mt-24 space-y-5">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
             <div>
-              <div className="w-12 h-1 rounded-full bg-[#1A63EB] mb-2.5" />
+              <div className="w-12 h-1 rounded-full bg-[var(--rb-primary)] mb-2.5" />
               <h2
-                className="text-2xl font-bold text-[#102A52]"
+                className="text-2xl font-bold text-[var(--rb-heading)]"
                 style={{ fontFamily: 'var(--font-josefin-sans), "Josefin Sans", sans-serif' }}
               >
                 {jobsSectionTitle}
               </h2>
             </div>
             <p className="text-sm text-[#666666]">
-              Hiển thị <strong className="text-[#102A52]">{filteredJobs.length}</strong> /{" "}
+              Hiển thị <strong className="text-[var(--rb-heading)]">{filteredJobs.length}</strong> /{" "}
               {jobs.length} vị trí đang mở
             </p>
           </div>
@@ -406,7 +444,7 @@ export function RecruitmentBoardView({
                 <X className="w-4 h-4" />
               </button>
             )}
-            <span className="w-9 h-9 rounded-full bg-[#1A63EB] text-white inline-flex items-center justify-center shrink-0">
+            <span className="w-9 h-9 rounded-full bg-[var(--rb-primary)] text-white inline-flex items-center justify-center shrink-0">
               <ArrowRight className="w-4 h-4" />
             </span>
           </div>
@@ -417,10 +455,13 @@ export function RecruitmentBoardView({
           <div className="flex flex-wrap items-center gap-2">
             {(
               [
-                { id: "all", label: `Tất cả (${jobs.length})` },
-                { id: "store", label: `Tại cửa hàng (${storeCount})` },
-                { id: "office", label: `Kho / Văn phòng (${officeCount})` },
-                { id: "no-exp", label: `Không yêu cầu kinh nghiệm (${noExpCount})` },
+                { id: "all", label: `${payload.filterAllLabel || "Tất cả"} (${jobs.length})` },
+                { id: "store", label: `${payload.filterStoreLabel || "Tại cửa hàng"} (${storeCount})` },
+                { id: "office", label: `${payload.filterOfficeLabel || "Kho / Văn phòng"} (${officeCount})` },
+                {
+                  id: "no-exp",
+                  label: `${payload.filterNoExpLabel || "Không yêu cầu kinh nghiệm"} (${noExpCount})`,
+                },
               ] as const
             ).map((tab) => {
               const active = filterTab === tab.id;
@@ -431,8 +472,8 @@ export function RecruitmentBoardView({
                   onClick={() => setFilterTab(tab.id)}
                   className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
                     active
-                      ? "bg-[#1A63EB] text-white shadow-sm"
-                      : "bg-white text-[#4A5568] border border-[#E2E8F0] hover:border-[#1A63EB]/40"
+                      ? "bg-[var(--rb-primary)] text-white shadow-sm"
+                      : "bg-white text-[#4A5568] border border-[#E2E8F0] hover:border-[var(--rb-primary)]"
                   }`}
                 >
                   {tab.label}
@@ -442,14 +483,14 @@ export function RecruitmentBoardView({
           </div>
           )}
 
-          {/* 2-Column Job Cards Grid */}
+          {/* Job Cards Grid */}
           {filteredJobs.length === 0 ? (
             <div className="bg-white rounded-2xl p-10 text-center text-sm text-[#666666] shadow-[0_2px_16px_rgba(0,0,0,0.05)]">
-              Không tìm thấy vị trí phù hợp với từ khóa &ldquo;{query}&rdquo;. Bạn có thể xóa bộ lọc
-              để xem tất cả {jobs.length} vị trí đang tuyển.
+              {payload.emptySearchMessage?.trim() ||
+                `Không tìm thấy vị trí phù hợp với từ khóa "${query}". Bạn có thể xóa bộ lọc để xem tất cả ${jobs.length} vị trí đang tuyển.`}
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className={`grid ${jobsColsClass} gap-5`}>
               {filteredJobs.map((job) => (
                 <article
                   key={job.id}
@@ -525,16 +566,16 @@ export function RecruitmentBoardView({
                       <button
                         type="button"
                         onClick={() => setSelectedJob(job)}
-                        className="px-3 py-1.5 rounded-lg border border-[#D8E1EE] text-xs font-semibold text-[#102A52] hover:bg-[#F4F6FA] transition-colors cursor-pointer"
+                        className="px-3 py-1.5 rounded-lg border border-[#D8E1EE] text-xs font-semibold text-[var(--rb-heading)] hover:bg-[#F4F6FA] transition-colors cursor-pointer"
                       >
-                        Chi tiết
+                        {payload.cardDetailLabel || "Chi tiết"}
                       </button>
                       <button
                         type="button"
                         onClick={() => openApplyModal(job)}
-                        className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg bg-[#1A63EB] text-white text-xs font-semibold hover:bg-[#1552c7] transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg bg-[var(--rb-primary)] text-white text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"
                       >
-                        <span>Ứng tuyển</span>
+                        <span>{payload.cardApplyLabel || "Ứng tuyển"}</span>
                         <ArrowRight className="w-3.5 h-3.5" />
                       </button>
                     </div>
@@ -557,7 +598,7 @@ export function RecruitmentBoardView({
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
-            <div className="relative bg-[#102A52] text-white p-5 md:p-6 shrink-0">
+            <div className="relative bg-[var(--rb-heading)] text-white p-5 md:p-6 shrink-0">
               {detailBannerSrc && (
                 /* eslint-disable-next-line @next/next/no-img-element */
                 <img
@@ -616,9 +657,9 @@ export function RecruitmentBoardView({
 
               {/* Mô tả công việc */}
               <div className="space-y-2">
-                <h4 className="text-base font-bold text-[#102A52] flex items-center gap-2">
-                  <span className="w-1.5 h-5 rounded-full bg-[#1A63EB]" />
-                  Mô tả công việc
+                <h4 className="text-base font-bold text-[var(--rb-heading)] flex items-center gap-2">
+                  <span className="w-1.5 h-5 rounded-full bg-[var(--rb-primary)]" />
+                  {payload.modalDescTitle || "Mô tả công việc"}
                 </h4>
                 <ul className="list-disc pl-5 space-y-1.5">
                   {selectedJob.descriptions.map((item, idx) => (
@@ -630,15 +671,15 @@ export function RecruitmentBoardView({
               {/* Ca làm việc */}
               {selectedJob.shifts.length > 0 && (
                 <div className="space-y-2">
-                  <h4 className="text-base font-bold text-[#102A52] flex items-center gap-2">
-                    <span className="w-1.5 h-5 rounded-full bg-[#1A63EB]" />
-                    Thời gian làm việc
+                  <h4 className="text-base font-bold text-[var(--rb-heading)] flex items-center gap-2">
+                    <span className="w-1.5 h-5 rounded-full bg-[var(--rb-primary)]" />
+                    {payload.modalShiftsTitle || "Thời gian làm việc"}
                   </h4>
                   <div className="flex flex-wrap gap-2">
                     {selectedJob.shifts.map((shift, idx) => (
                       <span
                         key={idx}
-                        className="px-3 py-1.5 rounded-lg bg-[#E1EBFB]/70 text-[#102A52] text-xs font-semibold"
+                        className="px-3 py-1.5 rounded-lg bg-[#E1EBFB]/70 text-[var(--rb-heading)] text-xs font-semibold"
                       >
                         {shift}
                       </span>
@@ -650,12 +691,14 @@ export function RecruitmentBoardView({
               {/* Địa điểm làm việc */}
               {selectedJob.workplaceNote && (
                 <div className="rounded-xl bg-[#FFFBF2] border border-[#F3E2B8] p-3.5 space-y-1.5 text-[13px]">
-                  <div className="font-bold text-[#8A6500]">Địa điểm làm việc & Liên hệ nhanh</div>
+                  <div className="font-bold text-[#8A6500]">
+                    {payload.modalWorkplaceTitle || "Địa điểm làm việc & Liên hệ nhanh"}
+                  </div>
                   <p className="text-[#4B4436]">{selectedJob.workplaceNote}</p>
                   <div className="flex flex-wrap items-center gap-3 pt-1">
                     <Link
                       href={branchesHref}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#1A63EB] hover:underline"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--rb-primary)] hover:underline"
                     >
                       <MapPin className="w-3.5 h-3.5" />
                       Xem danh sách chi nhánh Gờ Cafe
@@ -664,10 +707,10 @@ export function RecruitmentBoardView({
                       href={hrZaloUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#1A63EB] hover:underline"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--rb-primary)] hover:underline"
                     >
                       <MessageCircle className="w-3.5 h-3.5" />
-                      Zalo Nhân sự: {hrPhone}
+                      {payload.zaloButtonLabel || "Zalo Nhân sự"}: {hrPhone}
                     </a>
                   </div>
                 </div>
@@ -675,9 +718,9 @@ export function RecruitmentBoardView({
 
               {/* Yêu cầu công việc */}
               <div className="space-y-2">
-                <h4 className="text-base font-bold text-[#102A52] flex items-center gap-2">
-                  <span className="w-1.5 h-5 rounded-full bg-[#1A63EB]" />
-                  Yêu cầu công việc
+                <h4 className="text-base font-bold text-[var(--rb-heading)] flex items-center gap-2">
+                  <span className="w-1.5 h-5 rounded-full bg-[var(--rb-primary)]" />
+                  {payload.modalReqTitle || "Yêu cầu công việc"}
                 </h4>
                 <ul className="list-disc pl-5 space-y-1.5">
                   {selectedJob.requirements.map((item, idx) => (
@@ -688,9 +731,9 @@ export function RecruitmentBoardView({
 
               {/* Quyền lợi */}
               <div className="space-y-2">
-                <h4 className="text-base font-bold text-[#102A52] flex items-center gap-2">
-                  <span className="w-1.5 h-5 rounded-full bg-[#1A63EB]" />
-                  Quyền lợi & Thăng tiến
+                <h4 className="text-base font-bold text-[var(--rb-heading)] flex items-center gap-2">
+                  <span className="w-1.5 h-5 rounded-full bg-[var(--rb-primary)]" />
+                  {payload.modalBenefitsTitle || "Quyền lợi & Thăng tiến"}
                 </h4>
                 <ul className="list-disc pl-5 space-y-1.5">
                   {selectedJob.benefits.map((item, idx) => (
@@ -728,9 +771,9 @@ export function RecruitmentBoardView({
               <button
                 type="button"
                 onClick={() => openApplyModal(selectedJob)}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1A63EB] text-white text-sm font-semibold hover:bg-[#1552c7] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--rb-primary)] text-white text-sm font-semibold hover:opacity-90 transition-opacity cursor-pointer"
               >
-                <span>Ứng tuyển vị trí này</span>
+                <span>{payload.modalApplyBtnLabel || "Ứng tuyển vị trí này"}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>
@@ -748,10 +791,10 @@ export function RecruitmentBoardView({
             className="bg-white rounded-2xl w-full max-w-[540px] max-h-[92vh] overflow-y-auto shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="bg-[#102A52] text-white p-5 flex items-start justify-between gap-3">
+            <div className="bg-[var(--rb-heading)] text-white p-5 flex items-start justify-between gap-3">
               <div>
                 <p className="text-[11px] uppercase tracking-wider text-white/75 font-semibold">
-                  Ứng tuyển trực tuyến • Gờ Cafe
+                  {payload.applyFormEyebrow || "Ứng tuyển trực tuyến • Gờ Cafe"}
                 </p>
                 <h3 className="text-lg font-bold mt-0.5">{applyingJob.title}</h3>
               </div>
@@ -879,8 +922,11 @@ export function RecruitmentBoardView({
                       rows={3}
                       value={note}
                       onChange={(e) => setNote(e.target.value)}
-                      placeholder="Chia sẻ ngắn gọn kinh nghiệm làm việc hoặc thời gian có thể nhận việc..."
-                      className="w-full rounded-xl border border-[#D1D5DB] px-3.5 py-2.5 text-sm outline-none focus:border-[#1A63EB] resize-none"
+                      placeholder={
+                        payload.applyNotePlaceholder ||
+                        "Chia sẻ ngắn gọn kinh nghiệm làm việc hoặc thời gian có thể nhận việc..."
+                      }
+                      className="w-full rounded-xl border border-[#D1D5DB] px-3.5 py-2.5 text-sm outline-none focus:border-[var(--rb-primary)] resize-none"
                     />
                   </div>
 
@@ -893,7 +939,7 @@ export function RecruitmentBoardView({
                       href={hrZaloUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-xs font-semibold text-[#1A63EB] hover:underline inline-flex items-center gap-1"
+                      className="text-xs font-semibold text-[var(--rb-primary)] hover:underline inline-flex items-center gap-1"
                     >
                       <MessageCircle className="w-3.5 h-3.5" />
                       Hoặc nhắn Zalo: {hrPhone}
@@ -901,10 +947,14 @@ export function RecruitmentBoardView({
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1A63EB] text-white text-sm font-semibold hover:bg-[#1552c7] transition-colors cursor-pointer disabled:opacity-50"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--rb-primary)] text-white text-sm font-semibold hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50"
                     >
                       <Send className="w-4 h-4" />
-                      <span>{submitting ? "Đang gửi..." : "Gửi hồ sơ ứng tuyển"}</span>
+                      <span>
+                        {submitting
+                          ? "Đang gửi..."
+                          : payload.applySubmitLabel || "Gửi hồ sơ ứng tuyển"}
+                      </span>
                     </button>
                   </div>
                 </>
