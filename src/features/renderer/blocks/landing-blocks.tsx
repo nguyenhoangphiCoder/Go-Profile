@@ -13,6 +13,7 @@ import type {
 import { sanitizeRichTextHtml } from "@/lib/rich-text";
 import { resolveMediaUrl } from "../media";
 import { RoasteryEditorialView } from "./roastery-editorial";
+import { RecruitmentBoardView, type RecruitmentBoardPayload } from "./recruitment-board";
 import type { BlockRenderProps } from "../types";
 
 function isSafeHref(url?: string | null): boolean {
@@ -288,10 +289,13 @@ export function InfoCardsBlock({ block }: BlockRenderProps) {
 }
 
 /** 5. Bảng báo giá đa cột (Pricing Table — VD: 20KG | 10KG | 5KG) */
-export function PricingTableBlock({ block }: BlockRenderProps) {
+export function PricingTableBlock({ block, ctx }: BlockRenderProps) {
   const p = block.payload as PricingTableBlockPayload;
   if (p.variant === "roastery-editorial") {
     return <RoasteryEditorialView payload={p} />;
+  }
+  if (p.variant === "recruitment-board") {
+    return <RecruitmentBoardView payload={block.payload as RecruitmentBoardPayload} ctx={ctx} />;
   }
   const columns = (p.columns || []).filter((c) => c.trim());
   const rows = (p.rows || []).filter((r) => r.name?.trim());

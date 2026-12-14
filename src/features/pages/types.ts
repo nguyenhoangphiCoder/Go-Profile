@@ -245,7 +245,7 @@ export interface RoasteryEditorialConfig {
 
 export interface PricingTableBlockPayload {
   anchorId?: string;
-  variant?: "default" | "roastery-editorial";
+  variant?: "default" | "roastery-editorial" | "recruitment-board";
   title?: string;
   effectiveNote?: string;
   columns?: string[];
