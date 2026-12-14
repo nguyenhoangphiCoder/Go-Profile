@@ -22,8 +22,9 @@ export function InStoreExperienceEditor({
 }: InStoreExperienceEditorProps) {
   const p = payload as InStoreExperiencePayload;
 
+  const labelCls = "block text-[11px] font-medium text-muted-foreground mb-1.5";
   const inputCls =
-    "w-full px-2.5 py-1.5 text-xs rounded-lg border border-input bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/25";
+    "w-full px-3 py-2 text-[13px] rounded-xl border border-input/90 bg-background text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-all";
 
   const photoSlots: Array<{
     key: "heroPhotoUrl" | "galleryLeftUrl" | "galleryRightUrl";
@@ -37,26 +38,24 @@ export function InStoreExperienceEditor({
   return (
     <div className="space-y-4">
       {/* Header banner */}
-      <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl border border-border bg-muted/35">
-        <div className="text-xs font-bold text-foreground flex items-center gap-1.5">
-          <Store className="w-3.5 h-3.5 text-amber-600" />
+      <div className="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-2xl border border-border/80 bg-muted/30">
+        <div className="text-[13px] font-bold text-foreground flex items-center gap-2">
+          <Store className="w-4 h-4 text-amber-600" />
           <span>Quản lý trang Tại cửa hàng & Đặt bàn</span>
         </div>
         <Link
           href="/admin/leads"
-          className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline"
+          className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
         >
-          <Calendar className="w-3 h-3" />
-          <span>Xem danh sách khách đặt bàn (/admin/leads) →</span>
+          <Calendar className="w-3.5 h-3.5" />
+          <span>Danh sách đặt bàn (/admin/leads) →</span>
         </Link>
       </div>
 
       {/* Title & Subtitle */}
-      <div className="p-3 rounded-xl border border-border bg-card space-y-2.5">
+      <div className="p-4 rounded-2xl border border-border/80 bg-card space-y-3.5">
         <div>
-          <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-            Tiêu đề trang
-          </label>
+          <label className={labelCls}>Tiêu đề trang</label>
           <input
             type="text"
             value={p.title || "TẠI CỬA HÀNG"}
@@ -66,30 +65,26 @@ export function InStoreExperienceEditor({
           />
         </div>
         <div>
-          <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-            Mô tả giới thiệu ngắn
-          </label>
+          <label className={labelCls}>Mô tả giới thiệu ngắn</label>
           <textarea
-            rows={3}
+            rows={4}
             value={p.subtitle || ""}
             onChange={(e) => updatePayload({ subtitle: e.target.value })}
             placeholder="Không gian mở thân thuộc, cà phê rang xay mỗi ngày..."
-            className={`${inputCls} resize-y`}
+            className={`${inputCls} leading-relaxed resize-y`}
           />
         </div>
       </div>
 
       {/* Hotline & Hours */}
-      <div className="p-3 rounded-xl border border-border bg-card space-y-2.5">
-        <div className="text-[11px] font-bold text-foreground flex items-center gap-1.5">
-          <Phone className="w-3.5 h-3.5 text-amber-600" />
+      <div className="p-4 rounded-2xl border border-border/80 bg-card space-y-3.5">
+        <div className="text-xs font-bold text-foreground flex items-center gap-2">
+          <Phone className="w-4 h-4 text-amber-600" />
           <span>Thông tin hỗ trợ đặt bàn (nhóm 15+ khách)</span>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
-            <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-              Số tổng đài đặt bàn
-            </label>
+            <label className={labelCls}>Số tổng đài đặt bàn</label>
             <input
               type="text"
               value={p.hotline || "1900-9246"}
@@ -99,9 +94,7 @@ export function InStoreExperienceEditor({
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-              Giờ làm việc CSKH
-            </label>
+            <label className={labelCls}>Giờ làm việc CSKH</label>
             <input
               type="text"
               value={p.hotlineHours || "7:30 – 16:30"}
@@ -114,9 +107,9 @@ export function InStoreExperienceEditor({
       </div>
 
       {/* 3 Store Photos */}
-      <div className="p-3 rounded-xl border border-border bg-card space-y-3">
-        <div className="text-[11px] font-bold text-foreground flex items-center gap-1.5">
-          <ImageIcon className="w-3.5 h-3.5 text-amber-600" />
+      <div className="p-4 rounded-2xl border border-border/80 bg-card space-y-4">
+        <div className="text-xs font-bold text-foreground flex items-center gap-2">
+          <ImageIcon className="w-4 h-4 text-amber-600" />
           <span>Bộ 3 ảnh không gian cửa hàng</span>
         </div>
 

@@ -54,7 +54,7 @@ export function RoasteryEditorialEditor({
   const toggle = (key: string) => setOpenSec((cur) => (cur === key ? null : key));
 
   const inputCls =
-    "w-full px-2.5 py-1.5 text-xs rounded-lg border border-input bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/25";
+    "w-full px-3 py-2 text-[13px] rounded-xl border border-input/90 bg-background text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-all";
 
   const imageFields: Array<{ key: keyof RoasteryEditorialConfig; label: string }> = [
     { key: "circlePhotoUrl", label: "Ảnh tròn chính (hạt/máy rang)" },
@@ -148,21 +148,23 @@ export function RoasteryEditorialEditor({
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
-                    <input
-                      type="text"
-                      value={st.topLabel || ""}
-                      onChange={(e) => updateStat(idx, { topLabel: e.target.value })}
-                      placeholder="Nhãn trên (VD: Hơn)"
-                      className={inputCls}
-                    />
-                    <input
-                      type="text"
-                      value={st.highlight || ""}
-                      onChange={(e) => updateStat(idx, { highlight: e.target.value })}
-                      placeholder="Con số nổi bật (VD: 10 NĂM)"
-                      className={inputCls}
-                    />
+                  <div className="space-y-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <input
+                        type="text"
+                        value={st.topLabel || ""}
+                        onChange={(e) => updateStat(idx, { topLabel: e.target.value })}
+                        placeholder="Nhãn trên (VD: Hơn)"
+                        className={inputCls}
+                      />
+                      <input
+                        type="text"
+                        value={st.highlight || ""}
+                        onChange={(e) => updateStat(idx, { highlight: e.target.value })}
+                        placeholder="Con số nổi bật (VD: 10 NĂM)"
+                        className={inputCls}
+                      />
+                    </div>
                     <input
                       type="text"
                       value={st.subLabel || ""}
