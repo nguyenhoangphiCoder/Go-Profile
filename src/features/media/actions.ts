@@ -5,7 +5,7 @@ import { unstable_rethrow } from "next/navigation";
 import { createSupabaseAdminClient } from "@/lib/supabase/privileged";
 import { getWorkspaceForAction } from "@/features/workspace/context";
 import { FORBIDDEN_ERROR } from "@/features/workspace/types";
-import { mediaUploadSchema } from "./schemas";
+import { detectImageMimeFromBytes, mediaUploadSchema } from "./schemas";
 import { isMediaUsedByActiveRevision } from "./usage";
 import type { MediaUploadState } from "./types";
 
@@ -32,6 +32,15 @@ export async function uploadMediaAction(
       return {
         success: false,
         error: validation.error.issues[0]?.message || "Tệp tải lên không hợp lệ.",
+      };
+    }
+
+    const fileBuffer = Buffer.from(await file.arrayBuffer());
+    const verifiedMime = detectImageMimeFromBytes(fileBuffer);
+    if (!verifiedMime) {
+      return {
+        success: false,
+        error: "Nội dung tệp không phải là ảnh hợp lệ (chỉ chấp nhận JPEG, PNG, WebP, GIF).",
       };
     }
 
@@ -68,8 +77,8 @@ export async function uploadMediaAction(
         object_path: objectPath,
         visibility: "public",
         status: "pending",
-        mime_type: file.type,
-        size_bytes: file.size,
+        mime_type: verifiedMime,
+        size_bytes: fileBuffer.length,
         original_filename: file.name,
         created_by: ctx.user.userId,
         workspace_id: ctx.workspace.id,
@@ -85,12 +94,11 @@ export async function uploadMediaAction(
       };
     }
 
-    // 2. Upload file vào Supabase Storage
-    const fileBuffer = Buffer.from(await file.arrayBuffer());
+    // 2. Upload file vào Supabase Storage với MIME đã xác thực từ magic bytes
     const { error: storageError } = await adminClient.storage
       .from(bucketId)
       .upload(objectPath, fileBuffer, {
-        contentType: file.type,
+        contentType: verifiedMime,
         cacheControl: "31536000",
         upsert: false,
       });
@@ -120,8 +128,8 @@ export async function uploadMediaAction(
         objectPath,
         visibility: "public",
         status: "ready",
-        mimeType: file.type,
-        sizeBytes: file.size,
+        mimeType: verifiedMime,
+        sizeBytes: fileBuffer.length,
         width: null,
         height: null,
         originalFilename: file.name,

@@ -108,7 +108,7 @@ function sanitizeStyleAttr(rawStyle: string): string {
       ) as FontId | undefined;
       if (matchedFontId) {
         safeParts.push(`font-family: ${FONT_STACKS[matchedFontId]}`);
-      } else if (/^[a-zA-Z0-9\s,'"-]+$/.test(val) && val.length <= 120) {
+      } else if (/^[a-zA-Z0-9\s,'-]+$/.test(val) && val.length <= 120) {
         safeParts.push(`font-family: ${val}`);
       }
     }
@@ -118,9 +118,17 @@ function sanitizeStyleAttr(rawStyle: string): string {
 }
 
 function sanitizeHref(rawHref: string): string | null {
-  const trimmed = rawHref.trim();
-  if (/^(https?:\/\/|mailto:|tel:)/i.test(trimmed)) {
-    return trimmed.replace(/"/g, "%22");
+  const decoded = rawHref
+    .replace(/&#x([0-9a-f]+);?/gi, (_, hex: string) =>
+      String.fromCodePoint(Number.parseInt(hex, 16) || 0)
+    )
+    .replace(/&#([0-9]+);?/g, (_, dec: string) =>
+      String.fromCodePoint(Number.parseInt(dec, 10) || 0)
+    )
+    .replace(/[\u0000-\u001f\u007f]+/g, "")
+    .trim();
+  if (/^(https?:\/\/|mailto:|tel:)/i.test(decoded)) {
+    return decoded.replace(/"/g, "%22");
   }
   return null;
 }
