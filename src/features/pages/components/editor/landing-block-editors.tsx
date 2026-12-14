@@ -5,6 +5,7 @@ import { Plus, Trash2, MapPin, Inbox } from "lucide-react";
 import { Select } from "@/components/ui/select";
 import { RecruitmentBoardEditor } from "./recruitment-board-editor";
 import { ProductDisclosureEditor } from "./product-disclosure-editor";
+import { InStoreExperienceEditor } from "./in-store-experience-editor";
 import type {
   BannerSliderBlockPayload,
   CtaBannerBlockPayload,
@@ -501,13 +502,26 @@ export function InfoCardsEditor({ payload, updatePayload }: LandingEditorProps) 
 }
 
 /** 5. Pricing Table Editor */
-export function PricingTableEditor({ payload, updatePayload }: LandingEditorProps) {
+export function PricingTableEditor({
+  payload,
+  updatePayload,
+  availableMedia,
+}: LandingEditorProps) {
   const p = payload as PricingTableBlockPayload;
   if (p.variant === "recruitment-board") {
     return <RecruitmentBoardEditor payload={payload} updatePayload={updatePayload} />;
   }
   if (p.variant === "product-disclosure") {
     return <ProductDisclosureEditor payload={payload} updatePayload={updatePayload} />;
+  }
+  if (p.variant === "in-store-experience") {
+    return (
+      <InStoreExperienceEditor
+        payload={payload}
+        updatePayload={updatePayload}
+        availableMedia={availableMedia}
+      />
+    );
   }
   const columns = p.columns || ["Từ 20KG", "Từ 10KG", "Từ 5KG"];
   const rows = p.rows || [];
