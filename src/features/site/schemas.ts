@@ -237,6 +237,16 @@ export const siteFooterColumnSchema = z.object({
   type: z.enum(["default", "contact-form"]).optional().default("default"),
   submitLabel: z.string().trim().max(40).optional().default(""),
   formName: z.string().trim().max(80).optional().default(""),
+  successMessage: z.string().trim().max(240).optional().default(""),
+  namePlaceholder: z.string().trim().max(80).optional().default(""),
+  emailPlaceholder: z.string().trim().max(80).optional().default(""),
+  phonePlaceholder: z.string().trim().max(80).optional().default(""),
+  notePlaceholder: z.string().trim().max(120).optional().default(""),
+  showEmail: z.boolean().optional().default(true),
+  requireEmail: z.boolean().optional().default(true),
+  showPhone: z.boolean().optional().default(true),
+  requirePhone: z.boolean().optional().default(true),
+  showNote: z.boolean().optional().default(true),
 });
 
 const optImageUrlSchema = z

@@ -26,43 +26,52 @@ export function isValidVnPhone(raw: string): boolean {
 
 export const leadStatusSchema = z.enum(["new", "contacted", "converted", "spam"]);
 
-export const submitLeadSchema = z.object({
-  pageSlug: z
-    .string({ error: "Thiếu thông tin trang nguồn" })
-    .trim()
-    .min(1, "Thiếu thông tin trang nguồn")
-    .max(80),
-  formName: z
-    .string({ error: "Thiếu tên form đăng ký" })
-    .trim()
-    .min(1, "Thiếu tên form đăng ký")
-    .max(80),
-  fullName: z
-    .string({ error: "Vui lòng nhập họ tên" })
-    .trim()
-    .min(2, "Vui lòng nhập họ tên (ít nhất 2 ký tự)")
-    .max(120, "Họ tên tối đa 120 ký tự"),
-  phone: z
-    .string({ error: "Vui lòng nhập số điện thoại" })
-    .trim()
-    .min(8, "Vui lòng nhập số điện thoại hợp lệ")
-    .max(25, "Số điện thoại quá dài")
-    .refine(isValidVnPhone, "Số điện thoại Việt Nam không hợp lệ (VD: 0901234567)")
-    .transform(normalizeVnPhone),
-  email: z
-    .string()
-    .trim()
-    .max(160)
-    .refine((v) => v === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), "Email không hợp lệ")
-    .optional()
-    .default(""),
-  note: z.string().trim().max(2000, "Ghi chú tối đa 2000 ký tự").optional().default(""),
-  utmSource: z.string().trim().max(100).optional().default(""),
-  utmMedium: z.string().trim().max(100).optional().default(""),
-  utmCampaign: z.string().trim().max(120).optional().default(""),
-  /** Honeypot chống spam: người dùng thật không thấy trường này; bot điền vào sẽ bị loại bỏ im lặng. */
-  website: z.string().max(200).optional().default(""),
-});
+export const submitLeadSchema = z
+  .object({
+    pageSlug: z
+      .string({ error: "Thiếu thông tin trang nguồn" })
+      .trim()
+      .min(1, "Thiếu thông tin trang nguồn")
+      .max(80),
+    formName: z
+      .string({ error: "Thiếu tên form đăng ký" })
+      .trim()
+      .min(1, "Thiếu tên form đăng ký")
+      .max(80),
+    fullName: z
+      .string({ error: "Vui lòng nhập họ tên" })
+      .trim()
+      .min(2, "Vui lòng nhập họ tên (ít nhất 2 ký tự)")
+      .max(120, "Họ tên tối đa 120 ký tự"),
+    phone: z
+      .string()
+      .trim()
+      .max(25, "Số điện thoại quá dài")
+      .refine(
+        (v) => v === "" || isValidVnPhone(v),
+        "Số điện thoại Việt Nam không hợp lệ (VD: 0901234567)"
+      )
+      .transform((v) => (v ? normalizeVnPhone(v) : ""))
+      .optional()
+      .default(""),
+    email: z
+      .string()
+      .trim()
+      .max(160)
+      .refine((v) => v === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), "Email không hợp lệ")
+      .optional()
+      .default(""),
+    note: z.string().trim().max(2000, "Ghi chú tối đa 2000 ký tự").optional().default(""),
+    utmSource: z.string().trim().max(100).optional().default(""),
+    utmMedium: z.string().trim().max(100).optional().default(""),
+    utmCampaign: z.string().trim().max(120).optional().default(""),
+    /** Honeypot chống spam: người dùng thật không thấy trường này; bot điền vào sẽ bị loại bỏ im lặng. */
+    website: z.string().max(200).optional().default(""),
+  })
+  .refine((data) => Boolean(data.phone || data.email), {
+    path: ["phone"],
+    message: "Vui lòng nhập Số điện thoại hoặc Email để chúng tôi liên hệ lại",
+  });
 
 export type SubmitLeadInput = z.input<typeof submitLeadSchema>;
 

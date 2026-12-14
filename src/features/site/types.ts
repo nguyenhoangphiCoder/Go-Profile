@@ -145,6 +145,16 @@ export interface SiteFooterColumn {
   type?: "default" | "contact-form";
   submitLabel?: string;
   formName?: string;
+  successMessage?: string;
+  namePlaceholder?: string;
+  emailPlaceholder?: string;
+  phonePlaceholder?: string;
+  notePlaceholder?: string;
+  showEmail?: boolean;
+  requireEmail?: boolean;
+  showPhone?: boolean;
+  requirePhone?: boolean;
+  showNote?: boolean;
 }
 
 export type SiteFloatingButtonIcon =

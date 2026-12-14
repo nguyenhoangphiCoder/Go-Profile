@@ -58,15 +58,23 @@ function isExternalHref(href: string): boolean {
 /** Form liên hệ 2 cột gọn trong Footer (phong cách go-cafe.com), gửi trực tiếp về /api/leads. */
 function FooterContactForm({
   pageSlug,
-  formName,
-  submitLabel,
+  col,
   isPreview,
 }: {
   pageSlug: string;
-  formName: string;
-  submitLabel: string;
+  col: SiteFooterColumn;
   isPreview: boolean;
 }) {
+  const formName = col.formName || col.title || "Liên hệ chân trang";
+  const submitLabel = col.submitLabel || "GỬI ĐI";
+  const successMessage =
+    col.successMessage?.trim() || "Cảm ơn bạn đã liên hệ! Chúng tôi sẽ phản hồi sớm.";
+  const showEmail = col.showEmail !== false;
+  const requireEmail = showEmail && col.requireEmail !== false;
+  const showPhone = col.showPhone !== false;
+  const requirePhone = showPhone && col.requirePhone !== false;
+  const showNote = col.showNote !== false;
+
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -85,18 +93,18 @@ function FooterContactForm({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           pageSlug: pageSlug || "trang-chu",
-          formName: formName || "Liên hệ chân trang",
+          formName,
           fullName: fullName.trim(),
-          email: email.trim(),
-          phone: phone.trim(),
-          note: note.trim(),
+          email: showEmail ? email.trim() : "",
+          phone: showPhone ? phone.trim() : "",
+          note: showNote ? note.trim() : "",
         }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setFeedback({ type: "err", text: data?.error || "Vui lòng kiểm tra lại thông tin." });
       } else {
-        setFeedback({ type: "ok", text: "Cảm ơn bạn đã liên hệ! Chúng tôi sẽ phản hồi sớm." });
+        setFeedback({ type: "ok", text: successMessage });
         setFullName("");
         setEmail("");
         setPhone("");
@@ -114,49 +122,60 @@ function FooterContactForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-3" noValidate={isPreview}>
-      <div className="grid grid-cols-1 @min-[28rem]:grid-cols-2 gap-3.5 items-stretch">
+      <div
+        className={`grid grid-cols-1 ${
+          showNote ? "@min-[28rem]:grid-cols-2" : ""
+        } gap-3.5 items-stretch`}
+      >
         <div className="flex flex-col gap-3">
           <input
             type="text"
             name="fullName"
-            placeholder="Họ tên"
+            placeholder={col.namePlaceholder?.trim() || "Họ tên"}
             required
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
             className={inputClass}
           />
-          <input
-            type="email"
-            name="email"
-            placeholder="Email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className={inputClass}
-          />
-          <input
-            type="tel"
-            name="phone"
-            placeholder="Số điện thoại"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            className={inputClass}
-          />
+          {showEmail && (
+            <input
+              type="email"
+              name="email"
+              placeholder={col.emailPlaceholder?.trim() || "Email"}
+              required={requireEmail}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className={inputClass}
+            />
+          )}
+          {showPhone && (
+            <input
+              type="tel"
+              name="phone"
+              placeholder={col.phonePlaceholder?.trim() || "Số điện thoại"}
+              required={requirePhone}
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              className={inputClass}
+            />
+          )}
         </div>
         <div className="flex flex-col justify-between gap-3">
-          <textarea
-            name="note"
-            placeholder="Nội dung liên hệ"
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            className={`${inputClass} h-[103px] resize-none flex-1`}
-          />
+          {showNote && (
+            <textarea
+              name="note"
+              placeholder={col.notePlaceholder?.trim() || "Nội dung liên hệ"}
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              className={`${inputClass} h-[103px] resize-none flex-1`}
+            />
+          )}
           <button
             type="submit"
             disabled={submitting}
             className="w-full bg-transparent text-[#000000] border-2 border-[#000000] rounded-none py-[8px] px-3 text-[13px] font-bold uppercase tracking-[0.06em] hover:bg-[#000000] hover:text-white transition-colors cursor-pointer disabled:opacity-50"
           >
-            {submitting ? "ĐANG GỬI..." : submitLabel || "GỬI ĐI"}
+            {submitting ? "ĐANG GỬI..." : submitLabel}
           </button>
         </div>
       </div>
@@ -1300,8 +1319,7 @@ export function LandingShell({
                           {col.type === "contact-form" ? (
                             <FooterContactForm
                               pageSlug={currentSlug || headerConfig.homePageSlug || "trang-chu"}
-                              formName={col.formName || col.title || "Liên hệ chân trang"}
-                              submitLabel={col.submitLabel || "GỬI ĐI"}
+                              col={col}
                               isPreview={isPreview}
                             />
                           ) : (

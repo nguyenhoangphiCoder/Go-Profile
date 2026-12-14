@@ -3768,143 +3768,418 @@ export function SiteConfigClient({ initialData }: SiteConfigClientProps) {
                         )}
                       </div>
 
-                      <div>
-                        <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                          Tiêu đề cột
-                        </label>
-                        <input
-                          type="text"
-                          value={col.title}
-                          disabled={!canEdit}
-                          onChange={(e) =>
-                            setFooterColumns((prev) =>
-                              prev.map((c, i) =>
-                                i === colIdx ? { ...c, title: e.target.value } : c
-                              )
-                            )
-                          }
-                          placeholder="VD: Thông tin công ty / Liên kết nhanh / Liên hệ"
-                          className="w-full px-3.5 py-2 text-xs font-semibold rounded-xl border border-input bg-background"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                          Nội dung / Địa chỉ / Thông tin liên hệ (tuỳ chọn — nhấn Enter để xuống
-                          dòng)
-                        </label>
-                        <textarea
-                          rows={5}
-                          value={col.description || ""}
-                          disabled={!canEdit}
-                          onChange={(e) =>
-                            setFooterColumns((prev) =>
-                              prev.map((c, i) =>
-                                i === colIdx ? { ...c, description: e.target.value } : c
-                              )
-                            )
-                          }
-                          placeholder="VD: Công ty TNHH Gờ Cafe&#10;Điện thoại: 1900-9246&#10;Email: info@go-cafe.com&#10;Địa chỉ: ..."
-                          className="w-full px-3.5 py-2.5 text-xs leading-relaxed rounded-xl border border-input bg-background resize-y"
-                        />
-                      </div>
-
-                      <div className="space-y-2 pt-1">
-                        <div className="flex items-center justify-between">
-                          <span className="text-[11px] font-semibold text-muted-foreground">
-                            Liên kết trong cột ({(col.links || []).length})
-                          </span>
-                          {canEdit && (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setFooterColumns((prev) =>
-                                  prev.map((c, i) =>
-                                    i === colIdx
-                                      ? {
-                                          ...c,
-                                          links: [...(c.links || []), { label: "", href: "/" }],
-                                        }
-                                      : c
-                                  )
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                            Tiêu đề cột
+                          </label>
+                          <input
+                            type="text"
+                            value={col.title}
+                            disabled={!canEdit}
+                            onChange={(e) =>
+                              setFooterColumns((prev) =>
+                                prev.map((c, i) =>
+                                  i === colIdx ? { ...c, title: e.target.value } : c
                                 )
-                              }
-                              className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline cursor-pointer"
-                            >
-                              <Plus className="w-3 h-3" />
-                              <span>Thêm liên kết</span>
-                            </button>
-                          )}
+                              )
+                            }
+                            placeholder="VD: Thông tin công ty / Liên kết nhanh / Liên hệ"
+                            className="w-full px-3.5 py-2 text-xs font-semibold rounded-xl border border-input bg-background"
+                          />
                         </div>
 
-                        {(col.links || []).map((lnk, lIdx) => (
-                          <div key={lIdx} className="grid grid-cols-12 gap-2 items-center">
-                            <input
-                              type="text"
-                              value={lnk.label}
-                              disabled={!canEdit}
-                              onChange={(e) =>
-                                setFooterColumns((prev) =>
-                                  prev.map((c, i) =>
-                                    i === colIdx
-                                      ? {
-                                          ...c,
-                                          links: (c.links || []).map((l, j) =>
-                                            j === lIdx ? { ...l, label: e.target.value } : l
-                                          ),
-                                        }
-                                      : c
-                                  )
-                                )
-                              }
-                              placeholder="Tên liên kết"
-                              className="col-span-5 px-2.5 py-2 text-xs rounded-lg border border-input bg-background"
-                            />
-                            <input
-                              type="text"
-                              list="site-footer-internal-links"
-                              value={lnk.href}
-                              disabled={!canEdit}
-                              onChange={(e) =>
-                                setFooterColumns((prev) =>
-                                  prev.map((c, i) =>
-                                    i === colIdx
-                                      ? {
-                                          ...c,
-                                          links: (c.links || []).map((l, j) =>
-                                            j === lIdx ? { ...l, href: e.target.value } : l
-                                          ),
-                                        }
-                                      : c
-                                  )
-                                )
-                              }
-                              placeholder="/duong-dan hoặc https://..."
-                              className="col-span-6 px-2.5 py-1.5 text-xs font-mono rounded-lg border border-input bg-background"
-                            />
-                            {canEdit && (
-                              <button
-                                type="button"
-                                onClick={() =>
+                        <div>
+                          <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                            Loại cột chân trang
+                          </label>
+                          <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl border border-input bg-muted/40">
+                            {(
+                              [
+                                { id: "default", label: "Nội dung & Link" },
+                                { id: "contact-form", label: "Form Liên hệ" },
+                              ] as const
+                            ).map((opt) => {
+                              const active = (col.type || "default") === opt.id;
+                              return (
+                                <button
+                                  key={opt.id}
+                                  type="button"
+                                  disabled={!canEdit}
+                                  onClick={() =>
+                                    setFooterColumns((prev) =>
+                                      prev.map((c, i) =>
+                                        i === colIdx ? { ...c, type: opt.id } : c
+                                      )
+                                    )
+                                  }
+                                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer ${
+                                    active
+                                      ? "bg-background text-foreground shadow-xs border border-border/80"
+                                      : "text-muted-foreground hover:text-foreground"
+                                  }`}
+                                >
+                                  {opt.label}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      </div>
+
+                      {col.type === "contact-form" ? (
+                        <div className="space-y-3 rounded-xl border border-amber-500/25 bg-amber-500/5 p-3.5">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-[11px] font-bold text-foreground">
+                              Cấu hình Form Liên hệ (lưu trực tiếp về Khách hàng / Leads)
+                            </span>
+                            <Link
+                              href="/admin/leads"
+                              className="text-[11px] font-semibold text-primary hover:underline"
+                            >
+                              Mở danh sách khách gửi (/admin/leads) →
+                            </Link>
+                          </div>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                              <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                                Tên Form (phân loại trong Leads)
+                              </label>
+                              <input
+                                type="text"
+                                value={col.formName || ""}
+                                disabled={!canEdit}
+                                onChange={(e) =>
                                   setFooterColumns((prev) =>
                                     prev.map((c, i) =>
-                                      i === colIdx
-                                        ? {
-                                            ...c,
-                                            links: (c.links || []).filter((_, j) => j !== lIdx),
-                                          }
-                                        : c
+                                      i === colIdx ? { ...c, formName: e.target.value } : c
                                     )
                                   )
                                 }
-                                className="col-span-1 p-1.5 text-muted-foreground hover:text-red-600 cursor-pointer justify-self-center"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
-                            )}
+                                placeholder="VD: Liên hệ trang chủ"
+                                className="w-full px-3 py-2 text-xs rounded-xl border border-input bg-background"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                                Chữ trên nút gửi
+                              </label>
+                              <input
+                                type="text"
+                                value={col.submitLabel || ""}
+                                disabled={!canEdit}
+                                onChange={(e) =>
+                                  setFooterColumns((prev) =>
+                                    prev.map((c, i) =>
+                                      i === colIdx ? { ...c, submitLabel: e.target.value } : c
+                                    )
+                                  )
+                                }
+                                placeholder="GỬI ĐI"
+                                className="w-full px-3 py-2 text-xs rounded-xl border border-input bg-background"
+                              />
+                            </div>
                           </div>
-                        ))}
-                      </div>
+
+                          <div>
+                            <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                              Thông báo sau khi gửi thành công
+                            </label>
+                            <input
+                              type="text"
+                              value={col.successMessage || ""}
+                              disabled={!canEdit}
+                              onChange={(e) =>
+                                setFooterColumns((prev) =>
+                                  prev.map((c, i) =>
+                                    i === colIdx ? { ...c, successMessage: e.target.value } : c
+                                  )
+                                )
+                              }
+                              placeholder="Cảm ơn bạn đã liên hệ! Chúng tôi sẽ phản hồi sớm."
+                              className="w-full px-3 py-2 text-xs rounded-xl border border-input bg-background"
+                            />
+                          </div>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div>
+                              <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                                Placeholder ô Họ tên
+                              </label>
+                              <input
+                                type="text"
+                                value={col.namePlaceholder || ""}
+                                disabled={!canEdit}
+                                onChange={(e) =>
+                                  setFooterColumns((prev) =>
+                                    prev.map((c, i) =>
+                                      i === colIdx ? { ...c, namePlaceholder: e.target.value } : c
+                                    )
+                                  )
+                                }
+                                placeholder="Họ tên"
+                                className="w-full px-3 py-1.5 text-xs rounded-lg border border-input bg-background"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                                Placeholder ô Email
+                              </label>
+                              <input
+                                type="text"
+                                value={col.emailPlaceholder || ""}
+                                disabled={!canEdit}
+                                onChange={(e) =>
+                                  setFooterColumns((prev) =>
+                                    prev.map((c, i) =>
+                                      i === colIdx ? { ...c, emailPlaceholder: e.target.value } : c
+                                    )
+                                  )
+                                }
+                                placeholder="Email"
+                                className="w-full px-3 py-1.5 text-xs rounded-lg border border-input bg-background"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                                Placeholder ô Số điện thoại
+                              </label>
+                              <input
+                                type="text"
+                                value={col.phonePlaceholder || ""}
+                                disabled={!canEdit}
+                                onChange={(e) =>
+                                  setFooterColumns((prev) =>
+                                    prev.map((c, i) =>
+                                      i === colIdx ? { ...c, phonePlaceholder: e.target.value } : c
+                                    )
+                                  )
+                                }
+                                placeholder="Số điện thoại"
+                                className="w-full px-3 py-1.5 text-xs rounded-lg border border-input bg-background"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                                Placeholder ô Nội dung
+                              </label>
+                              <input
+                                type="text"
+                                value={col.notePlaceholder || ""}
+                                disabled={!canEdit}
+                                onChange={(e) =>
+                                  setFooterColumns((prev) =>
+                                    prev.map((c, i) =>
+                                      i === colIdx ? { ...c, notePlaceholder: e.target.value } : c
+                                    )
+                                  )
+                                }
+                                placeholder="Nội dung liên hệ"
+                                className="w-full px-3 py-1.5 text-xs rounded-lg border border-input bg-background"
+                              />
+                            </div>
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1 text-[11px] text-foreground">
+                            <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={col.showEmail !== false}
+                                disabled={!canEdit}
+                                onChange={(e) =>
+                                  setFooterColumns((prev) =>
+                                    prev.map((c, i) =>
+                                      i === colIdx ? { ...c, showEmail: e.target.checked } : c
+                                    )
+                                  )
+                                }
+                              />
+                              <span>Hiện Email</span>
+                            </label>
+                            <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={col.requireEmail !== false}
+                                disabled={!canEdit || col.showEmail === false}
+                                onChange={(e) =>
+                                  setFooterColumns((prev) =>
+                                    prev.map((c, i) =>
+                                      i === colIdx ? { ...c, requireEmail: e.target.checked } : c
+                                    )
+                                  )
+                                }
+                              />
+                              <span>Bắt buộc Email</span>
+                            </label>
+                            <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={col.showPhone !== false}
+                                disabled={!canEdit}
+                                onChange={(e) =>
+                                  setFooterColumns((prev) =>
+                                    prev.map((c, i) =>
+                                      i === colIdx ? { ...c, showPhone: e.target.checked } : c
+                                    )
+                                  )
+                                }
+                              />
+                              <span>Hiện SĐT</span>
+                            </label>
+                            <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={col.requirePhone !== false}
+                                disabled={!canEdit || col.showPhone === false}
+                                onChange={(e) =>
+                                  setFooterColumns((prev) =>
+                                    prev.map((c, i) =>
+                                      i === colIdx ? { ...c, requirePhone: e.target.checked } : c
+                                    )
+                                  )
+                                }
+                              />
+                              <span>Bắt buộc SĐT</span>
+                            </label>
+                            <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={col.showNote !== false}
+                                disabled={!canEdit}
+                                onChange={(e) =>
+                                  setFooterColumns((prev) =>
+                                    prev.map((c, i) =>
+                                      i === colIdx ? { ...c, showNote: e.target.checked } : c
+                                    )
+                                  )
+                                }
+                              />
+                              <span>Hiện ô Nội dung</span>
+                            </label>
+                          </div>
+                        </div>
+                      ) : (
+                        <>
+                          <div>
+                            <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                              Nội dung / Địa chỉ / Thông tin liên hệ (tuỳ chọn — nhấn Enter để xuống
+                              dòng)
+                            </label>
+                            <textarea
+                              rows={5}
+                              value={col.description || ""}
+                              disabled={!canEdit}
+                              onChange={(e) =>
+                                setFooterColumns((prev) =>
+                                  prev.map((c, i) =>
+                                    i === colIdx ? { ...c, description: e.target.value } : c
+                                  )
+                                )
+                              }
+                              placeholder="VD: Công ty TNHH Gờ Cafe&#10;Điện thoại: 1900-9246&#10;Email: info@go-cafe.com&#10;Địa chỉ: ..."
+                              className="w-full px-3.5 py-2.5 text-xs leading-relaxed rounded-xl border border-input bg-background resize-y"
+                            />
+                          </div>
+
+                          <div className="space-y-2 pt-1">
+                            <div className="flex items-center justify-between">
+                              <span className="text-[11px] font-semibold text-muted-foreground">
+                                Liên kết trong cột ({(col.links || []).length})
+                              </span>
+                              {canEdit && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setFooterColumns((prev) =>
+                                      prev.map((c, i) =>
+                                        i === colIdx
+                                          ? {
+                                              ...c,
+                                              links: [...(c.links || []), { label: "", href: "/" }],
+                                            }
+                                          : c
+                                      )
+                                    )
+                                  }
+                                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline cursor-pointer"
+                                >
+                                  <Plus className="w-3 h-3" />
+                                  <span>Thêm liên kết</span>
+                                </button>
+                              )}
+                            </div>
+
+                            {(col.links || []).map((lnk, lIdx) => (
+                              <div key={lIdx} className="grid grid-cols-12 gap-2 items-center">
+                                <input
+                                  type="text"
+                                  value={lnk.label}
+                                  disabled={!canEdit}
+                                  onChange={(e) =>
+                                    setFooterColumns((prev) =>
+                                      prev.map((c, i) =>
+                                        i === colIdx
+                                          ? {
+                                              ...c,
+                                              links: (c.links || []).map((l, j) =>
+                                                j === lIdx ? { ...l, label: e.target.value } : l
+                                              ),
+                                            }
+                                          : c
+                                      )
+                                    )
+                                  }
+                                  placeholder="Tên liên kết"
+                                  className="col-span-5 px-2.5 py-2 text-xs rounded-lg border border-input bg-background"
+                                />
+                                <input
+                                  type="text"
+                                  list="site-footer-internal-links"
+                                  value={lnk.href}
+                                  disabled={!canEdit}
+                                  onChange={(e) =>
+                                    setFooterColumns((prev) =>
+                                      prev.map((c, i) =>
+                                        i === colIdx
+                                          ? {
+                                              ...c,
+                                              links: (c.links || []).map((l, j) =>
+                                                j === lIdx ? { ...l, href: e.target.value } : l
+                                              ),
+                                            }
+                                          : c
+                                      )
+                                    )
+                                  }
+                                  placeholder="/duong-dan hoặc https://..."
+                                  className="col-span-6 px-2.5 py-1.5 text-xs font-mono rounded-lg border border-input bg-background"
+                                />
+                                {canEdit && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setFooterColumns((prev) =>
+                                        prev.map((c, i) =>
+                                          i === colIdx
+                                            ? {
+                                                ...c,
+                                                links: (c.links || []).filter((_, j) => j !== lIdx),
+                                              }
+                                            : c
+                                        )
+                                      )
+                                    }
+                                    className="col-span-1 p-1.5 text-muted-foreground hover:text-red-600 cursor-pointer justify-self-center"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        </>
+                      )}
                     </div>
                   ))}
                 </div>

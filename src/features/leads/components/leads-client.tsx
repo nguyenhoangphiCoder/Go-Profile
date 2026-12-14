@@ -78,9 +78,20 @@ function formatDateTime(iso: string): string {
   }
 }
 
+type LeadCategory = "all" | "contact" | "booking" | "recruitment" | "other";
+
+function classifyLeadCategory(formName: string): Exclude<LeadCategory, "all"> {
+  const n = normalizeViSearch(formName || "");
+  if (n.includes("ung tuyen") || n.includes("tuyen dung")) return "recruitment";
+  if (n.includes("dat ban")) return "booking";
+  if (n.includes("lien he")) return "contact";
+  return "other";
+}
+
 export function LeadsClient({ initialLeads, canEdit }: LeadsClientProps) {
   const [leads, setLeads] = useState<LeadItem[]>(initialLeads);
   const [search, setSearch] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState<LeadCategory>("all");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [formFilter, setFormFilter] = useState<string>("all");
   const [pageFilter, setPageFilter] = useState<string>("all");
@@ -110,6 +121,14 @@ export function LeadsClient({ initialLeads, canEdit }: LeadsClientProps) {
     return Array.from(map.entries()).map(([value, label]) => ({ value, label }));
   }, [leads]);
 
+  const categoryCounts = useMemo(() => {
+    const c = { all: leads.length, contact: 0, booking: 0, recruitment: 0, other: 0 };
+    for (const l of leads) {
+      c[classifyLeadCategory(l.formName)] += 1;
+    }
+    return c;
+  }, [leads]);
+
   const counts = useMemo(() => {
     const c = { all: leads.length, new: 0, contacted: 0, converted: 0, spam: 0 };
     for (const l of leads) {
@@ -124,6 +143,9 @@ export function LeadsClient({ initialLeads, canEdit }: LeadsClientProps) {
     const toTs = toDate ? new Date(`${toDate}T23:59:59.999`).getTime() : null;
 
     return leads.filter((item) => {
+      if (categoryFilter !== "all" && classifyLeadCategory(item.formName) !== categoryFilter) {
+        return false;
+      }
       if (statusFilter !== "all" && item.status !== statusFilter) return false;
       if (formFilter !== "all" && item.formName !== formFilter) return false;
       if (pageFilter !== "all" && item.pageId !== pageFilter) return false;
@@ -138,7 +160,7 @@ export function LeadsClient({ initialLeads, canEdit }: LeadsClientProps) {
       );
       return hay.includes(q);
     });
-  }, [leads, search, statusFilter, formFilter, pageFilter, fromDate, toDate]);
+  }, [leads, search, categoryFilter, statusFilter, formFilter, pageFilter, fromDate, toDate]);
 
   const handleStatusChange = async (id: string, nextStatus: LeadStatus) => {
     setUpdatingId(id);
@@ -253,7 +275,7 @@ export function LeadsClient({ initialLeads, canEdit }: LeadsClientProps) {
             <span>Khách hàng tiềm năng (Leads)</span>
           </h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Quản lý toàn bộ yêu cầu tư vấn nhượng quyền, báo giá sỉ gửi từ các Landing Page.
+            Quản lý toàn bộ yêu cầu liên hệ, đặt bàn tại cửa hàng, ứng tuyển và tư vấn nhượng quyền.
           </p>
         </div>
 
@@ -265,6 +287,44 @@ export function LeadsClient({ initialLeads, canEdit }: LeadsClientProps) {
           <Download className="w-4 h-4" />
           <span>Xuất CSV / Excel ({filteredLeads.length})</span>
         </button>
+      </div>
+
+      {/* Quick Form Category Tabs */}
+      <div className="flex flex-wrap items-center gap-2">
+        {(
+          [
+            { key: "all", label: "Tất cả nguồn", count: categoryCounts.all },
+            { key: "contact", label: "Form Liên hệ", count: categoryCounts.contact },
+            { key: "booking", label: "Đặt bàn tại cửa hàng", count: categoryCounts.booking },
+            { key: "recruitment", label: "Ứng tuyển", count: categoryCounts.recruitment },
+            ...(categoryCounts.other > 0
+              ? [{ key: "other" as const, label: "Khác", count: categoryCounts.other }]
+              : []),
+          ] as const
+        ).map((tab) => {
+          const active = categoryFilter === tab.key;
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => setCategoryFilter(tab.key)}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
+                active
+                  ? "bg-amber-600 text-white border-amber-600 shadow-xs"
+                  : "bg-card text-muted-foreground border-border hover:text-foreground"
+              }`}
+            >
+              <span>{tab.label}</span>
+              <span
+                className={`px-1.5 py-0.5 rounded-full text-[10px] ${
+                  active ? "bg-white/20 text-white" : "bg-muted text-foreground"
+                }`}
+              >
+                {tab.count}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       {/* Quick Status Tabs */}
