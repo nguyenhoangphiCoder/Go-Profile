@@ -1147,6 +1147,24 @@ export type Database = {
         };
         Returns: Json;
       };
+      submit_lead_atomic: {
+        Args: {
+          p_workspace_id: string;
+          p_page_id: string;
+          p_form_name: string;
+          p_full_name: string;
+          p_phone: string;
+          p_email: string;
+          p_note: string;
+          p_utm_source: string;
+          p_utm_medium: string;
+          p_utm_campaign: string;
+          p_ip_hash: string;
+          p_window_seconds?: number;
+          p_max_requests?: number;
+        };
+        Returns: Json;
+      };
       resolve_public_link: {
         Args: {
           p_page_link_id: string;

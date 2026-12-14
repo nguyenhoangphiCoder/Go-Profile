@@ -176,47 +176,41 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  // Tầng chống spam 2: Rate limit theo ip_hash SHA-256 (tối đa 5 lần / 10 phút / IP)
+  // Tầng chống spam 2: Atomic rate limit + insert theo (workspace_id, ip_hash)
+  // Dùng pg_advisory_xact_lock trong PostgreSQL để chặn triệt để TOCTOU / Race Condition (CWE-362)
   const ipHash = hashIp(getClientIp(req));
-  const sinceIso = new Date(Date.now() - RATE_LIMIT_WINDOW_MS).toISOString();
+  const { data: rpcData, error: rpcErr } = await admin.rpc("submit_lead_atomic", {
+    p_workspace_id: pageMeta.workspace_id,
+    p_page_id: pageMeta.id,
+    p_form_name: parsed.data.formName,
+    p_full_name: parsed.data.fullName,
+    p_phone: parsed.data.phone,
+    p_email: parsed.data.email || "",
+    p_note: parsed.data.note || "",
+    p_utm_source: parsed.data.utmSource || "",
+    p_utm_medium: parsed.data.utmMedium || "",
+    p_utm_campaign: parsed.data.utmCampaign || "",
+    p_ip_hash: ipHash,
+    p_window_seconds: Math.floor(RATE_LIMIT_WINDOW_MS / 1000),
+    p_max_requests: RATE_LIMIT_MAX_REQUESTS,
+  });
 
-  const { count: recentCount } = await admin
-    .from("leads")
-    .select("id", { count: "exact", head: true })
-    .eq("workspace_id", pageMeta.workspace_id)
-    .eq("ip_hash", ipHash)
-    .gte("created_at", sinceIso);
+  if (rpcErr) {
+    console.error("Lỗi lưu lead (atomic RPC):", rpcErr);
+    return NextResponse.json(
+      { success: false, error: "Không thể gửi thông tin lúc này, vui lòng thử lại sau." },
+      { status: 500 }
+    );
+  }
 
-  if ((recentCount ?? 0) >= RATE_LIMIT_MAX_REQUESTS) {
+  const rpcResult = rpcData as { allowed?: boolean; recent_count?: number } | null;
+  if (!rpcResult?.allowed) {
     return NextResponse.json(
       {
         success: false,
         error: "Bạn vừa gửi nhiều yêu cầu liên tiếp. Vui lòng thử lại sau ít phút.",
       },
       { status: 429 }
-    );
-  }
-
-  const { error: insertErr } = await admin.from("leads").insert({
-    workspace_id: pageMeta.workspace_id,
-    page_id: pageMeta.id,
-    form_name: parsed.data.formName,
-    full_name: parsed.data.fullName,
-    phone: parsed.data.phone,
-    email: parsed.data.email || null,
-    note: parsed.data.note || null,
-    status: "new",
-    utm_source: parsed.data.utmSource || null,
-    utm_medium: parsed.data.utmMedium || null,
-    utm_campaign: parsed.data.utmCampaign || null,
-    ip_hash: ipHash,
-  });
-
-  if (insertErr) {
-    console.error("Lỗi lưu lead:", insertErr);
-    return NextResponse.json(
-      { success: false, error: "Không thể gửi thông tin lúc này, vui lòng thử lại sau." },
-      { status: 500 }
     );
   }
 
