@@ -10,19 +10,25 @@ import {
   Eye,
   EyeOff,
   Plus,
-  Settings2,
   Trash2,
 } from "lucide-react";
 import type {
   RecruitmentBoardPayload,
   RecruitmentJobItem,
 } from "@/features/renderer/blocks/recruitment-board";
+import { resolveMediaUrl } from "@/features/renderer/media";
 
 interface RecruitmentBoardEditorProps {
   payload: Record<string, unknown>;
   updatePayload: (patch: Record<string, unknown>) => void;
+  availableMedia?: {
+    id: string;
+    originalFilename: string | null;
+    publicUrl: string | null;
+  }[];
 }
 
+type TopSectionTab = "jobs" | "banner" | "about" | "search";
 type JobEditorTab = "basic" | "desc" | "req";
 
 function linesToArray(text: string): string[] {
@@ -43,11 +49,15 @@ function formatTodayVn(): string {
   return `${dd}/${mm}/${d.getFullYear()}`;
 }
 
-export function RecruitmentBoardEditor({ payload, updatePayload }: RecruitmentBoardEditorProps) {
+export function RecruitmentBoardEditor({
+  payload,
+  updatePayload,
+  availableMedia = [],
+}: RecruitmentBoardEditorProps) {
   const p = payload as RecruitmentBoardPayload;
   const jobs = p.jobs ?? [];
 
-  const [showGeneral, setShowGeneral] = useState(false);
+  const [sectionTab, setSectionTab] = useState<TopSectionTab>("jobs");
   const [expandedId, setExpandedId] = useState<string | null>(jobs[0]?.id ?? null);
   const [activeTab, setActiveTab] = useState<JobEditorTab>("basic");
 
@@ -86,6 +96,7 @@ export function RecruitmentBoardEditor({ payload, updatePayload }: RecruitmentBo
       workplaceNote: "Làm việc tại hệ thống chi nhánh Gờ Cafe TP.HCM, ưu tiên gần nhà.",
     };
     setJobs([newJob, ...jobs]);
+    setSectionTab("jobs");
     setExpandedId(newId);
     setActiveTab("basic");
   };
@@ -113,6 +124,16 @@ export function RecruitmentBoardEditor({ payload, updatePayload }: RecruitmentBo
   const textareaCls =
     "w-full px-3 py-2.5 text-[13px] leading-relaxed rounded-xl border border-input/90 bg-background text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-all resize-y";
 
+  const imageSlots: Array<{
+    key: "heroImageUrl" | "logoUrl" | "aboutImageUrl" | "detailBannerUrl";
+    label: string;
+  }> = [
+    { key: "heroImageUrl", label: "Ảnh Banner đội ngũ đầu trang" },
+    { key: "logoUrl", label: "Logo Gờ Cafe (trên thanh công ty & thẻ tin)" },
+    { key: "aboutImageUrl", label: "Ảnh khối Về chúng tôi" },
+    { key: "detailBannerUrl", label: "Ảnh bìa Modal chi tiết công việc" },
+  ];
+
   return (
     <div className="space-y-4">
       {/* Top Bar */}
@@ -120,13 +141,13 @@ export function RecruitmentBoardEditor({ payload, updatePayload }: RecruitmentBo
         <div className="space-y-1">
           <div className="text-[13px] font-bold text-foreground flex items-center gap-2">
             <Briefcase className="w-4 h-4 text-amber-600" />
-            <span>Tin tuyển dụng ({jobs.length})</span>
+            <span>Trang Tuyển dụng ({jobs.length} tin)</span>
           </div>
           <div className="flex items-center gap-2 text-[11px]">
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 font-semibold">
+            <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 font-semibold">
               Đang mở: {openCount}
             </span>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-zinc-500/12 text-zinc-600 dark:text-zinc-400 font-semibold">
+            <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-zinc-500/12 text-zinc-600 dark:text-zinc-400 font-semibold">
               Đã đóng: {closedCount}
             </span>
           </div>
@@ -142,405 +163,566 @@ export function RecruitmentBoardEditor({ payload, updatePayload }: RecruitmentBo
         </button>
       </div>
 
-      {/* Collapsible General Settings */}
-      <div className="rounded-2xl border border-border/80 bg-card overflow-hidden">
-        <button
-          type="button"
-          onClick={() => setShowGeneral((v) => !v)}
-          className="w-full px-4 py-3 flex items-center justify-between text-xs font-semibold text-foreground hover:bg-muted/30 transition-colors cursor-pointer"
-        >
-          <span className="inline-flex items-center gap-2">
-            <Settings2 className="w-3.5 h-3.5 text-muted-foreground" />
-            <span>Thông tin công ty & Liên hệ Nhân sự</span>
-          </span>
-          {showGeneral ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-        </button>
-
-        {showGeneral && (
-          <div className="p-4 pt-3 border-t border-border/70 space-y-3.5 bg-muted/10">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className={labelCls}>Tên công ty</label>
-                <input
-                  type="text"
-                  value={p.companyName || ""}
-                  onChange={(e) => updatePayload({ companyName: e.target.value })}
-                  placeholder="Công ty TNHH Gờ càfê"
-                  className={inputCls}
-                />
-              </div>
-              <div>
-                <label className={labelCls}>SĐT / Zalo Nhân sự</label>
-                <input
-                  type="text"
-                  value={p.hrPhone || ""}
-                  onChange={(e) => updatePayload({ hrPhone: e.target.value })}
-                  placeholder="0799.709.246"
-                  className={inputCls}
-                />
-              </div>
-            </div>
-            <div>
-              <label className={labelCls}>Địa chỉ trụ sở phỏng vấn</label>
-              <input
-                type="text"
-                value={p.hqAddress || ""}
-                onChange={(e) => updatePayload({ hqAddress: e.target.value })}
-                placeholder="535 Kênh Tân Hóa, phường Hòa Thạnh, quận Tân Phú"
-                className={inputCls}
-              />
-            </div>
-            <div>
-              <label className={labelCls}>Giới thiệu &ldquo;Về chúng tôi&rdquo;</label>
-              <textarea
-                rows={4}
-                value={p.aboutBody || ""}
-                onChange={(e) => updatePayload({ aboutBody: e.target.value })}
-                className={textareaCls}
-              />
-            </div>
-          </div>
-        )}
+      {/* Main Section Tabs */}
+      <div className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl bg-muted/40 border border-border/70">
+        {(
+          [
+            { id: "jobs", label: `1. Tin tuyển dụng (${jobs.length})` },
+            { id: "banner", label: "2. Banner & Ảnh" },
+            { id: "about", label: "3. Công ty & Về chúng tôi" },
+            { id: "search", label: "4. Tìm kiếm & Bộ lọc" },
+          ] as const
+        ).map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            onClick={() => setSectionTab(t.id)}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+              sectionTab === t.id
+                ? "bg-foreground text-background shadow-xs"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
       </div>
 
-      {/* Job items list */}
-      <div className="space-y-3">
-        {jobs.length === 0 ? (
-          <div className="p-8 rounded-2xl border border-dashed border-border text-center text-xs text-muted-foreground">
-            Chưa có tin tuyển dụng nào. Bấm <strong>&ldquo;Thêm tin mới&rdquo;</strong> để tạo vị
-            trí đầu tiên.
-          </div>
-        ) : (
-          jobs.map((job, idx) => {
-            const isOpen = job.isOpen !== false;
-            const isExpanded = expandedId === job.id;
+      {/* TAB 1: JOBS */}
+      {sectionTab === "jobs" && (
+        <div className="space-y-3">
+          {jobs.length === 0 ? (
+            <div className="p-8 rounded-2xl border border-dashed border-border text-center text-xs text-muted-foreground">
+              Chưa có tin tuyển dụng nào. Bấm <strong>&ldquo;Thêm tin mới&rdquo;</strong> để tạo vị
+              trí đầu tiên.
+            </div>
+          ) : (
+            jobs.map((job, idx) => {
+              const isOpen = job.isOpen !== false;
+              const isExpanded = expandedId === job.id;
 
-            return (
-              <div
-                key={job.id || idx}
-                className={`rounded-2xl border transition-all overflow-hidden ${
-                  isExpanded
-                    ? "border-primary/40 bg-card shadow-sm"
-                    : isOpen
-                      ? "border-border/80 bg-card hover:border-border"
-                      : "border-border/60 bg-muted/25 opacity-80"
-                }`}
-              >
-                {/* Card Header */}
-                <div className="px-4 py-3 flex items-center justify-between gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setExpandedId(isExpanded ? null : job.id);
-                      setActiveTab("basic");
-                    }}
-                    className="flex-1 min-w-0 text-left flex items-center gap-2.5 cursor-pointer"
-                  >
-                    <span
-                      className={`w-2 h-2 rounded-full shrink-0 ${
-                        isOpen ? "bg-emerald-500" : "bg-zinc-400"
-                      }`}
-                    />
-                    <div className="min-w-0">
-                      <div className="text-[13px] font-bold text-foreground truncate">
-                        {job.title}
-                      </div>
-                      <div className="text-[11px] text-muted-foreground truncate mt-0.5">
-                        {job.salary} • SL: {job.openings} • {isOpen ? "Đang mở" : "Đã đóng"}
-                      </div>
-                    </div>
-                  </button>
-
-                  <div className="flex items-center gap-1 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => updateJob(idx, { isOpen: !isOpen })}
-                      title={isOpen ? "Đóng tin (ẩn khỏi web)" : "Mở lại tin"}
-                      className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer ${
-                        isOpen
-                          ? "border-amber-500/35 bg-amber-500/10 text-amber-700 hover:bg-amber-500/20"
-                          : "border-emerald-500/35 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20"
-                      }`}
-                    >
-                      {isOpen ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                      <span>{isOpen ? "Đóng" : "Mở"}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      disabled={idx === 0}
-                      onClick={() => handleMove(idx, -1)}
-                      title="Đưa lên"
-                      className="p-1.5 rounded-lg hover:bg-muted disabled:opacity-25 cursor-pointer text-muted-foreground"
-                    >
-                      <ArrowUp className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      disabled={idx === jobs.length - 1}
-                      onClick={() => handleMove(idx, 1)}
-                      title="Đưa xuống"
-                      className="p-1.5 rounded-lg hover:bg-muted disabled:opacity-25 cursor-pointer text-muted-foreground"
-                    >
-                      <ArrowDown className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleRemove(idx)}
-                      title="Xóa tin"
-                      className="p-1.5 rounded-lg text-muted-foreground hover:text-red-600 hover:bg-red-500/10 cursor-pointer"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+              return (
+                <div
+                  key={job.id || idx}
+                  className={`rounded-2xl border transition-all overflow-hidden ${
+                    isExpanded
+                      ? "border-primary/40 bg-card shadow-sm"
+                      : isOpen
+                        ? "border-border/80 bg-card hover:border-border"
+                        : "border-border/60 bg-muted/25 opacity-80"
+                  }`}
+                >
+                  <div className="px-4 py-3 flex items-center justify-between gap-2">
                     <button
                       type="button"
                       onClick={() => {
                         setExpandedId(isExpanded ? null : job.id);
                         setActiveTab("basic");
                       }}
-                      className="p-1.5 rounded-lg hover:bg-muted cursor-pointer text-muted-foreground"
+                      className="flex-1 min-w-0 text-left flex items-center gap-2.5 cursor-pointer"
                     >
-                      {isExpanded ? (
-                        <ChevronUp className="w-4 h-4" />
-                      ) : (
-                        <ChevronDown className="w-4 h-4" />
-                      )}
+                      <span
+                        className={`w-2 h-2 rounded-full shrink-0 ${
+                          isOpen ? "bg-emerald-500" : "bg-zinc-400"
+                        }`}
+                      />
+                      <div className="min-w-0">
+                        <div className="text-[13px] font-bold text-foreground truncate">
+                          {job.title}
+                        </div>
+                        <div className="text-[11px] text-muted-foreground truncate mt-0.5">
+                          {job.salary} • SL: {job.openings} • {isOpen ? "Đang mở" : "Đã đóng"}
+                        </div>
+                      </div>
                     </button>
-                  </div>
-                </div>
 
-                {/* Expanded Tabbed Editor (gọn gàng, không rối mắt) */}
-                {isExpanded && (
-                  <div className="border-t border-border/70 bg-muted/10">
-                    {/* Sub-tabs */}
-                    <div className="px-4 pt-3 pb-2 flex items-center gap-1.5 border-b border-border/60 bg-background/60">
-                      {(
-                        [
-                          { id: "basic", label: "1. Cơ bản" },
-                          { id: "desc", label: "2. Mô tả & Ca làm" },
-                          { id: "req", label: "3. Yêu cầu & Quyền lợi" },
-                        ] as const
-                      ).map((tab) => {
-                        const active = activeTab === tab.id;
-                        return (
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => updateJob(idx, { isOpen: !isOpen })}
+                        className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer ${
+                          isOpen
+                            ? "border-amber-500/35 bg-amber-500/10 text-amber-700 hover:bg-amber-500/20"
+                            : "border-emerald-500/35 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20"
+                        }`}
+                      >
+                        {isOpen ? (
+                          <EyeOff className="w-3.5 h-3.5" />
+                        ) : (
+                          <Eye className="w-3.5 h-3.5" />
+                        )}
+                        <span>{isOpen ? "Đóng" : "Mở"}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={idx === 0}
+                        onClick={() => handleMove(idx, -1)}
+                        className="p-1.5 rounded-lg hover:bg-muted disabled:opacity-25 cursor-pointer text-muted-foreground"
+                      >
+                        <ArrowUp className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={idx === jobs.length - 1}
+                        onClick={() => handleMove(idx, 1)}
+                        className="p-1.5 rounded-lg hover:bg-muted disabled:opacity-25 cursor-pointer text-muted-foreground"
+                      >
+                        <ArrowDown className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleRemove(idx)}
+                        className="p-1.5 rounded-lg text-muted-foreground hover:text-red-600 hover:bg-red-500/10 cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setExpandedId(isExpanded ? null : job.id);
+                          setActiveTab("basic");
+                        }}
+                        className="p-1.5 rounded-lg hover:bg-muted cursor-pointer text-muted-foreground"
+                      >
+                        {isExpanded ? (
+                          <ChevronUp className="w-4 h-4" />
+                        ) : (
+                          <ChevronDown className="w-4 h-4" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+
+                  {isExpanded && (
+                    <div className="border-t border-border/70 bg-muted/10">
+                      <div className="px-4 pt-3 pb-2 flex items-center gap-1.5 border-b border-border/60 bg-background/60">
+                        {(
+                          [
+                            { id: "basic", label: "1. Cơ bản" },
+                            { id: "desc", label: "2. Mô tả & Ca làm" },
+                            { id: "req", label: "3. Yêu cầu & Quyền lợi" },
+                          ] as const
+                        ).map((tab) => (
                           <button
                             key={tab.id}
                             type="button"
                             onClick={() => setActiveTab(tab.id)}
                             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-                              active
+                              activeTab === tab.id
                                 ? "bg-foreground text-background shadow-xs"
                                 : "text-muted-foreground hover:text-foreground hover:bg-muted"
                             }`}
                           >
                             {tab.label}
                           </button>
-                        );
-                      })}
-                    </div>
+                        ))}
+                      </div>
 
-                    <div className="p-4 space-y-4">
-                      {activeTab === "basic" && (
-                        <>
-                          <div>
-                            <label className={labelCls}>Tiêu đề vị trí</label>
-                            <input
-                              type="text"
-                              value={job.title}
-                              onChange={(e) => updateJob(idx, { title: e.target.value })}
-                              className={inputCls}
-                            />
-                          </div>
-
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                      <div className="p-4 space-y-4">
+                        {activeTab === "basic" && (
+                          <>
                             <div>
-                              <label className={labelCls}>Nhóm vị trí</label>
-                              <select
-                                value={job.category}
+                              <label className={labelCls}>Tiêu đề vị trí</label>
+                              <input
+                                type="text"
+                                value={job.title}
+                                onChange={(e) => updateJob(idx, { title: e.target.value })}
+                                className={inputCls}
+                              />
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                              <div>
+                                <label className={labelCls}>Nhóm vị trí</label>
+                                <select
+                                  value={job.category}
+                                  onChange={(e) =>
+                                    updateJob(idx, {
+                                      category: e.target.value === "office" ? "office" : "store",
+                                    })
+                                  }
+                                  className={inputCls}
+                                >
+                                  <option value="store">Tại cửa hàng</option>
+                                  <option value="office">Kho / Văn phòng</option>
+                                </select>
+                              </div>
+                              <div>
+                                <label className={labelCls}>Mức lương hiển thị</label>
+                                <input
+                                  type="text"
+                                  value={job.salary}
+                                  onChange={(e) => updateJob(idx, { salary: e.target.value })}
+                                  className={inputCls}
+                                />
+                              </div>
+                              <div>
+                                <label className={labelCls}>Số lượng cần tuyển</label>
+                                <input
+                                  type="number"
+                                  min={1}
+                                  value={job.openings}
+                                  onChange={(e) =>
+                                    updateJob(idx, {
+                                      openings: Math.max(1, Number(e.target.value) || 1),
+                                    })
+                                  }
+                                  className={inputCls}
+                                />
+                              </div>
+                              <div>
+                                <label className={labelCls}>Kinh nghiệm</label>
+                                <input
+                                  type="text"
+                                  value={job.experience}
+                                  onChange={(e) => updateJob(idx, { experience: e.target.value })}
+                                  className={inputCls}
+                                />
+                              </div>
+                              <div>
+                                <label className={labelCls}>Khu vực</label>
+                                <input
+                                  type="text"
+                                  value={job.location}
+                                  onChange={(e) => updateJob(idx, { location: e.target.value })}
+                                  className={inputCls}
+                                />
+                              </div>
+                              <div>
+                                <label className={labelCls}>Hình thức làm việc</label>
+                                <input
+                                  type="text"
+                                  value={job.employmentType}
+                                  onChange={(e) =>
+                                    updateJob(idx, { employmentType: e.target.value })
+                                  }
+                                  className={inputCls}
+                                />
+                              </div>
+                              <div>
+                                <label className={labelCls}>Ngày đăng</label>
+                                <input
+                                  type="text"
+                                  value={job.postedDate}
+                                  onChange={(e) => updateJob(idx, { postedDate: e.target.value })}
+                                  className={inputCls}
+                                />
+                              </div>
+                              <div>
+                                <label className={labelCls}>Hạn ứng tuyển</label>
+                                <input
+                                  type="text"
+                                  value={job.deadlineDate}
+                                  onChange={(e) => updateJob(idx, { deadlineDate: e.target.value })}
+                                  className={inputCls}
+                                />
+                              </div>
+                            </div>
+                          </>
+                        )}
+
+                        {activeTab === "desc" && (
+                          <>
+                            <div>
+                              <label className={labelCls}>Tóm tắt lương giờ & phụ cấp</label>
+                              <input
+                                type="text"
+                                value={job.hourlySummary || ""}
                                 onChange={(e) =>
-                                  updateJob(idx, {
-                                    category: e.target.value === "office" ? "office" : "store",
-                                  })
+                                  updateJob(idx, { hourlySummary: e.target.value })
                                 }
                                 className={inputCls}
-                              >
-                                <option value="store">Tại cửa hàng</option>
-                                <option value="office">Kho / Văn phòng</option>
-                              </select>
-                            </div>
-                            <div>
-                              <label className={labelCls}>Mức lương hiển thị</label>
-                              <input
-                                type="text"
-                                value={job.salary}
-                                onChange={(e) => updateJob(idx, { salary: e.target.value })}
-                                placeholder="VD: 4 - 7 Triệu"
-                                className={inputCls}
                               />
                             </div>
-                          </div>
-
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                             <div>
-                              <label className={labelCls}>Số lượng cần tuyển</label>
-                              <input
-                                type="number"
-                                min={1}
-                                value={job.openings}
+                              <label className={labelCls}>Ca làm việc (mỗi dòng 1 ca)</label>
+                              <textarea
+                                rows={4}
+                                value={arrayToLines(job.shifts)}
                                 onChange={(e) =>
-                                  updateJob(idx, {
-                                    openings: Math.max(1, Number(e.target.value) || 1),
-                                  })
+                                  updateJob(idx, { shifts: linesToArray(e.target.value) })
                                 }
-                                className={inputCls}
+                                className={textareaCls}
                               />
                             </div>
                             <div>
-                              <label className={labelCls}>Yêu cầu kinh nghiệm</label>
-                              <input
-                                type="text"
-                                value={job.experience}
-                                onChange={(e) => updateJob(idx, { experience: e.target.value })}
-                                placeholder="Không yêu cầu / Từ 6 tháng"
-                                className={inputCls}
-                              />
-                            </div>
-                          </div>
-
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                            <div>
-                              <label className={labelCls}>Khu vực làm việc</label>
-                              <input
-                                type="text"
-                                value={job.location}
-                                onChange={(e) => updateJob(idx, { location: e.target.value })}
-                                placeholder="Hồ Chí Minh"
-                                className={inputCls}
+                              <label className={labelCls}>Mô tả công việc (mỗi dòng 1 ý)</label>
+                              <textarea
+                                rows={5}
+                                value={arrayToLines(job.descriptions)}
+                                onChange={(e) =>
+                                  updateJob(idx, { descriptions: linesToArray(e.target.value) })
+                                }
+                                className={textareaCls}
                               />
                             </div>
                             <div>
-                              <label className={labelCls}>Hình thức làm việc</label>
-                              <input
-                                type="text"
-                                value={job.employmentType}
-                                onChange={(e) => updateJob(idx, { employmentType: e.target.value })}
-                                placeholder="Part-time / Full-time"
-                                className={inputCls}
+                              <label className={labelCls}>Ghi chú địa điểm làm việc</label>
+                              <textarea
+                                rows={3}
+                                value={job.workplaceNote || ""}
+                                onChange={(e) =>
+                                  updateJob(idx, { workplaceNote: e.target.value })
+                                }
+                                className={textareaCls}
                               />
                             </div>
-                          </div>
+                          </>
+                        )}
 
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        {activeTab === "req" && (
+                          <>
                             <div>
-                              <label className={labelCls}>Ngày đăng</label>
-                              <input
-                                type="text"
-                                value={job.postedDate}
-                                onChange={(e) => updateJob(idx, { postedDate: e.target.value })}
-                                placeholder="01/07/2026"
-                                className={inputCls}
+                              <label className={labelCls}>Yêu cầu công việc (mỗi dòng 1 ý)</label>
+                              <textarea
+                                rows={5}
+                                value={arrayToLines(job.requirements)}
+                                onChange={(e) =>
+                                  updateJob(idx, { requirements: linesToArray(e.target.value) })
+                                }
+                                className={textareaCls}
                               />
                             </div>
                             <div>
-                              <label className={labelCls}>Hạn ứng tuyển</label>
-                              <input
-                                type="text"
-                                value={job.deadlineDate}
-                                onChange={(e) => updateJob(idx, { deadlineDate: e.target.value })}
-                                placeholder="01/01/2027"
-                                className={inputCls}
+                              <label className={labelCls}>Quyền lợi & Thăng tiến (mỗi dòng 1 ý)</label>
+                              <textarea
+                                rows={5}
+                                value={arrayToLines(job.benefits)}
+                                onChange={(e) =>
+                                  updateJob(idx, { benefits: linesToArray(e.target.value) })
+                                }
+                                className={textareaCls}
                               />
                             </div>
-                          </div>
-                        </>
-                      )}
-
-                      {activeTab === "desc" && (
-                        <>
-                          <div>
-                            <label className={labelCls}>
-                              Tóm tắt lương giờ & phụ cấp (hiện ngay trên thẻ tin)
-                            </label>
-                            <input
-                              type="text"
-                              value={job.hourlySummary || ""}
-                              onChange={(e) => updateJob(idx, { hourlySummary: e.target.value })}
-                              placeholder="VD: 22.000 - 23.000đ/h + thưởng chuyên cần +1.000đ/h"
-                              className={inputCls}
-                            />
-                          </div>
-
-                          <div>
-                            <label className={labelCls}>Ca làm việc (mỗi dòng 1 ca)</label>
-                            <textarea
-                              rows={4}
-                              value={arrayToLines(job.shifts)}
-                              onChange={(e) =>
-                                updateJob(idx, { shifts: linesToArray(e.target.value) })
-                              }
-                              className={textareaCls}
-                            />
-                          </div>
-
-                          <div>
-                            <label className={labelCls}>Mô tả công việc (mỗi dòng 1 ý)</label>
-                            <textarea
-                              rows={5}
-                              value={arrayToLines(job.descriptions)}
-                              onChange={(e) =>
-                                updateJob(idx, { descriptions: linesToArray(e.target.value) })
-                              }
-                              className={textareaCls}
-                            />
-                          </div>
-
-                          <div>
-                            <label className={labelCls}>Ghi chú địa điểm làm việc</label>
-                            <textarea
-                              rows={3}
-                              value={job.workplaceNote || ""}
-                              onChange={(e) => updateJob(idx, { workplaceNote: e.target.value })}
-                              className={textareaCls}
-                            />
-                          </div>
-                        </>
-                      )}
-
-                      {activeTab === "req" && (
-                        <>
-                          <div>
-                            <label className={labelCls}>Yêu cầu công việc (mỗi dòng 1 ý)</label>
-                            <textarea
-                              rows={5}
-                              value={arrayToLines(job.requirements)}
-                              onChange={(e) =>
-                                updateJob(idx, { requirements: linesToArray(e.target.value) })
-                              }
-                              className={textareaCls}
-                            />
-                          </div>
-
-                          <div>
-                            <label className={labelCls}>Quyền lợi & Thăng tiến (mỗi dòng 1 ý)</label>
-                            <textarea
-                              rows={5}
-                              value={arrayToLines(job.benefits)}
-                              onChange={(e) =>
-                                updateJob(idx, { benefits: linesToArray(e.target.value) })
-                              }
-                              className={textareaCls}
-                            />
-                          </div>
-                        </>
-                      )}
+                          </>
+                        )}
+                      </div>
                     </div>
+                  )}
+                </div>
+              );
+            })
+          )}
+        </div>
+      )}
+
+      {/* TAB 2: BANNER & IMAGES */}
+      {sectionTab === "banner" && (
+        <div className="p-4 rounded-2xl border border-border/80 bg-card space-y-4">
+          {imageSlots.map((slot) => {
+            const val = p[slot.key] || "";
+            const previewUrl = resolveMediaUrl(val);
+            return (
+              <div
+                key={slot.key}
+                className="space-y-1.5 pb-3 border-b border-border/60 last:border-0 last:pb-0"
+              >
+                <label className={labelCls}>{slot.label}</label>
+                <div className="flex items-center gap-3">
+                  {previewUrl && (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={previewUrl}
+                      alt={slot.label}
+                      className="w-14 h-14 rounded-xl object-cover border border-border shrink-0 bg-muted"
+                    />
+                  )}
+                  <div className="flex-1 min-w-0 space-y-2">
+                    <input
+                      type="text"
+                      value={val}
+                      onChange={(e) => updatePayload({ [slot.key]: e.target.value })}
+                      placeholder="https://... hoặc chọn từ Thư viện Media"
+                      className={`${inputCls} font-mono text-xs`}
+                    />
+                    {availableMedia.length > 0 && (
+                      <select
+                        value=""
+                        onChange={(e) => {
+                          if (e.target.value) updatePayload({ [slot.key]: e.target.value });
+                        }}
+                        className={inputCls}
+                      >
+                        <option value="">-- Chọn nhanh từ Thư viện Media --</option>
+                        {availableMedia
+                          .filter((m) => Boolean(m.publicUrl))
+                          .map((m) => (
+                            <option key={m.id} value={m.publicUrl || ""}>
+                              {m.originalFilename || m.publicUrl}
+                            </option>
+                          ))}
+                      </select>
+                    )}
                   </div>
-                )}
+                </div>
               </div>
             );
-          })
-        )}
-      </div>
+          })}
+        </div>
+      )}
+
+      {/* TAB 3: COMPANY & ABOUT US */}
+      {sectionTab === "about" && (
+        <div className="p-4 rounded-2xl border border-border/80 bg-card space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label className={labelCls}>Tên công ty</label>
+              <input
+                type="text"
+                value={p.companyName || ""}
+                onChange={(e) => updatePayload({ companyName: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>SĐT / Zalo Nhân sự</label>
+              <input
+                type="text"
+                value={p.hrPhone || ""}
+                onChange={(e) => updatePayload({ hrPhone: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Link Zalo Nhân sự</label>
+              <input
+                type="url"
+                value={p.hrZaloUrl || ""}
+                onChange={(e) => updatePayload({ hrZaloUrl: e.target.value })}
+                placeholder="https://zalo.me/0799709246"
+                className={`${inputCls} font-mono text-xs`}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Địa chỉ trụ sở</label>
+              <input
+                type="text"
+                value={p.hqAddress || ""}
+                onChange={(e) => updatePayload({ hqAddress: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+          </div>
+
+          <label className="inline-flex items-center gap-2 text-xs font-semibold text-foreground cursor-pointer pt-1">
+            <input
+              type="checkbox"
+              checked={p.showAboutSection !== false}
+              onChange={(e) => updatePayload({ showAboutSection: e.target.checked })}
+            />
+            <span>Hiển thị khối &ldquo;Về chúng tôi&rdquo;</span>
+          </label>
+
+          {p.showAboutSection !== false && (
+            <div className="space-y-3.5 pt-1">
+              <div>
+                <label className={labelCls}>Tiêu đề khối Về chúng tôi</label>
+                <input
+                  type="text"
+                  value={p.aboutTitle || "Về chúng tôi"}
+                  onChange={(e) => updatePayload({ aboutTitle: e.target.value })}
+                  className={inputCls}
+                />
+              </div>
+              <div>
+                <label className={labelCls}>Nội dung giới thiệu</label>
+                <textarea
+                  rows={4}
+                  value={p.aboutBody || ""}
+                  onChange={(e) => updatePayload({ aboutBody: e.target.value })}
+                  className={textareaCls}
+                />
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className={labelCls}>Nút Ứng tuyển</label>
+                  <input
+                    type="text"
+                    value={p.ctaApplyLabel ?? "Ứng tuyển ngay"}
+                    onChange={(e) => updatePayload({ ctaApplyLabel: e.target.value })}
+                    className={inputCls}
+                  />
+                </div>
+                <div>
+                  <label className={labelCls}>Nút Q&A</label>
+                  <input
+                    type="text"
+                    value={p.qaLabel ?? "Câu hỏi thường gặp"}
+                    onChange={(e) => updatePayload({ qaLabel: e.target.value })}
+                    className={inputCls}
+                  />
+                </div>
+                <div>
+                  <label className={labelCls}>Nút Chi nhánh</label>
+                  <input
+                    type="text"
+                    value={p.branchesLabel ?? "Xem 50+ chi nhánh"}
+                    onChange={(e) => updatePayload({ branchesLabel: e.target.value })}
+                    className={inputCls}
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* TAB 4: SEARCH & FILTER */}
+      {sectionTab === "search" && (
+        <div className="p-4 rounded-2xl border border-border/80 bg-card space-y-4">
+          <div>
+            <label className={labelCls}>Tiêu đề khu vực danh sách việc làm</label>
+            <input
+              type="text"
+              value={p.jobsSectionTitle ?? "Tin tuyển dụng"}
+              onChange={(e) => updatePayload({ jobsSectionTitle: e.target.value })}
+              className={inputCls}
+            />
+          </div>
+
+          <div className="space-y-2.5">
+            <label className="flex items-center gap-2 text-xs font-semibold text-foreground cursor-pointer">
+              <input
+                type="checkbox"
+                checked={p.showOpeningsBadge !== false}
+                onChange={(e) => updatePayload({ showOpeningsBadge: e.target.checked })}
+              />
+              <span>Hiển thị nhãn tổng số vị trí đang tuyển (góc phải thanh công ty)</span>
+            </label>
+            <label className="flex items-center gap-2 text-xs font-semibold text-foreground cursor-pointer">
+              <input
+                type="checkbox"
+                checked={p.showSearch !== false}
+                onChange={(e) => updatePayload({ showSearch: e.target.checked })}
+              />
+              <span>Hiển thị thanh tìm kiếm nhanh</span>
+            </label>
+            <label className="flex items-center gap-2 text-xs font-semibold text-foreground cursor-pointer">
+              <input
+                type="checkbox"
+                checked={p.showFilterTabs !== false}
+                onChange={(e) => updatePayload({ showFilterTabs: e.target.checked })}
+              />
+              <span>Hiển thị các nút lọc nhóm (Tất cả / Tại cửa hàng / Kho / Không cần KN)</span>
+            </label>
+          </div>
+
+          {p.showSearch !== false && (
+            <div>
+              <label className={labelCls}>Chữ gợi ý (Placeholder) trên thanh tìm kiếm</label>
+              <input
+                type="text"
+                value={
+                  p.searchPlaceholder ??
+                  "Tìm kiếm nhanh (ví dụ: pha chế, phục vụ, bảo vệ, đóng gói, ca tối...)"
+                }
+                onChange={(e) => updatePayload({ searchPlaceholder: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

@@ -511,7 +511,13 @@ export function PricingTableEditor({
 }: LandingEditorProps) {
   const p = payload as PricingTableBlockPayload;
   if (p.variant === "recruitment-board") {
-    return <RecruitmentBoardEditor payload={payload} updatePayload={updatePayload} />;
+    return (
+      <RecruitmentBoardEditor
+        payload={payload}
+        updatePayload={updatePayload}
+        availableMedia={availableMedia}
+      />
+    );
   }
   if (p.variant === "product-disclosure") {
     return <ProductDisclosureEditor payload={payload} updatePayload={updatePayload} />;
