@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -120,6 +120,24 @@ export function RecruitmentBoardView({
   const [filterTab, setFilterTab] = useState<"all" | "store" | "office" | "no-exp">("all");
   const [selectedJob, setSelectedJob] = useState<RecruitmentJobItem | null>(null);
   const [applyingJob, setApplyingJob] = useState<RecruitmentJobItem | null>(null);
+
+  // Đóng modal bằng phím Escape và khóa cuộn nền khi modal đang mở (QA-08)
+  useEffect(() => {
+    if (!selectedJob && !applyingJob) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setSelectedJob(null);
+        setApplyingJob(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [selectedJob, applyingJob]);
 
   // Form ứng tuyển state
   const [fullName, setFullName] = useState("");

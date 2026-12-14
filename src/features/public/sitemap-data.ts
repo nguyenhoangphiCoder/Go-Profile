@@ -8,6 +8,7 @@ export const PUBLIC_SITEMAP_TAG = "public-sitemap";
 export interface PublishedPageEntry {
   slug: string;
   updatedAt: string;
+  pageKind: string | null;
 }
 
 /**
@@ -32,7 +33,7 @@ export async function getPublishedPages(): Promise<PublishedPageEntry[]> {
 
   const { data: pages, error } = await db
     .from("pages")
-    .select("id, updated_at")
+    .select("id, updated_at, page_kind")
     .in("workspace_id", activeWorkspaceIds)
     .eq("status", "published")
     .is("archived_at", null)
@@ -54,7 +55,11 @@ export async function getPublishedPages(): Promise<PublishedPageEntry[]> {
 
   const slugByPage = new Map((slugs ?? []).map((s) => [s.page_id, s.slug]));
   return pages
-    .map((p) => ({ slug: slugByPage.get(p.id), updatedAt: p.updated_at }))
+    .map((p) => ({
+      slug: slugByPage.get(p.id),
+      updatedAt: p.updated_at,
+      pageKind: (p as { page_kind?: string | null }).page_kind ?? null,
+    }))
     .filter((p): p is PublishedPageEntry => Boolean(p.slug))
     .sort((a, b) => a.slug.localeCompare(b.slug));
 }

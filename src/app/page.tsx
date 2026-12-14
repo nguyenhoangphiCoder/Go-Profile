@@ -1,8 +1,10 @@
+import { cache } from "react";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createSupabaseAdminClient } from "@/lib/supabase/privileged";
 import { fetchPublicPage } from "@/features/public/queries";
+import { resolvePageOgImage } from "@/features/public/og-fallback";
 import { fetchPublicBranches } from "@/features/branches/queries";
 import { PublicPageView } from "@/features/public/components/public-page-view";
 import { resolveTenantHomeSlugByHost } from "@/features/workspace/domains";
@@ -14,7 +16,8 @@ async function resolveDefaultHomeSlug(): Promise<string | null> {
     const service = createSupabaseAdminClient();
     const { data } = await service
       .from("site_shells")
-      .select("header_config")
+      .select("header_config, workspaces!inner(archived_at)")
+      .is("workspaces.archived_at", null)
       .order("is_default", { ascending: false })
       .order("updated_at", { ascending: false })
       .limit(10);
@@ -32,7 +35,7 @@ async function resolveDefaultHomeSlug(): Promise<string | null> {
   }
 }
 
-async function resolveHomeSlugForCurrentRequest(): Promise<string | null> {
+const resolveHomeSlugForCurrentRequest = cache(async (): Promise<string | null> => {
   try {
     const hdrs = await headers();
     const host = hdrs.get("x-forwarded-host") || hdrs.get("host");
@@ -42,7 +45,7 @@ async function resolveHomeSlugForCurrentRequest(): Promise<string | null> {
     // Fallback an toàn nếu headers() không khả dụng trong môi trường đặc biệt
   }
   return resolveDefaultHomeSlug();
-}
+});
 
 export async function generateMetadata(): Promise<Metadata> {
   const homeSlug = await resolveHomeSlugForCurrentRequest();
@@ -58,7 +61,7 @@ export async function generateMetadata(): Promise<Metadata> {
     page.seo?.metaDescription ||
     page.description ||
     "Hệ thống thông tin và website chính thức của Gờ Café";
-  const ogImageUrl = page.seo?.ogImageUrl || undefined;
+  const ogImageUrl = resolvePageOgImage(page);
   const siteBrandName = page.site_shell?.settings?.site_name?.trim() || title;
   const faviconUrl = (
     page.site_shell?.settings?.header_config as { faviconUrl?: string } | undefined
@@ -66,6 +69,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title,
     description,
+    alternates: { canonical: "/" },
     icons: faviconUrl ? { icon: faviconUrl } : undefined,
     openGraph: {
       title,
@@ -74,6 +78,12 @@ export async function generateMetadata(): Promise<Metadata> {
       url: "/",
       siteName: siteBrandName,
       images: ogImageUrl ? [{ url: ogImageUrl }] : undefined,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: ogImageUrl ? [ogImageUrl] : undefined,
     },
   };
 }

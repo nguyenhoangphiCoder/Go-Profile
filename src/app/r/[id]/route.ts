@@ -44,8 +44,31 @@ export async function GET(req: NextRequest, { params }: RouteProps) {
   }
 
   // Chuyển hướng tạm thời HTTP 307 bảo toàn method và không lưu cache (P07.05)
-  return NextResponse.redirect(result.targetUrl, {
-    status: 307,
+  // Hỗ trợ an toàn cả URL tuyệt đối (http/https), đường dẫn nội bộ (/...) và scheme tel:/mailto:
+  const target = result.targetUrl.trim();
+  if (/^https?:\/\//i.test(target)) {
+    return NextResponse.redirect(target, {
+      status: 307,
+      headers: NO_CACHE_HEADERS,
+    });
+  }
+  if (target.startsWith("/") && !target.startsWith("//")) {
+    return NextResponse.redirect(new URL(target, req.nextUrl.origin), {
+      status: 307,
+      headers: NO_CACHE_HEADERS,
+    });
+  }
+  if (/^(tel|mailto):/i.test(target)) {
+    return new NextResponse(null, {
+      status: 307,
+      headers: {
+        ...NO_CACHE_HEADERS,
+        Location: target,
+      },
+    });
+  }
+  return new NextResponse("Đích chuyển hướng không hợp lệ", {
+    status: 400,
     headers: NO_CACHE_HEADERS,
   });
 }

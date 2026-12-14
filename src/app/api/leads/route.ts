@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/privileged";
 import { submitLeadSchema } from "@/features/leads/schemas";
 import { normalizeWorkspaceFeatures } from "@/features/workspace/types";
@@ -305,20 +305,22 @@ export async function POST(req: NextRequest) {
     }
   ).leadNotifications;
 
-  // Gửi thông báo Telegram / Webhook riêng của Tenant nếu có cấu hình (không chặn response)
-  void notifyTenantLeadChannels(
-    {
-      workspaceId: pageMeta.workspace_id,
-      formName: parsed.data.formName,
-      fullName: parsed.data.fullName,
-      phone: parsed.data.phone,
-      email: parsed.data.email || undefined,
-      note: parsed.data.note || undefined,
-      pageSlug: normalizedSlug,
-      utmSource: parsed.data.utmSource || undefined,
-    },
-    leadNotifications
-  );
+  // Gửi thông báo Telegram / Webhook riêng của Tenant sau khi trả response (dùng after() để không bị cắt trên Vercel Serverless)
+  after(async () => {
+    await notifyTenantLeadChannels(
+      {
+        workspaceId: pageMeta.workspace_id,
+        formName: parsed.data.formName,
+        fullName: parsed.data.fullName,
+        phone: parsed.data.phone,
+        email: parsed.data.email || undefined,
+        note: parsed.data.note || undefined,
+        pageSlug: normalizedSlug,
+        utmSource: parsed.data.utmSource || undefined,
+      },
+      leadNotifications
+    );
+  });
 
   return NextResponse.json({ success: true });
 }

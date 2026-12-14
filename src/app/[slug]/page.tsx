@@ -3,6 +3,7 @@ import { notFound, redirect, RedirectType } from "next/navigation";
 import { isReservedSlug } from "@/config/reserved-slugs";
 import { resolveLookupSlug } from "@/config/slug-aliases";
 import { fetchPublicPage } from "@/features/public/queries";
+import { resolvePageOgImage } from "@/features/public/og-fallback";
 import { fetchPublicBranches } from "@/features/branches/queries";
 import { SLUG_REGEX } from "@/features/pages/schemas";
 import { PublicPageView } from "@/features/public/components/public-page-view";
@@ -48,21 +49,28 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     page.description ||
     "Hệ thống thông tin liên kết và hồ sơ chính thức của Gờ Cafe";
 
-  const ogImageUrl = page.seo?.ogImageUrl || (page.seo?.ogImageMediaId ? undefined : undefined);
+  const ogImageUrl = resolvePageOgImage(page);
   const siteBrandName = page.site_shell?.settings?.site_name?.trim() || "Gờ Cafe";
-  const faviconUrl = (
-    page.site_shell?.settings?.header_config as { faviconUrl?: string } | undefined
-  )?.faviconUrl?.trim();
+  const headerCfg = page.site_shell?.settings?.header_config as
+    | { faviconUrl?: string; homePageSlug?: string }
+    | undefined;
+  const faviconUrl = headerCfg?.faviconUrl?.trim();
+  const canonicalSlug = page.slug || slug;
+  const isHomeSlug =
+    canonicalSlug === "trang-chu" ||
+    (headerCfg?.homePageSlug?.trim().toLowerCase() === canonicalSlug);
+  const canonicalPath = isHomeSlug ? "/" : `/${canonicalSlug}`;
 
   return {
     title,
     description,
+    alternates: { canonical: canonicalPath },
     icons: faviconUrl ? { icon: faviconUrl } : undefined,
     openGraph: {
       title,
       description,
       type: "website",
-      url: `/${page.slug || slug}`,
+      url: canonicalPath,
       siteName: siteBrandName,
       images: ogImageUrl ? [{ url: ogImageUrl }] : undefined,
     },

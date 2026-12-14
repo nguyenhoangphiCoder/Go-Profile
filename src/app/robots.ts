@@ -1,12 +1,12 @@
 import type { MetadataRoute } from "next";
-import { clientEnv } from "@/lib/env.client";
+import { resolveSiteOrigin } from "@/lib/site-origin";
 
 /**
  * robots.txt: cho phép bot đọc trang công khai, chặn khu vực quản trị, đường chuyển hướng
  * ghi nhận click (/r/ — tránh bot làm sai số liệu click) và trang dữ liệu test.
  */
 export default function robots(): MetadataRoute.Robots {
-  const base = clientEnv.NEXT_PUBLIC_SITE_URL.replace(/\/+$/, "");
+  const base = resolveSiteOrigin();
   return {
     rules: {
       userAgent: "*",

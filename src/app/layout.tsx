@@ -18,6 +18,7 @@ import {
   Quicksand,
   Space_Grotesk,
 } from "next/font/google";
+import { resolveSiteOrigin } from "@/lib/site-origin";
 import "./globals.css";
 
 const beVietnamPro = Be_Vietnam_Pro({
@@ -168,6 +169,7 @@ const FONT_VARIABLES = [
 ].join(" ");
 
 export const metadata: Metadata = {
+  metadataBase: new URL(resolveSiteOrigin()),
   title: "Gờ Cafe Profile",
   description: "Hệ thống liên kết và hồ sơ thương hiệu Gờ Cafe",
 };
