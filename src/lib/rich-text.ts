@@ -1,6 +1,9 @@
 import { FONT_IDS, FONT_STACKS, isSafeColor, type FontId } from "@/config/theme-tokens";
 
 const ALLOWED_TAGS = new Set([
+  "h2",
+  "h3",
+  "h4",
   "p",
   "div",
   "br",
@@ -42,7 +45,7 @@ const SAFE_TEXT_DECORATION_TOKENS = new Set(["none", "underline", "line-through"
 /** Kiểm tra chuỗi có chứa thẻ HTML định dạng hay chỉ là văn bản thuần cũ. */
 export function isRichTextHtml(input: string | null | undefined): boolean {
   if (!input) return false;
-  return /<\/?(?:p|div|br|strong|b|em|i|u|s|strike|span|ul|ol|li|a)\b[^>]*>/i.test(input);
+  return /<\/?(?:h2|h3|h4|p|div|br|strong|b|em|i|u|s|strike|span|ul|ol|li|a)\b[^>]*>/i.test(input);
 }
 
 /** Escape HTML cơ bản khi chuyển văn bản thuần sang HTML ban đầu cho editor. */

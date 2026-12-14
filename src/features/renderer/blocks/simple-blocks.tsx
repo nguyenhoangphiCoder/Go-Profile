@@ -2,7 +2,7 @@ import Image from "next/image";
 import { renderLnkBioFormattedText } from "@/features/public/components/lnkbio-format";
 import { resolveSmartIcon } from "@/features/public/components/brand-icons";
 import { isOptimizableImageUrl, resolveMediaUrl } from "../media";
-import { alignJustifyClass, alignTextClass, resolveBlockAlign } from "../block-frame";
+import { alignJustifyClass, alignTextClass, readBlockStyle, resolveBlockAlign } from "../block-frame";
 import { HEADING_STYLE, PageLink, tint } from "../primitives";
 
 const SOCIAL_STYLE = {
@@ -115,6 +115,7 @@ export function HeadingBlock({ block, ctx }: BlockRenderProps) {
 export function TextBlock({ block, ctx }: BlockRenderProps) {
   const payload = block.payload as { content?: string; align?: "left" | "center" | "right" };
   const isCard = ctx.variant === "beacons-card";
+  const hasExplicitMaxWidth = Boolean(readBlockStyle(block.payload)?.maxWidth);
   const effectiveAlign = resolveBlockAlign(
     block.payload,
     payload.align || (isCard ? "left" : "center")
@@ -125,7 +126,9 @@ export function TextBlock({ block, ctx }: BlockRenderProps) {
       className={
         isCard
           ? "space-y-3 leading-[1.65] w-full text-neutral-300"
-          : "mt-[14px] space-y-2 leading-[1.6] tracking-[0.5px] w-full max-w-(--gp-max-w) mx-auto"
+          : `mt-[14px] space-y-2 leading-[1.6] tracking-[0.5px] w-full ${
+              hasExplicitMaxWidth ? "" : "max-w-(--gp-max-w) mx-auto"
+            }`
       }
       style={{ fontSize: "var(--gp-body-size, var(--gp-base-size, 14px))" }}
     >

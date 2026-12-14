@@ -142,8 +142,32 @@ select:hover {
 }
 
 /* Định dạng hiển thị cho trình soạn thảo Rich Text (cả trong editor lẫn trang công khai) */
+.gp-rich-text h2,
+.gp-rich-text h3,
+.gp-rich-text h4 {
+  color: var(--gp-heading-color, inherit);
+  font-family: var(--gp-font-heading, inherit);
+  font-weight: 700;
+  line-height: 1.4;
+  margin-top: 1.65em;
+  margin-bottom: 0.45em;
+}
+.gp-rich-text h2 {
+  font-size: 1.35em;
+}
+.gp-rich-text h3 {
+  font-size: 1.15em;
+}
+.gp-rich-text h4 {
+  font-size: 1.05em;
+}
+.gp-rich-text h2:first-child,
+.gp-rich-text h3:first-child,
+.gp-rich-text h4:first-child {
+  margin-top: 0;
+}
 .gp-rich-text p {
-  margin: 0.25em 0;
+  margin: 0.45em 0;
 }
 .gp-rich-text p:first-child {
   margin-top: 0;
