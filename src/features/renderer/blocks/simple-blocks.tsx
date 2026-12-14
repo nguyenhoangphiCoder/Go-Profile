@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { isSafeColor } from "@/config/theme-tokens";
 import { renderLnkBioFormattedText } from "@/features/public/components/lnkbio-format";
 import { resolveSmartIcon } from "@/features/public/components/brand-icons";
 import { isOptimizableImageUrl, resolveMediaUrl } from "../media";
@@ -118,23 +119,57 @@ export function TextBlock({ block, ctx }: BlockRenderProps) {
     align?: "left" | "center" | "right";
     variant?: string;
     title?: string;
+    titleAlign?: "left" | "center" | "right";
+    titleColor?: string;
+    accentColor?: string;
+    bodyColor?: string;
+    bgColor?: string;
+    maxWidthPx?: number;
   };
 
   if (payload.variant === "editorial-qa") {
+    const titleColor = isSafeColor(payload.titleColor) ? payload.titleColor : "#000000";
+    const accentColor = isSafeColor(payload.accentColor) ? payload.accentColor : "#b38302";
+    const bodyColor = isSafeColor(payload.bodyColor) ? payload.bodyColor : undefined;
+    const bgColor = isSafeColor(payload.bgColor) ? payload.bgColor : undefined;
+    const maxWidthPx =
+      typeof payload.maxWidthPx === "number" &&
+      payload.maxWidthPx >= 640 &&
+      payload.maxWidthPx <= 1600
+        ? payload.maxWidthPx
+        : 1140;
+    const titleAlignCls =
+      payload.titleAlign === "left"
+        ? "text-left"
+        : payload.titleAlign === "right"
+          ? "text-right"
+          : "text-center";
+
     return (
-      <article className="w-full max-w-[1140px] mx-auto px-[10px] pt-8 md:pt-[52px] pb-12 md:pb-[70px] select-text">
-        {payload.title && (
-          <h1
-            className="text-center uppercase text-black font-extrabold text-[26px] sm:text-[34px] md:text-[42px] leading-[1.3] md:leading-[54px] tracking-[4px] sm:tracking-[7px] md:tracking-[10px] mb-10 md:mb-[74px]"
-            style={{ fontFamily: 'var(--font-josefin-sans), "Josefin Sans", sans-serif' }}
+      <div className="w-full" style={bgColor ? { backgroundColor: bgColor } : undefined}>
+        <article
+          className="w-full mx-auto px-[10px] pt-8 md:pt-[52px] pb-12 md:pb-[70px] select-text"
+          style={{ maxWidth: `${maxWidthPx}px` }}
+        >
+          {payload.title && (
+            <h1
+              className={`${titleAlignCls} uppercase font-extrabold text-[26px] sm:text-[34px] md:text-[42px] leading-[1.3] md:leading-[54px] tracking-[4px] sm:tracking-[7px] md:tracking-[10px] mb-10 md:mb-[74px]`}
+              style={{
+                fontFamily: 'var(--font-josefin-sans), "Josefin Sans", sans-serif',
+                color: titleColor,
+              }}
+            >
+              {payload.title}
+            </h1>
+          )}
+          <div
+            className="gp-qa-editorial"
+            style={bodyColor ? { color: bodyColor } : undefined}
           >
-            {payload.title}
-          </h1>
-        )}
-        <div className="gp-qa-editorial">
-          {renderLnkBioFormattedText(payload.content || "", "left", "#b38302")}
-        </div>
-      </article>
+            {renderLnkBioFormattedText(payload.content || "", payload.align || "left", accentColor)}
+          </div>
+        </article>
+      </div>
     );
   }
 

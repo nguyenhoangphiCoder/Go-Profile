@@ -681,41 +681,178 @@ export const BlockItemEditor = memo(function BlockItemEditor({
               )}
 
               {/* 3. Text block editor */}
-              {block.type === "text" && (
-                <div className="space-y-3.5">
-                  <div>
-                    <label className="block font-semibold text-muted-foreground mb-1.5">
-                      Nội dung văn bản
-                    </label>
-                    <RichTextEditor
-                      value={(block.payload as TextBlockPayload).content || ""}
-                      onChange={(content) => updatePayload({ content })}
-                      placeholder="Nhập nội dung văn bản giới thiệu, ghi chú hoặc thông báo..."
-                      minHeight={130}
-                      ariaLabel="Nội dung văn bản"
-                    />
-                  </div>
-                  <div>
-                    <label className="block font-semibold text-muted-foreground mb-1">Căn lề</label>
-                    <div className="flex gap-2">
-                      {(["left", "center", "right"] as const).map((al) => (
-                        <button
-                          key={al}
-                          type="button"
-                          onClick={() => updatePayload({ align: al })}
-                          className={`flex-1 min-h-10 sm:min-h-0 py-1.5 rounded-xl border cursor-pointer capitalize transition-all ${
-                            ((block.payload as TextBlockPayload).align || "center") === al
-                              ? "border-primary bg-primary/10 text-primary font-bold ring-1 ring-primary/30"
-                              : "border-border hover:bg-muted text-muted-foreground"
-                          }`}
-                        >
-                          {al === "left" ? "Căn trái" : al === "center" ? "Căn giữa" : "Căn phải"}
-                        </button>
-                      ))}
+              {block.type === "text" &&
+                (() => {
+                  const tp = block.payload as TextBlockPayload;
+                  const isEditorialQa = tp.variant === "editorial-qa";
+                  return (
+                    <div className="space-y-3.5">
+                      <div>
+                        <label className="block font-semibold text-muted-foreground mb-1">
+                          Kiểu hiển thị
+                        </label>
+                        <div className="grid grid-cols-2 gap-2">
+                          {(
+                            [
+                              { id: "default", label: "Văn bản thường" },
+                              { id: "editorial-qa", label: "Trang Q&A / Biên tập" },
+                            ] as const
+                          ).map((mode) => (
+                            <button
+                              key={mode.id}
+                              type="button"
+                              onClick={() =>
+                                updatePayload({
+                                  variant: mode.id === "default" ? undefined : mode.id,
+                                })
+                              }
+                              className={`py-1.5 rounded-xl border text-xs cursor-pointer transition-all ${
+                                (isEditorialQa ? "editorial-qa" : "default") === mode.id
+                                  ? "border-primary bg-primary/10 text-primary font-bold"
+                                  : "border-border hover:bg-muted text-muted-foreground"
+                              }`}
+                            >
+                              {mode.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      {isEditorialQa && (
+                        <div className="p-3.5 rounded-xl border border-border/80 bg-muted/20 space-y-3">
+                          <div>
+                            <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                              Tiêu đề trang (H1)
+                            </label>
+                            <input
+                              type="text"
+                              value={tp.title || ""}
+                              onChange={(e) => updatePayload({ title: e.target.value })}
+                              placeholder="VD: CÂU HỎI THƯỜNG GẶP"
+                              className="w-full px-3 py-1.5 rounded-lg border border-input bg-background text-sm font-semibold"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                              Căn lề tiêu đề
+                            </label>
+                            <div className="flex gap-2">
+                              {(["left", "center", "right"] as const).map((al) => (
+                                <button
+                                  key={al}
+                                  type="button"
+                                  onClick={() => updatePayload({ titleAlign: al })}
+                                  className={`flex-1 py-1 rounded-lg border text-xs cursor-pointer ${
+                                    (tp.titleAlign || "center") === al
+                                      ? "border-primary bg-primary/10 text-primary font-bold"
+                                      : "border-border text-muted-foreground hover:bg-muted"
+                                  }`}
+                                >
+                                  {al === "left" ? "Trái" : al === "center" ? "Giữa" : "Phải"}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                            <label className="space-y-1 text-[11px] font-medium text-muted-foreground">
+                              <span className="block">Màu tiêu đề</span>
+                              <input
+                                type="color"
+                                value={tp.titleColor || "#000000"}
+                                onChange={(e) => updatePayload({ titleColor: e.target.value })}
+                                className="w-full h-8 rounded cursor-pointer border border-input bg-transparent"
+                              />
+                            </label>
+                            <label className="space-y-1 text-[11px] font-medium text-muted-foreground">
+                              <span className="block">Màu nhấn (câu hỏi)</span>
+                              <input
+                                type="color"
+                                value={tp.accentColor || "#b38302"}
+                                onChange={(e) => updatePayload({ accentColor: e.target.value })}
+                                className="w-full h-8 rounded cursor-pointer border border-input bg-transparent"
+                              />
+                            </label>
+                            <label className="space-y-1 text-[11px] font-medium text-muted-foreground">
+                              <span className="block">Màu chữ nội dung</span>
+                              <input
+                                type="color"
+                                value={tp.bodyColor || "#5B5151"}
+                                onChange={(e) => updatePayload({ bodyColor: e.target.value })}
+                                className="w-full h-8 rounded cursor-pointer border border-input bg-transparent"
+                              />
+                            </label>
+                            <label className="space-y-1 text-[11px] font-medium text-muted-foreground">
+                              <span className="block">Màu nền</span>
+                              <input
+                                type="color"
+                                value={tp.bgColor || "#ffffff"}
+                                onChange={(e) => updatePayload({ bgColor: e.target.value })}
+                                className="w-full h-8 rounded cursor-pointer border border-input bg-transparent"
+                              />
+                            </label>
+                          </div>
+
+                          <div>
+                            <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                              Độ rộng khung nội dung ({tp.maxWidthPx || 1140}px)
+                            </label>
+                            <input
+                              type="range"
+                              min={720}
+                              max={1440}
+                              step={20}
+                              value={tp.maxWidthPx || 1140}
+                              onChange={(e) =>
+                                updatePayload({ maxWidthPx: Number(e.target.value) })
+                              }
+                              className="w-full accent-primary"
+                            />
+                          </div>
+                        </div>
+                      )}
+
+                      <div>
+                        <label className="block font-semibold text-muted-foreground mb-1.5">
+                          Nội dung văn bản
+                        </label>
+                        <RichTextEditor
+                          value={tp.content || ""}
+                          onChange={(content) => updatePayload({ content })}
+                          placeholder="Nhập nội dung văn bản giới thiệu, ghi chú hoặc thông báo..."
+                          minHeight={isEditorialQa ? 240 : 130}
+                          ariaLabel="Nội dung văn bản"
+                        />
+                      </div>
+                      <div>
+                        <label className="block font-semibold text-muted-foreground mb-1">
+                          Căn lề nội dung
+                        </label>
+                        <div className="flex gap-2">
+                          {(["left", "center", "right"] as const).map((al) => (
+                            <button
+                              key={al}
+                              type="button"
+                              onClick={() => updatePayload({ align: al })}
+                              className={`flex-1 min-h-10 sm:min-h-0 py-1.5 rounded-xl border cursor-pointer capitalize transition-all ${
+                                (tp.align || (isEditorialQa ? "left" : "center")) === al
+                                  ? "border-primary bg-primary/10 text-primary font-bold ring-1 ring-primary/30"
+                                  : "border-border hover:bg-muted text-muted-foreground"
+                              }`}
+                            >
+                              {al === "left"
+                                ? "Căn trái"
+                                : al === "center"
+                                  ? "Căn giữa"
+                                  : "Căn phải"}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                </div>
-              )}
+                  );
+                })()}
 
               {/* 4. Image block editor */}
               {block.type === "image" && (

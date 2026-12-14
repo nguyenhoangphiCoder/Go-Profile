@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Award } from "lucide-react";
+import { Award, Plus, Trash2 } from "lucide-react";
 import {
   DEFAULT_FRANCHISE_CONTENT,
   type FranchiseEditorialContent,
   type FranchiseEditorialPayload,
+  type FranchiseSectionVisibility,
+  type FranchiseTocGroup,
 } from "@/features/renderer/blocks/franchise-editorial";
 import { resolveMediaUrl } from "@/features/renderer/media";
 
@@ -35,12 +37,24 @@ export function FranchiseEditorialEditor({
   const c: Required<FranchiseEditorialContent> = {
     ...DEFAULT_FRANCHISE_CONTENT,
     ...(p.content || {}),
+    visibility: {
+      ...DEFAULT_FRANCHISE_CONTENT.visibility,
+      ...(p.content?.visibility || {}),
+    },
   };
+  const vis = c.visibility;
 
-  const [tab, setTab] = useState<"hero" | "vision" | "support" | "steps" | "images">("hero");
+  const [tab, setTab] = useState<
+    "hero" | "philosophy" | "vision" | "support" | "steps" | "media"
+  >("hero");
+  const [showDecoImages, setShowDecoImages] = useState(false);
 
   const updateContent = (patch: Partial<FranchiseEditorialContent>) => {
     updatePayload({ content: { ...(p.content || {}), ...patch } });
+  };
+
+  const updateVis = (key: keyof FranchiseSectionVisibility, val: boolean) => {
+    updateContent({ visibility: { ...vis, [key]: val } });
   };
 
   const labelCls = "block text-[11px] font-medium text-muted-foreground mb-1.5";
@@ -48,7 +62,7 @@ export function FranchiseEditorialEditor({
     "w-full px-3 py-2 text-[13px] rounded-xl border border-input/90 bg-background text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-all";
   const textareaCls = `${inputCls} leading-relaxed resize-y`;
 
-  const imageSlots: Array<{ key: keyof FranchiseEditorialPayload; label: string }> = [
+  const mainImageSlots: Array<{ key: keyof FranchiseEditorialPayload; label: string }> = [
     { key: "heroBgUrl", label: "Ảnh nền Hero (hạt rang)" },
     { key: "heroCupsUrl", label: "Ảnh tròn Hero (2 ly cà phê)" },
     { key: "icedCupsUrl", label: "Ảnh tròn Triết lý (2 ly cà phê đá)" },
@@ -63,6 +77,88 @@ export function FranchiseEditorialEditor({
     { key: "roasterRedApronUrl", label: "Ảnh thợ rang tạp dề đỏ (Dịch vụ hỗ trợ)" },
   ];
 
+  const decoImageSlots: Array<{ key: keyof FranchiseEditorialPayload; label: string }> = [
+    { key: "heroGoldOrbUrl", label: "Quả cầu vàng trang trí Hero" },
+    { key: "tocBgUrl", label: "Ảnh nền Section Mục lục" },
+    { key: "trietLyBgUrl", label: "Ảnh nền góc trái Triết lý" },
+    { key: "drinkCoffeeIconUrl", label: "Icon đồ uống 1 (Cà phê)" },
+    { key: "drinkTeaIconUrl", label: "Icon đồ uống 2 (Trà)" },
+    { key: "drinkYogurtIconUrl", label: "Icon đồ uống 3 (Yogurt)" },
+    { key: "roasteryOperatorBgUrl", label: "Ảnh nền Tầm nhìn & Thành quả" },
+    { key: "quoteMarksUrl", label: "Ảnh dấu ngoặc kép Tầm nhìn" },
+    { key: "pensivePortraitUrl", label: "Ảnh chân dung trắng đen (Khó khăn)" },
+    { key: "goLogoWordmarkUrl", label: "Logo chữ Gờ Càfê (Hỗ trợ)" },
+    { key: "rangBuocHeaderUrl", label: "Ảnh tiêu đề Ràng buộc (để trống = dùng chữ)" },
+    { key: "coffeeScoopCircleUrl", label: "Ảnh tròn hạt cà phê (Các bước hợp tác)" },
+    { key: "darkTextureBgUrl", label: "Ảnh nền tối (Mức phí & Dịch vụ)" },
+  ];
+
+  const sectionToggles: Array<{ key: keyof FranchiseSectionVisibility; label: string }> = [
+    { key: "hero", label: "1. Banner Hero" },
+    { key: "toc", label: "2. Mục lục" },
+    { key: "philosophy", label: "3. Triết lý kinh doanh" },
+    { key: "vision", label: "4a. Tầm nhìn" },
+    { key: "achievements", label: "4b. Thành quả" },
+    { key: "interior", label: "5a. Cặp ảnh không gian" },
+    { key: "challenges", label: "5b. Khó khăn khởi nghiệp" },
+    { key: "support", label: "6. Gờ hỗ trợ được gì" },
+    { key: "serviceTable", label: "7. Tóm tắt dịch vụ" },
+    { key: "partner", label: "8a. Yêu cầu & Ràng buộc" },
+    { key: "steps", label: "8b. Các bước hợp tác" },
+    { key: "fees", label: "9a. Các mức phí" },
+    { key: "services", label: "9b. Dịch vụ hỗ trợ" },
+  ];
+
+  const renderImageSlot = (slot: { key: keyof FranchiseEditorialPayload; label: string }) => {
+    const val = (p[slot.key] as string | undefined) || "";
+    const previewUrl = resolveMediaUrl(val);
+    return (
+      <div
+        key={slot.key}
+        className="space-y-1.5 pb-3 border-b border-border/60 last:border-0 last:pb-0"
+      >
+        <label className={labelCls}>{slot.label}</label>
+        <div className="flex items-center gap-3">
+          {previewUrl && (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img
+              src={previewUrl}
+              alt={slot.label}
+              className="w-12 h-12 rounded-xl object-cover border border-border shrink-0 bg-muted/30"
+            />
+          )}
+          <div className="flex-1 min-w-0 space-y-1.5">
+            <input
+              type="text"
+              value={val}
+              onChange={(e) => updatePayload({ [slot.key]: e.target.value })}
+              placeholder="URL ảnh hoặc chọn từ thư viện"
+              className={`${inputCls} font-mono text-xs`}
+            />
+            {availableMedia.length > 0 && (
+              <select
+                value=""
+                onChange={(e) => {
+                  if (e.target.value) updatePayload({ [slot.key]: e.target.value });
+                }}
+                className={inputCls}
+              >
+                <option value="">-- Chọn từ Thư viện Media --</option>
+                {availableMedia
+                  .filter((m) => Boolean(m.publicUrl))
+                  .map((m) => (
+                    <option key={m.id} value={m.publicUrl || ""}>
+                      {m.originalFilename || m.publicUrl}
+                    </option>
+                  ))}
+              </select>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  };
+
   return (
     <div className="space-y-4">
       <div className="p-3.5 rounded-2xl border border-border/80 bg-muted/30 flex items-center gap-2 text-[13px] font-bold text-foreground">
@@ -74,18 +170,19 @@ export function FranchiseEditorialEditor({
       <div className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl bg-muted/40 border border-border/70">
         {(
           [
-            { id: "hero", label: "1. Hero & Triết lý" },
-            { id: "vision", label: "2. Tầm nhìn & Khó khăn" },
-            { id: "support", label: "3. Hỗ trợ & Đối tác" },
-            { id: "steps", label: "4. 6 Bước & Dịch vụ" },
-            { id: "images", label: "5. Hình ảnh" },
+            { id: "hero", label: "1. Hero & Mục lục" },
+            { id: "philosophy", label: "2. Triết lý" },
+            { id: "vision", label: "3. Tầm nhìn & Khó khăn" },
+            { id: "support", label: "4. Hỗ trợ & Đối tác" },
+            { id: "steps", label: "5. Bước & Dịch vụ" },
+            { id: "media", label: "6. Ảnh & Bố cục" },
           ] as const
         ).map((t) => (
           <button
             key={t.id}
             type="button"
             onClick={() => setTab(t.id)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+            className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
               tab === t.id
                 ? "bg-foreground text-background shadow-xs"
                 : "text-muted-foreground hover:text-foreground"
@@ -96,6 +193,7 @@ export function FranchiseEditorialEditor({
         ))}
       </div>
 
+      {/* TAB 1: HERO & MỤC LỤC */}
       {tab === "hero" && (
         <div className="p-4 rounded-2xl border border-border/80 bg-card space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -140,6 +238,140 @@ export function FranchiseEditorialEditor({
           <hr className="border-border/60" />
 
           <div>
+            <label className={labelCls}>Tiêu đề phần Mục lục</label>
+            <input
+              type="text"
+              value={c.tocTitle}
+              onChange={(e) => updateContent({ tocTitle: e.target.value })}
+              className={inputCls}
+            />
+          </div>
+
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-foreground">
+                Các nhóm Mục lục ({c.tocGroups.length})
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  updateContent({
+                    tocGroups: [
+                      ...c.tocGroups,
+                      {
+                        num: String(c.tocGroups.length + 1),
+                        title: "Nhóm mới",
+                        links: [{ label: "MỤC MỚI", href: "#triet-ly" }],
+                      },
+                    ],
+                  })
+                }
+                className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Thêm nhóm</span>
+              </button>
+            </div>
+
+            {c.tocGroups.map((grp: FranchiseTocGroup, gIdx: number) => (
+              <div
+                key={gIdx}
+                className="p-3 rounded-xl border border-border/70 bg-muted/15 space-y-2"
+              >
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={grp.num}
+                    onChange={(e) => {
+                      const next = c.tocGroups.map((g, i) =>
+                        i === gIdx ? { ...g, num: e.target.value } : g
+                      );
+                      updateContent({ tocGroups: next });
+                    }}
+                    placeholder="Số"
+                    className="w-14 px-2.5 py-1.5 text-xs font-bold rounded-lg border border-input bg-background text-center"
+                  />
+                  <input
+                    type="text"
+                    value={grp.title}
+                    onChange={(e) => {
+                      const next = c.tocGroups.map((g, i) =>
+                        i === gIdx ? { ...g, title: e.target.value } : g
+                      );
+                      updateContent({ tocGroups: next });
+                    }}
+                    placeholder="Tên nhóm mục lục"
+                    className={`${inputCls} flex-1`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateContent({
+                        tocGroups: c.tocGroups.filter((_, i) => i !== gIdx),
+                      })
+                    }
+                    className="p-1.5 text-muted-foreground hover:text-red-600 cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+                <div>
+                  <label className="block text-[10px] text-muted-foreground mb-1">
+                    Các liên kết (mỗi dòng dạng: <code>NHÃN | #anchor</code>)
+                  </label>
+                  <textarea
+                    rows={Math.max(2, grp.links.length)}
+                    value={grp.links.map((lk) => `${lk.label} | ${lk.href}`).join("\n")}
+                    onChange={(e) => {
+                      const links = e.target.value
+                        .split(/\r?\n/)
+                        .map((line) => line.trim())
+                        .filter(Boolean)
+                        .map((line) => {
+                          const [label, href] = line.split("|").map((s) => s.trim());
+                          return { label: label || line, href: href || "#" };
+                        });
+                      const next = c.tocGroups.map((g, i) =>
+                        i === gIdx ? { ...g, links } : g
+                      );
+                      updateContent({ tocGroups: next });
+                    }}
+                    className={`${textareaCls} font-mono text-xs`}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 2: TRIẾT LÝ KINH DOANH */}
+      {tab === "philosophy" && (
+        <div className="p-4 rounded-2xl border border-border/80 bg-card space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className={labelCls}>Tiêu đề khu vực (dòng 1)</label>
+              <input
+                type="text"
+                value={c.philosophyHeadingLine1}
+                onChange={(e) => updateContent({ philosophyHeadingLine1: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Tiêu đề khu vực (dòng 2)</label>
+              <input
+                type="text"
+                value={c.philosophyHeadingLine2}
+                onChange={(e) => updateContent({ philosophyHeadingLine2: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+          </div>
+
+          <hr className="border-border/60" />
+
+          <div>
             <label className={labelCls}>Triết lý 1 — Tiêu đề</label>
             <input
               type="text"
@@ -158,26 +390,68 @@ export function FranchiseEditorialEditor({
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {/* Hộp thông số 1 */}
+          <div className="p-3 rounded-xl border border-border/70 bg-muted/15 space-y-3">
+            <div className="text-xs font-bold text-foreground">Hộp thông số 1 (Giá, Không gian, Diện tích)</div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label className={labelCls}>Nhãn 1</label>
+                <input
+                  type="text"
+                  value={c.labelPrice}
+                  onChange={(e) => updateContent({ labelPrice: e.target.value })}
+                  className={inputCls}
+                />
+              </div>
+              <div>
+                <label className={labelCls}>Giá trị 1 (Mức giá)</label>
+                <input
+                  type="text"
+                  value={c.philosophyPrice}
+                  onChange={(e) => updateContent({ philosophyPrice: e.target.value })}
+                  className={inputCls}
+                />
+              </div>
+              <div>
+                <label className={labelCls}>Nhãn 2</label>
+                <input
+                  type="text"
+                  value={c.labelArea}
+                  onChange={(e) => updateContent({ labelArea: e.target.value })}
+                  className={inputCls}
+                />
+              </div>
+              <div>
+                <label className={labelCls}>Giá trị 2 (Diện tích)</label>
+                <input
+                  type="text"
+                  value={c.philosophyArea}
+                  onChange={(e) => updateContent({ philosophyArea: e.target.value })}
+                  className={inputCls}
+                />
+              </div>
+            </div>
             <div>
-              <label className={labelCls}>Mức giá</label>
+              <label className={labelCls}>Nhãn Không gian</label>
               <input
                 type="text"
-                value={c.philosophyPrice}
-                onChange={(e) => updateContent({ philosophyPrice: e.target.value })}
+                value={c.labelSpace}
+                onChange={(e) => updateContent({ labelSpace: e.target.value })}
                 className={inputCls}
               />
             </div>
             <div>
-              <label className={labelCls}>Diện tích</label>
-              <input
-                type="text"
-                value={c.philosophyArea}
-                onChange={(e) => updateContent({ philosophyArea: e.target.value })}
-                className={inputCls}
+              <label className={labelCls}>Danh sách đặc điểm Không gian (mỗi dòng 1 ý)</label>
+              <textarea
+                rows={4}
+                value={c.philosophySpaces.join("\n")}
+                onChange={(e) => updateContent({ philosophySpaces: linesToArray(e.target.value) })}
+                className={textareaCls}
               />
             </div>
           </div>
+
+          <hr className="border-border/60" />
 
           <div>
             <label className={labelCls}>Triết lý 2 — Tiêu đề</label>
@@ -197,9 +471,91 @@ export function FranchiseEditorialEditor({
               className={textareaCls}
             />
           </div>
+
+          {/* Hộp thông số 2 */}
+          <div className="p-3 rounded-xl border border-border/70 bg-muted/15 space-y-3">
+            <div className="text-xs font-bold text-foreground">Hộp thông số 2 (Thức uống, Khách hàng, Địa điểm)</div>
+            <div>
+              <label className={labelCls}>Nhãn Thức uống chủ đạo</label>
+              <input
+                type="text"
+                value={c.labelDrinks}
+                onChange={(e) => updateContent({ labelDrinks: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              <div>
+                <label className={labelCls}>Tên món 1</label>
+                <input
+                  type="text"
+                  value={c.drinkCoffeeLabel}
+                  onChange={(e) => updateContent({ drinkCoffeeLabel: e.target.value })}
+                  className={inputCls}
+                />
+              </div>
+              <div>
+                <label className={labelCls}>Tên món 2</label>
+                <input
+                  type="text"
+                  value={c.drinkTeaLabel}
+                  onChange={(e) => updateContent({ drinkTeaLabel: e.target.value })}
+                  className={inputCls}
+                />
+              </div>
+              <div>
+                <label className={labelCls}>Tên món 3</label>
+                <input
+                  type="text"
+                  value={c.drinkYogurtLabel}
+                  onChange={(e) => updateContent({ drinkYogurtLabel: e.target.value })}
+                  className={inputCls}
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label className={labelCls}>Nhãn Khách hàng</label>
+                <input
+                  type="text"
+                  value={c.labelCustomers}
+                  onChange={(e) => updateContent({ labelCustomers: e.target.value })}
+                  className={inputCls}
+                />
+              </div>
+              <div>
+                <label className={labelCls}>Nội dung Khách hàng</label>
+                <input
+                  type="text"
+                  value={c.philosophyCustomers}
+                  onChange={(e) => updateContent({ philosophyCustomers: e.target.value })}
+                  className={inputCls}
+                />
+              </div>
+              <div>
+                <label className={labelCls}>Nhãn Địa điểm mở</label>
+                <input
+                  type="text"
+                  value={c.labelLocation}
+                  onChange={(e) => updateContent({ labelLocation: e.target.value })}
+                  className={inputCls}
+                />
+              </div>
+              <div>
+                <label className={labelCls}>Nội dung Địa điểm mở</label>
+                <input
+                  type="text"
+                  value={c.philosophyLocation}
+                  onChange={(e) => updateContent({ philosophyLocation: e.target.value })}
+                  className={inputCls}
+                />
+              </div>
+            </div>
+          </div>
         </div>
       )}
 
+      {/* TAB 3: TẦM NHÌN, THÀNH QUẢ & KHÓ KHĂN */}
       {tab === "vision" && (
         <div className="p-4 rounded-2xl border border-border/80 bg-card space-y-4">
           <div>
@@ -218,6 +574,15 @@ export function FranchiseEditorialEditor({
               value={c.visionBadge}
               onChange={(e) => updateContent({ visionBadge: e.target.value })}
               className={textareaCls}
+            />
+          </div>
+          <div>
+            <label className={labelCls}>Tiêu đề lớn Thành quả</label>
+            <input
+              type="text"
+              value={c.achievementsTitle}
+              onChange={(e) => updateContent({ achievementsTitle: e.target.value })}
+              className={inputCls}
             />
           </div>
 
@@ -245,12 +610,43 @@ export function FranchiseEditorialEditor({
           </div>
 
           <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-foreground">
+                Danh sách Khó khăn ({c.challenges.length})
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  updateContent({
+                    challenges: [
+                      ...c.challenges,
+                      { lead: "KHÔNG", rest: " có kinh nghiệm vận hành.", detail: "" },
+                    ],
+                  })
+                }
+                className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Thêm mục</span>
+              </button>
+            </div>
             {c.challenges.map((ch, idx) => (
               <div
                 key={idx}
                 className="p-3 rounded-xl border border-border/70 bg-muted/15 space-y-2"
               >
-                <div className="text-[11px] font-bold text-foreground">Khó khăn #{idx + 1}</div>
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-bold text-foreground">Khó khăn #{idx + 1}</span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateContent({ challenges: c.challenges.filter((_, i) => i !== idx) })
+                    }
+                    className="p-1 text-muted-foreground hover:text-red-600 cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
                 <input
                   type="text"
                   value={`${ch.lead}${ch.rest}`}
@@ -287,6 +683,7 @@ export function FranchiseEditorialEditor({
         </div>
       )}
 
+      {/* TAB 4: HỖ TRỢ, YÊU CẦU & RÀNG BUỘC */}
       {tab === "support" && (
         <div className="p-4 rounded-2xl border border-border/80 bg-card space-y-4">
           <div>
@@ -299,7 +696,7 @@ export function FranchiseEditorialEditor({
             />
           </div>
           <div>
-            <label className={labelCls}>7 Quyền lợi Gờ hỗ trợ (mỗi dòng 1 mục)</label>
+            <label className={labelCls}>Các quyền lợi Gờ hỗ trợ (mỗi dòng 1 mục)</label>
             <textarea
               rows={7}
               value={c.supportBenefits.join("\n")}
@@ -307,8 +704,20 @@ export function FranchiseEditorialEditor({
               className={textareaCls}
             />
           </div>
+
+          <hr className="border-border/60" />
+
           <div>
-            <label className={labelCls}>Yêu cầu với đối tác (mỗi dòng 1 ý)</label>
+            <label className={labelCls}>Tiêu đề Yêu cầu với đối tác</label>
+            <input
+              type="text"
+              value={c.partnerReqTitle}
+              onChange={(e) => updateContent({ partnerReqTitle: e.target.value })}
+              className={inputCls}
+            />
+          </div>
+          <div>
+            <label className={labelCls}>Nội dung Yêu cầu với đối tác (mỗi dòng 1 ý)</label>
             <textarea
               rows={4}
               value={c.partnerReqs.join("\n")}
@@ -316,8 +725,20 @@ export function FranchiseEditorialEditor({
               className={textareaCls}
             />
           </div>
+
+          <hr className="border-border/60" />
+
           <div>
-            <label className={labelCls}>Ràng buộc (mỗi dòng 1 ý)</label>
+            <label className={labelCls}>Tiêu đề Ràng buộc (khi không dùng ảnh tiêu đề)</label>
+            <input
+              type="text"
+              value={c.constraintsTitle}
+              onChange={(e) => updateContent({ constraintsTitle: e.target.value })}
+              className={inputCls}
+            />
+          </div>
+          <div>
+            <label className={labelCls}>Nội dung Ràng buộc (mỗi dòng 1 ý)</label>
             <textarea
               rows={5}
               value={c.constraints.join("\n")}
@@ -328,16 +749,79 @@ export function FranchiseEditorialEditor({
         </div>
       )}
 
+      {/* TAB 5: CÁC BƯỚC, MỨC PHÍ & DỊCH VỤ */}
       {tab === "steps" && (
         <div className="p-4 rounded-2xl border border-border/80 bg-card space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className={labelCls}>Tiêu đề Các bước (dòng 1)</label>
+              <input
+                type="text"
+                value={c.stepsHeadingLine1}
+                onChange={(e) => updateContent({ stepsHeadingLine1: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Tiêu đề Các bước (dòng 2)</label>
+              <input
+                type="text"
+                value={c.stepsHeadingLine2}
+                onChange={(e) => updateContent({ stepsHeadingLine2: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+          </div>
+
           <div className="space-y-2.5">
-            <div className="text-xs font-bold text-foreground">6 Bước hợp tác</div>
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-foreground">
+                Các bước hợp tác ({c.steps.length})
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  updateContent({
+                    steps: [
+                      ...c.steps,
+                      { num: String(c.steps.length + 1), title: "Bước mới", sub: "" },
+                    ],
+                  })
+                }
+                className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Thêm bước</span>
+              </button>
+            </div>
             {c.steps.map((st, idx) => (
               <div
                 key={idx}
                 className="p-3 rounded-xl border border-border/70 bg-muted/15 space-y-2"
               >
-                <div className="text-[11px] font-bold text-foreground">Bước {st.num}</div>
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] font-bold text-foreground">Bước</span>
+                    <input
+                      type="text"
+                      value={st.num}
+                      onChange={(e) => {
+                        const next = c.steps.map((item, i) =>
+                          i === idx ? { ...item, num: e.target.value } : item
+                        );
+                        updateContent({ steps: next });
+                      }}
+                      className="w-12 px-2 py-0.5 text-xs font-bold rounded-md border border-input bg-background text-center"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => updateContent({ steps: c.steps.filter((_, i) => i !== idx) })}
+                    className="p-1 text-muted-foreground hover:text-red-600 cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
                 <input
                   type="text"
                   value={st.title}
@@ -367,24 +851,77 @@ export function FranchiseEditorialEditor({
 
           <hr className="border-border/60" />
 
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className={labelCls}>Tiêu đề Các mức phí</label>
+              <input
+                type="text"
+                value={c.feesTitle}
+                onChange={(e) => updateContent({ feesTitle: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Tiêu đề Dịch vụ hỗ trợ</label>
+              <input
+                type="text"
+                value={c.servicesTitle}
+                onChange={(e) => updateContent({ servicesTitle: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+          </div>
+
           <div className="space-y-3">
-            <div className="text-xs font-bold text-foreground">4 Nhóm Dịch vụ hỗ trợ</div>
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-foreground">
+                Nhóm Dịch vụ hỗ trợ ({c.supportServices.length})
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  updateContent({
+                    supportServices: [
+                      ...c.supportServices,
+                      { title: "Nhóm dịch vụ mới", items: ["Hạng mục hỗ trợ 1"] },
+                    ],
+                  })
+                }
+                className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Thêm nhóm</span>
+              </button>
+            </div>
             {c.supportServices.map((grp, idx) => (
               <div
                 key={idx}
                 className="p-3 rounded-xl border border-border/70 bg-muted/15 space-y-2"
               >
-                <input
-                  type="text"
-                  value={grp.title}
-                  onChange={(e) => {
-                    const next = c.supportServices.map((item, i) =>
-                      i === idx ? { ...item, title: e.target.value } : item
-                    );
-                    updateContent({ supportServices: next });
-                  }}
-                  className={`${inputCls} font-semibold`}
-                />
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={grp.title}
+                    onChange={(e) => {
+                      const next = c.supportServices.map((item, i) =>
+                        i === idx ? { ...item, title: e.target.value } : item
+                      );
+                      updateContent({ supportServices: next });
+                    }}
+                    className={`${inputCls} font-semibold flex-1`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateContent({
+                        supportServices: c.supportServices.filter((_, i) => i !== idx),
+                      })
+                    }
+                    className="p-1.5 text-muted-foreground hover:text-red-600 cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
                 <textarea
                   rows={3}
                   value={grp.items.join("\n")}
@@ -402,56 +939,83 @@ export function FranchiseEditorialEditor({
         </div>
       )}
 
-      {tab === "images" && (
-        <div className="p-4 rounded-2xl border border-border/80 bg-card space-y-4">
-          {imageSlots.map((slot) => {
-            const val = (p[slot.key] as string | undefined) || "";
-            const previewUrl = resolveMediaUrl(val);
-            return (
-              <div
-                key={slot.key}
-                className="space-y-1.5 pb-3 border-b border-border/60 last:border-0 last:pb-0"
-              >
-                <label className={labelCls}>{slot.label}</label>
-                <div className="flex items-center gap-3">
-                  {previewUrl && (
-                    /* eslint-disable-next-line @next/next/no-img-element */
-                    <img
-                      src={previewUrl}
-                      alt={slot.label}
-                      className="w-12 h-12 rounded-xl object-cover border border-border shrink-0"
-                    />
-                  )}
-                  <div className="flex-1 min-w-0 space-y-1.5">
-                    <input
-                      type="text"
-                      value={val}
-                      onChange={(e) => updatePayload({ [slot.key]: e.target.value })}
-                      className={`${inputCls} font-mono text-xs`}
-                    />
-                    {availableMedia.length > 0 && (
-                      <select
-                        value=""
-                        onChange={(e) => {
-                          if (e.target.value) updatePayload({ [slot.key]: e.target.value });
-                        }}
-                        className={inputCls}
-                      >
-                        <option value="">-- Chọn từ Thư viện Media --</option>
-                        {availableMedia
-                          .filter((m) => Boolean(m.publicUrl))
-                          .map((m) => (
-                            <option key={m.id} value={m.publicUrl || ""}>
-                              {m.originalFilename || m.publicUrl}
-                            </option>
-                          ))}
-                      </select>
-                    )}
-                  </div>
-                </div>
+      {/* TAB 6: ẢNH (ĐỦ 25 ẢNH) & BỐ CỤC / MÀU SẮC */}
+      {tab === "media" && (
+        <div className="space-y-4">
+          {/* Màu nhấn & Ẩn/Hiện Section */}
+          <div className="p-4 rounded-2xl border border-border/80 bg-card space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div className="text-xs font-bold text-foreground">Màu nhấn thương hiệu</div>
+                <p className="text-[11px] text-muted-foreground">
+                  Áp dụng cho tiêu đề vàng, viền ảnh, số thứ tự và mốc timeline.
+                </p>
               </div>
-            );
-          })}
+              <div className="flex items-center gap-2">
+                <input
+                  type="color"
+                  value={c.accentColor || "#C19646"}
+                  onChange={(e) => updateContent({ accentColor: e.target.value })}
+                  className="w-9 h-9 rounded-lg cursor-pointer border border-input bg-transparent"
+                />
+                <input
+                  type="text"
+                  value={c.accentColor || "#C19646"}
+                  onChange={(e) => updateContent({ accentColor: e.target.value })}
+                  className="w-24 px-2.5 py-1.5 text-xs font-mono rounded-lg border border-input bg-background"
+                />
+              </div>
+            </div>
+
+            <hr className="border-border/60" />
+
+            <div>
+              <div className="text-xs font-bold text-foreground mb-2">
+                Bật / Tắt hiển thị từng phần (13 khu vực)
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {sectionToggles.map((sec) => (
+                  <label
+                    key={sec.key}
+                    className="flex items-center gap-2 text-xs text-foreground cursor-pointer select-none"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={vis[sec.key] !== false}
+                      onChange={(e) => updateVis(sec.key, e.target.checked)}
+                      className="w-4 h-4 accent-primary rounded"
+                    />
+                    <span>{sec.label}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* 12 Ảnh chính */}
+          <div className="p-4 rounded-2xl border border-border/80 bg-card space-y-4">
+            <div className="text-xs font-bold text-foreground">
+              Ảnh chính & Biểu đồ (12 ảnh)
+            </div>
+            {mainImageSlots.map(renderImageSlot)}
+          </div>
+
+          {/* 13 Ảnh nền & Icon trang trí */}
+          <div className="rounded-2xl border border-border/80 bg-card overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setShowDecoImages((v) => !v)}
+              className="w-full px-4 py-3 flex items-center justify-between text-xs font-bold text-foreground hover:bg-muted/30 cursor-pointer"
+            >
+              <span>Ảnh nền, Icon & Đồ họa trang trí (13 ảnh)</span>
+              <span className="text-primary">{showDecoImages ? "Thu gọn" : "Mở rộng"}</span>
+            </button>
+            {showDecoImages && (
+              <div className="p-4 pt-2 border-t border-border/60 space-y-4">
+                {decoImageSlots.map(renderImageSlot)}
+              </div>
+            )}
+          </div>
         </div>
       )}
     </div>

@@ -11,6 +11,7 @@ import type {
   TocBarBlockPayload,
 } from "@/features/pages/types";
 import { sanitizeRichTextHtml } from "@/lib/rich-text";
+import { isSafeColor } from "@/config/theme-tokens";
 import { resolveMediaUrl } from "../media";
 import { RoasteryEditorialView } from "./roastery-editorial";
 import { RecruitmentBoardView, type RecruitmentBoardPayload } from "./recruitment-board";
@@ -457,6 +458,16 @@ export function ProductGridBlock({ block, ctx }: BlockRenderProps) {
     const col1Label = p.col1Label?.trim() || "Size M";
     const col2Label = p.col2Label?.trim() || "Size L";
     const catImages = p.categoryImages || {};
+    const overlayOpacity =
+      typeof p.overlayOpacity === "number" ? Math.min(85, Math.max(0, p.overlayOpacity)) : 14;
+    const parallaxBg = p.parallaxBg !== false;
+    const showCategoryThumbnails = p.showCategoryThumbnails !== false;
+    const showCol2 = p.showCol2 !== false;
+    const eyebrowColor = isSafeColor(p.eyebrowColor) ? p.eyebrowColor : "#111111";
+    const titleColor = isSafeColor(p.titleColor) ? p.titleColor : "#000000";
+    const subtitleColor = isSafeColor(p.subtitleColor) ? p.subtitleColor : "#FFFFFF";
+    const boardBgColor = isSafeColor(p.boardBgColor) ? p.boardBgColor : "#FFFFFF";
+    const boardTextColor = isSafeColor(p.boardTextColor) ? p.boardTextColor : "#333333";
 
     // Gom món theo đúng thứ tự danh mục (ưu tiên p.categories, sau đó các nhóm phát sinh)
     const orderedCats = [...categories];
@@ -476,40 +487,46 @@ export function ProductGridBlock({ block, ctx }: BlockRenderProps) {
                 backgroundImage: `url(${bgSrc})`,
                 backgroundSize: "cover",
                 backgroundPosition: "center",
-                backgroundAttachment: isPublic ? "fixed" : "scroll",
+                backgroundAttachment: isPublic && parallaxBg ? "fixed" : "scroll",
               }
             : { backgroundColor: "#2a2018" }
         }
       >
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{ backgroundColor: "rgba(0, 0, 0, 0.14)" }}
-        />
+        {overlayOpacity > 0 && (
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{ backgroundColor: `rgba(0, 0, 0, ${overlayOpacity / 100})` }}
+          />
+        )}
 
         <div className="relative z-10 max-w-[1140px] mx-auto">
           {/* Header trên ảnh nền */}
           <div className="text-center mb-14 @min-[48rem]:mb-20 pt-4 @min-[48rem]:pt-10">
             {p.eyebrow?.trim() && (
               <p
-                className="text-[48px] @min-[48rem]:text-[72px] font-normal uppercase tracking-[0.05em] leading-[1.05] text-[#111111]"
-                style={{ fontFamily: "var(--font-cormorant-garamond), Georgia, serif" }}
+                className="text-[48px] @min-[48rem]:text-[72px] font-normal uppercase tracking-[0.05em] leading-[1.05]"
+                style={{
+                  fontFamily: "var(--font-cormorant-garamond), Georgia, serif",
+                  color: eyebrowColor,
+                }}
               >
                 {p.eyebrow}
               </p>
             )}
             {p.title?.trim() && (
               <h1
-                className="text-[28px] @min-[48rem]:text-[42px] font-bold uppercase tracking-[0.18em] text-[#000000] mt-1 leading-tight"
-                style={{ fontFamily: "var(--font-josefin-sans), sans-serif" }}
+                className="text-[28px] @min-[48rem]:text-[42px] font-bold uppercase tracking-[0.18em] mt-1 leading-tight"
+                style={{ fontFamily: "var(--font-josefin-sans), sans-serif", color: titleColor }}
               >
                 {p.title}
               </h1>
             )}
             {p.subtitle?.trim() && (
               <p
-                className="max-w-[680px] mx-auto mt-6 text-[14px] @min-[48rem]:text-[16px] leading-[1.7] text-white font-normal"
+                className="max-w-[680px] mx-auto mt-6 text-[14px] @min-[48rem]:text-[16px] leading-[1.7] font-normal"
                 style={{
                   fontFamily: "var(--font-open-sans), sans-serif",
+                  color: subtitleColor,
                   textShadow: "0 1px 4px rgba(0, 0, 0, 0.5)",
                 }}
               >
@@ -518,10 +535,14 @@ export function ProductGridBlock({ block, ctx }: BlockRenderProps) {
             )}
           </div>
 
-          {/* Bảng Menu nền trắng đặt nổi giữa ảnh */}
+          {/* Bảng Menu đặt nổi giữa ảnh */}
           <div
-            className="bg-white px-6 py-8 @min-[48rem]:px-14 @min-[48rem]:py-12 shadow-[0_14px_45px_rgba(0,0,0,0.18)] space-y-12"
-            style={{ fontFamily: "var(--font-open-sans), sans-serif", color: "#333333" }}
+            className="px-6 py-8 @min-[48rem]:px-14 @min-[48rem]:py-12 shadow-[0_14px_45px_rgba(0,0,0,0.18)] space-y-12"
+            style={{
+              fontFamily: "var(--font-open-sans), sans-serif",
+              backgroundColor: boardBgColor,
+              color: boardTextColor,
+            }}
           >
             {orderedCats.map((cat) => {
               const catItems =
@@ -529,7 +550,9 @@ export function ProductGridBlock({ block, ctx }: BlockRenderProps) {
                   ? items
                   : items.filter((it) => (it.category || "").trim() === cat);
               if (catItems.length === 0) return null;
-              const catThumb = resolveMediaUrl(catImages[cat] || catItems[0]?.imageUrl);
+              const catThumb = showCategoryThumbnails
+                ? resolveMediaUrl(catImages[cat] || catItems[0]?.imageUrl)
+                : "";
 
               return (
                 <div key={cat}>
@@ -547,17 +570,28 @@ export function ProductGridBlock({ block, ctx }: BlockRenderProps) {
                     <div className="flex-1 min-w-0">
                       <div className="grid grid-cols-12 items-baseline gap-3 pb-3 border-b border-[#e0e0e0]">
                         <h2
-                          className="col-span-6 text-[15px] @min-[48rem]:text-[18px] font-bold uppercase tracking-[0.06em] text-[#000000]"
-                          style={{ fontFamily: "var(--font-josefin-sans), sans-serif" }}
+                          className={`${
+                            showCol2 ? "col-span-6" : "col-span-8"
+                          } text-[15px] @min-[48rem]:text-[18px] font-bold uppercase tracking-[0.06em]`}
+                          style={{
+                            fontFamily: "var(--font-josefin-sans), sans-serif",
+                            color: titleColor,
+                          }}
                         >
                           {cat}
                         </h2>
-                        <div className="col-span-3 text-left text-[14px] @min-[48rem]:text-[16px] font-medium text-[#222222]">
+                        <div
+                          className={`${
+                            showCol2 ? "col-span-3" : "col-span-4 text-right"
+                          } text-left text-[14px] @min-[48rem]:text-[16px] font-medium opacity-90`}
+                        >
                           {col1Label}
                         </div>
-                        <div className="col-span-3 text-left text-[14px] @min-[48rem]:text-[16px] font-medium text-[#222222]">
-                          {col2Label}
-                        </div>
+                        {showCol2 && (
+                          <div className="col-span-3 text-left text-[14px] @min-[48rem]:text-[16px] font-medium opacity-90">
+                            {col2Label}
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -573,20 +607,26 @@ export function ProductGridBlock({ block, ctx }: BlockRenderProps) {
                         key={`${cat}-${idx}`}
                         className="grid grid-cols-12 items-baseline gap-3 text-[14px] @min-[48rem]:text-[15px] leading-[1.6]"
                       >
-                        <div className="col-span-6 text-[#333333] font-normal">
+                        <div className={`${showCol2 ? "col-span-6" : "col-span-8"} font-normal`}>
                           {item.name}
                           {item.description?.trim() && (
-                            <span className="block text-[12px] text-zinc-400">
+                            <span className="block text-[12px] opacity-60">
                               {item.description}
                             </span>
                           )}
                         </div>
-                        <div className="col-span-3 text-left text-[#333333] tabular-nums">
+                        <div
+                          className={`${
+                            showCol2 ? "col-span-3 text-left" : "col-span-4 text-right"
+                          } tabular-nums`}
+                        >
                           {renderMenuPrice(item.price)}
                         </div>
-                        <div className="col-span-3 text-left text-[#333333] tabular-nums">
-                          {renderMenuPrice(item.priceL)}
-                        </div>
+                        {showCol2 && (
+                          <div className="col-span-3 text-left tabular-nums">
+                            {renderMenuPrice(item.priceL)}
+                          </div>
+                        )}
                       </div>
                     ))}
                   </div>

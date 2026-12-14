@@ -1,6 +1,18 @@
 "use client";
 
+import { isSafeColor } from "@/config/theme-tokens";
 import { resolveMediaUrl } from "../media";
+
+export interface FranchiseTocLink {
+  label: string;
+  href: string;
+}
+
+export interface FranchiseTocGroup {
+  num: string;
+  title: string;
+  links: FranchiseTocLink[];
+}
 
 export interface FranchiseChallengeItem {
   lead: string;
@@ -19,19 +31,50 @@ export interface FranchiseServiceGroup {
   items: string[];
 }
 
+export interface FranchiseSectionVisibility {
+  hero?: boolean;
+  toc?: boolean;
+  philosophy?: boolean;
+  vision?: boolean;
+  achievements?: boolean;
+  interior?: boolean;
+  challenges?: boolean;
+  support?: boolean;
+  serviceTable?: boolean;
+  partner?: boolean;
+  steps?: boolean;
+  fees?: boolean;
+  services?: boolean;
+}
+
 export interface FranchiseEditorialContent {
+  accentColor?: string;
+  visibility?: FranchiseSectionVisibility;
   heroEyebrow?: string;
   heroTitleLine1?: string;
   heroTitleLine2?: string;
   heroSubtitle?: string;
+  tocTitle?: string;
+  tocGroups?: FranchiseTocGroup[];
+  philosophyHeadingLine1?: string;
+  philosophyHeadingLine2?: string;
   philosophyCol1Title?: string;
   philosophyCol1Body?: string[];
+  labelPrice?: string;
   philosophyPrice?: string;
+  labelSpace?: string;
   philosophySpaces?: string[];
+  labelArea?: string;
   philosophyArea?: string;
   philosophyCol2Title?: string;
   philosophyCol2Body?: string[];
+  labelDrinks?: string;
+  drinkCoffeeLabel?: string;
+  drinkTeaLabel?: string;
+  drinkYogurtLabel?: string;
+  labelCustomers?: string;
   philosophyCustomers?: string;
+  labelLocation?: string;
   philosophyLocation?: string;
   visionQuote?: string;
   visionBadge?: string;
@@ -43,7 +86,10 @@ export interface FranchiseEditorialContent {
   supportBenefits?: string[];
   partnerReqTitle?: string;
   partnerReqs?: string[];
+  constraintsTitle?: string;
   constraints?: string[];
+  stepsHeadingLine1?: string;
+  stepsHeadingLine2?: string;
   steps?: FranchiseStepItem[];
   feesTitle?: string;
   servicesTitle?: string;
@@ -175,24 +221,53 @@ const SUPPORT_SERVICES = [
 ];
 
 export const DEFAULT_FRANCHISE_CONTENT: Required<FranchiseEditorialContent> = {
+  accentColor: "#C19646",
+  visibility: {
+    hero: true,
+    toc: true,
+    philosophy: true,
+    vision: true,
+    achievements: true,
+    interior: true,
+    challenges: true,
+    support: true,
+    serviceTable: true,
+    partner: true,
+    steps: true,
+    fees: true,
+    services: true,
+  },
   heroEyebrow: "CẨM NANG",
   heroTitleLine1: "NHƯỢNG QUYỀN",
   heroTitleLine2: "THƯƠNG HIỆU",
   heroSubtitle: "Gờ càfê bắt đầu nhượng quyền từ 2023",
+  tocTitle: "MỤC LỤC",
+  tocGroups: TOC_GROUPS,
+  philosophyHeadingLine1: "TRIẾT LÝ",
+  philosophyHeadingLine2: "KINH DOANH",
   philosophyCol1Title: "Cafe không phải là mặt hàng xa xỉ",
   philosophyCol1Body: [
     "Cafe nên là thức uống ai cũng có thể uống được hàng ngày. Nó là năng lượng, là chất xúc tác cho các mối quan hệ mỗi ngày.",
     "Do vậy, tại Gờ chúng tôi luôn cố gắng cung cấp những trải nghiệm đi cafe với mức giá mà đa số mọi người có thể thưởng thức hàng ngày.",
   ],
+  labelPrice: "Mức giá",
   philosophyPrice: "Trung cấp",
+  labelSpace: "Không gian quán",
   philosophySpaces: ["Không gian mở", "Thân thuộc", "Không theo trend", "Không đẹp lộng lẫy"],
+  labelArea: "Diện tích",
   philosophyArea: "Trung bình (60-150m2)",
   philosophyCol2Title: "Người Việt xứng đáng uống cafe tốt hơn",
   philosophyCol2Body: [
     "Là cường quốc xuất khẩu cafe, người Việt xứng đáng được uống những loại cafe chất lượng tốt hơn và hợp vệ sinh hơn.",
     "Cafe tỉ lệ chín cao, sơ chế đúng chuẩn sẽ mang lại hương vị tuyệt vời là kim chỉ nam của Gờ.",
   ],
+  labelDrinks: "Thức uống chủ đạo",
+  drinkCoffeeLabel: "Cà phê",
+  drinkTeaLabel: "Trà",
+  drinkYogurtLabel: "Yogurt",
+  labelCustomers: "Đối tượng khách hàng",
   philosophyCustomers: "Trưởng thành, đã đi làm",
+  labelLocation: "Địa điểm mở",
   philosophyLocation: "Gần khu văn phòng, hoặc khu dân cư sinh sống",
   visionQuote: "Cafe sạch, chất lượng cao là xu hướng tất yếu khi đời sống được cải thiện.",
   visionBadge:
@@ -217,6 +292,7 @@ export const DEFAULT_FRANCHISE_CONTENT: Required<FranchiseEditorialContent> = {
     "Có hiểu biết cơ bản về kinh doanh và vận hành cửa hàng một cách bền vững.",
     "Đủ tài chính để xây dựng một cửa hàng chỉn chu, bền vững.",
   ],
+  constraintsTitle: "RÀNG BUỘC",
   constraints: [
     "Xây dựng theo concept chung",
     "Tác phong nhân sự (đồng phục, đào tạo)",
@@ -224,6 +300,8 @@ export const DEFAULT_FRANCHISE_CONTENT: Required<FranchiseEditorialContent> = {
     "Nguyên vật liệu, công thức chuẩn",
     "Menu, giá bán cho những món chính",
   ],
+  stepsHeadingLine1: "CÁC BƯỚC",
+  stepsHeadingLine2: "HỢP TÁC",
   steps: [
     { num: "1", title: "Tìm hiểu cơ hội hợp tác & Thẩm định năng lực nhà đầu tư", sub: "" },
     { num: "2", title: "Thẩm định mặt bằng & Đặt cọc nhượng quyền", sub: "" },
@@ -241,12 +319,21 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
   const c: Required<FranchiseEditorialContent> = {
     ...DEFAULT_FRANCHISE_CONTENT,
     ...(payload.content || {}),
+    visibility: {
+      ...DEFAULT_FRANCHISE_CONTENT.visibility,
+      ...(payload.content?.visibility || {}),
+    },
   };
+  const vis = c.visibility;
+  const accent = isSafeColor(c.accentColor) ? c.accentColor : "#C19646";
+  const tocGroups = c.tocGroups?.length ? c.tocGroups : DEFAULT_FRANCHISE_CONTENT.tocGroups;
   const challenges = c.challenges?.length ? c.challenges : DEFAULT_FRANCHISE_CONTENT.challenges;
   const benefits = c.supportBenefits?.length
     ? c.supportBenefits
     : DEFAULT_FRANCHISE_CONTENT.supportBenefits;
-  const steps = c.steps?.length === 6 ? c.steps : DEFAULT_FRANCHISE_CONTENT.steps;
+  const steps = c.steps?.length ? c.steps : DEFAULT_FRANCHISE_CONTENT.steps;
+  const topSteps = steps.slice(0, Math.ceil(steps.length / 2));
+  const bottomSteps = steps.slice(Math.ceil(steps.length / 2)).reverse();
   const supportServices = c.supportServices?.length
     ? c.supportServices
     : DEFAULT_FRANCHISE_CONTENT.supportServices;
@@ -284,8 +371,12 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
   const roasterRedApron = resolveMediaUrl(payload.roasterRedApronUrl);
 
   return (
-    <div className="w-full select-text overflow-x-clip" style={{ fontFamily: SANS }}>
+    <div
+      className="w-full select-text overflow-x-clip"
+      style={{ fontFamily: SANS, ["--fe-accent" as string]: accent }}
+    >
       {/* SECTION 1: HERO BANNER */}
+      {vis.hero !== false && (
       <section className="relative w-full bg-black text-white pt-20 pb-20 md:pt-[100px] md:pb-[85px] overflow-hidden">
         {heroBg && (
           /* eslint-disable-next-line @next/next/no-img-element */
@@ -338,7 +429,7 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
               {c.heroEyebrow}
             </p>
             <h1
-              className="text-[38px] sm:text-[48px] md:text-[60px] leading-[1.15] uppercase text-[#C19646] font-normal tracking-wide md:-mt-2"
+              className="text-[38px] sm:text-[48px] md:text-[60px] leading-[1.15] uppercase text-[var(--fe-accent)] font-normal tracking-wide md:-mt-2"
               style={{ fontFamily: SERIF }}
             >
               {c.heroTitleLine1}
@@ -351,8 +442,10 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
           </div>
         </div>
       </section>
+      )}
 
       {/* SECTION 2: MỤC LỤC */}
+      {vis.toc !== false && (
       <section className="relative w-full bg-black text-white pt-12 pb-20 md:pt-[52px] md:pb-[96px] overflow-hidden">
         {tocBg && (
           /* eslint-disable-next-line @next/next/no-img-element */
@@ -369,12 +462,12 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
             className="text-[32px] md:text-[40px] leading-[1.2] uppercase text-center text-white font-normal tracking-[0.06em] mb-12 md:mb-14"
             style={{ fontFamily: SERIF }}
           >
-            MỤC LỤC
+            {c.tocTitle}
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-5">
-            {TOC_GROUPS.map((group) => (
-              <div key={group.num} className="flex items-start gap-3">
+            {tocGroups.map((group, gIdx) => (
+              <div key={`${group.num}-${gIdx}`} className="flex items-start gap-3">
                 <span
                   className="text-[52px] leading-[0.82] italic text-white/90 font-light shrink-0 select-none"
                   style={{ fontFamily: SERIF }}
@@ -386,12 +479,12 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
                     {group.title}
                   </h3>
                   <ul className="space-y-2">
-                    {group.links.map((lk) => (
-                      <li key={lk.href} className="flex items-center gap-2">
+                    {group.links.map((lk, lIdx) => (
+                      <li key={`${lk.href}-${lIdx}`} className="flex items-center gap-2">
                         <span className="w-3.5 h-[1px] bg-white/55 shrink-0" aria-hidden="true" />
                         <a
                           href={lk.href}
-                          className="text-[12.5px] uppercase tracking-[0.04em] text-white/85 hover:text-[#C19646] transition-colors"
+                          className="text-[12.5px] uppercase tracking-[0.04em] text-white/85 hover:text-[var(--fe-accent)] transition-colors"
                         >
                           {lk.label}
                         </a>
@@ -404,8 +497,10 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
           </div>
         </div>
       </section>
+      )}
 
       {/* SECTION 3: TRIẾT LÝ KINH DOANH */}
+      {vis.philosophy !== false && (
       <section
         id="triet-ly"
         className="relative w-full bg-white text-black py-16 md:py-[104px] scroll-mt-20 overflow-hidden"
@@ -428,14 +523,14 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
                 className="text-[44px] sm:text-[52px] md:text-[58px] leading-[1.15] tracking-[2px] uppercase text-black font-normal"
                 style={{ fontFamily: SERIF }}
               >
-                <span className="block whitespace-nowrap">TRIẾT LÝ</span>
-                <span className="block whitespace-nowrap">KINH DOANH</span>
+                <span className="block whitespace-nowrap">{c.philosophyHeadingLine1}</span>
+                <span className="block whitespace-nowrap">{c.philosophyHeadingLine2}</span>
               </h2>
             </div>
 
             <div className="lg:col-span-4 space-y-4">
               <h3
-                className="text-[26px] md:text-[29px] leading-[1.2] italic font-semibold text-[#C19646]"
+                className="text-[26px] md:text-[29px] leading-[1.2] italic font-semibold text-[var(--fe-accent)]"
                 style={{ fontFamily: SERIF }}
               >
                 {c.philosophyCol1Title}
@@ -449,11 +544,11 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
 
             <div className="lg:col-span-3 bg-[#F5F5F5] p-5 space-y-4 text-[13.5px] leading-[1.55]">
               <div>
-                <div className="font-semibold text-[#C19646]">Mức giá</div>
+                <div className="font-semibold text-[var(--fe-accent)]">{c.labelPrice}</div>
                 <div className="text-black/80 mt-0.5">{c.philosophyPrice}</div>
               </div>
               <div>
-                <div className="font-semibold text-[#C19646]">Không gian quán</div>
+                <div className="font-semibold text-[var(--fe-accent)]">{c.labelSpace}</div>
                 <ul className="text-black/80 mt-1 space-y-0.5">
                   {c.philosophySpaces.map((sp, i) => (
                     <li key={i}>{sp}</li>
@@ -461,7 +556,7 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
                 </ul>
               </div>
               <div>
-                <div className="font-semibold text-[#C19646]">Diện tích</div>
+                <div className="font-semibold text-[var(--fe-accent)]">{c.labelArea}</div>
                 <div className="text-black/80 mt-0.5">{c.philosophyArea}</div>
               </div>
             </div>
@@ -471,7 +566,7 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-4 space-y-4">
               <h3
-                className="text-[26px] md:text-[29px] leading-[1.2] italic font-semibold text-[#C19646]"
+                className="text-[26px] md:text-[29px] leading-[1.2] italic font-semibold text-[var(--fe-accent)]"
                 style={{ fontFamily: SERIF }}
               >
                 {c.philosophyCol2Title}
@@ -485,40 +580,38 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
 
             <div className="lg:col-span-4 bg-[#F5F5F5] p-5 space-y-4 text-[13.5px] leading-[1.55]">
               <div>
-                <div className="font-semibold text-[#C19646] mb-2.5">Thức uống chủ đạo</div>
+                <div className="font-semibold text-[var(--fe-accent)] mb-2.5">{c.labelDrinks}</div>
                 <div className="flex items-end gap-6">
                   <div className="flex flex-col items-center gap-1">
                     {drinkCoffeeIcon && (
                       /* eslint-disable-next-line @next/next/no-img-element */
-                      <img src={drinkCoffeeIcon} alt="Cà phê" className="h-10 w-auto object-contain" />
+                      <img src={drinkCoffeeIcon} alt={c.drinkCoffeeLabel} className="h-10 w-auto object-contain" />
                     )}
-                    <span className="text-xs text-black/80">Cà phê</span>
+                    <span className="text-xs text-black/80">{c.drinkCoffeeLabel}</span>
                   </div>
                   <div className="flex flex-col items-center gap-1">
                     {drinkTeaIcon && (
                       /* eslint-disable-next-line @next/next/no-img-element */
-                      <img src={drinkTeaIcon} alt="Trà" className="h-10 w-auto object-contain" />
+                      <img src={drinkTeaIcon} alt={c.drinkTeaLabel} className="h-10 w-auto object-contain" />
                     )}
-                    <span className="text-xs text-black/80">Trà</span>
+                    <span className="text-xs text-black/80">{c.drinkTeaLabel}</span>
                   </div>
                   <div className="flex flex-col items-center gap-1">
                     {drinkYogurtIcon && (
                       /* eslint-disable-next-line @next/next/no-img-element */
-                      <img src={drinkYogurtIcon} alt="Yogurt" className="h-10 w-auto object-contain" />
+                      <img src={drinkYogurtIcon} alt={c.drinkYogurtLabel} className="h-10 w-auto object-contain" />
                     )}
-                    <span className="text-xs text-black/80">Yogurt</span>
+                    <span className="text-xs text-black/80">{c.drinkYogurtLabel}</span>
                   </div>
                 </div>
               </div>
               <div>
-                <div className="font-semibold text-[#C19646]">Đối tượng khách hàng</div>
-                <div className="text-black/80 mt-0.5">Trưởng thành, đã đi làm</div>
+                <div className="font-semibold text-[var(--fe-accent)]">{c.labelCustomers}</div>
+                <div className="text-black/80 mt-0.5">{c.philosophyCustomers}</div>
               </div>
               <div>
-                <div className="font-semibold text-[#C19646]">Địa điểm mở</div>
-                <div className="text-black/80 mt-0.5">
-                  Gần khu văn phòng, hoặc khu dân cư sinh sống
-                </div>
+                <div className="font-semibold text-[var(--fe-accent)]">{c.labelLocation}</div>
+                <div className="text-black/80 mt-0.5">{c.philosophyLocation}</div>
               </div>
             </div>
 
@@ -535,8 +628,10 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
           </div>
         </div>
       </section>
+      )}
 
       {/* SECTION 4: TẦM NHÌN & THÀNH QUẢ */}
+      {(vis.vision !== false || vis.achievements !== false) && (
       <section className="relative w-full bg-[#0b0b0b] text-white py-20 md:py-[100px] overflow-hidden">
         {roasteryOperatorBg && (
           /* eslint-disable-next-line @next/next/no-img-element */
@@ -551,6 +646,7 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
 
         <div className="relative z-10 w-full max-w-[1140px] mx-auto px-5 space-y-16">
           {/* Top Half: TẦM NHÌN */}
+          {vis.vision !== false && (
           <div
             id="tam-nhin"
             className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center scroll-mt-24"
@@ -574,7 +670,10 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
                 )}
               </div>
 
-              <div className="w-[210px] h-[210px] rounded-full bg-[#C19646]/75 border border-[#e3c27a]/60 flex items-center justify-center p-6 text-center md:ml-14 shadow-lg">
+              <div
+                className="w-[210px] h-[210px] rounded-full border border-[#e3c27a]/60 flex items-center justify-center p-6 text-center md:ml-14 shadow-lg"
+                style={{ backgroundColor: `color-mix(in srgb, ${accent} 78%, transparent)` }}
+              >
                 <p className="text-[13px] leading-[1.55] text-white font-medium">
                   {c.visionBadge}
                 </p>
@@ -594,14 +693,16 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
               )}
             </div>
           </div>
+          )}
 
           {/* Bottom Half: THÀNH QUẢ */}
+          {vis.achievements !== false && (
           <div id="thanh-qua" className="space-y-8 scroll-mt-24 pt-4">
             <h2
               className="text-[52px] sm:text-[90px] md:text-[148px] leading-[1.0] uppercase text-center font-normal tracking-wider select-none"
               style={{ fontFamily: SERIF, color: "rgba(255, 255, 255, 0.33)" }}
             >
-              THÀNH QUẢ
+              {c.achievementsTitle}
             </h2>
 
             {achievementsGraphic && (
@@ -609,25 +710,29 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={achievementsGraphic}
-                  alt="Thành quả Gờ Càfê: Top 1/2/3 Shopee, 34 chi nhánh HCM, 10 năm kinh doanh, 4.6/5 Google"
+                  alt={c.achievementsTitle}
                   className="w-full max-w-[660px] h-auto object-contain"
                 />
               </div>
             )}
           </div>
+          )}
         </div>
       </section>
+      )}
 
       {/* SECTION 5: INTERIOR PHOTO PAIR (3:4 PORTRAIT) + PENSIVE PORTRAIT & KHÓ KHĂN */}
+      {(vis.interior !== false || vis.challenges !== false) && (
       <section
         id="kho-khan-chinh"
         className="w-full bg-black text-white pt-16 pb-0 md:pt-[88px] scroll-mt-20"
       >
         {/* Top: 2 tall portrait interior photos */}
+        {vis.interior !== false && (
         <div className="w-full max-w-[1000px] mx-auto px-5 pb-16 md:pb-24">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             {interiorLeft && (
-              <div className="border border-[#C19646]/70 p-2">
+              <div className="border p-2" style={{ borderColor: `color-mix(in srgb, ${accent} 70%, transparent)` }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={interiorLeft}
@@ -637,7 +742,7 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
               </div>
             )}
             {interiorRight && (
-              <div className="border border-[#C19646]/70 p-2">
+              <div className="border p-2" style={{ borderColor: `color-mix(in srgb, ${accent} 70%, transparent)` }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={interiorRight}
@@ -648,8 +753,10 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
             )}
           </div>
         </div>
+        )}
 
-        {/* Bottom: Left monochrome pensive portrait, Right heading + 5 KHÔNG items */}
+        {/* Bottom: Left monochrome pensive portrait, Right heading + KHÔNG items */}
+        {vis.challenges !== false && (
         <div className="w-full max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-12 items-center">
           <div className="lg:col-span-6 flex justify-center lg:justify-start">
             {pensivePortrait && (
@@ -685,9 +792,12 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
             </div>
           </div>
         </div>
+        )}
       </section>
+      )}
 
       {/* SECTION 6: GỜ CÀFÊ HỖ TRỢ ĐƯỢC GÌ? */}
+      {vis.support !== false && (
       <section
         id="go-ho-tro-duoc-gi"
         className="w-full bg-white text-black py-16 md:py-[92px] scroll-mt-20"
@@ -704,25 +814,25 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
               />
             )}
             <h2
-              className="text-[38px] sm:text-[52px] md:text-[66px] leading-[1.1] text-[#C19646] font-normal"
+              className="text-[38px] sm:text-[52px] md:text-[66px] leading-[1.1] text-[var(--fe-accent)] font-normal"
               style={{ fontFamily: SERIF }}
             >
               {c.supportHeading}
             </h2>
           </div>
 
-          {/* Staggered 2-column benefits 1-6 + centered item 7 */}
+          {/* Staggered 2-column benefits + optional centered last odd item */}
           <div className="space-y-8">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-7">
-              {benefits.slice(0, 6).map((text, idx) => (
+              {(benefits.length % 2 === 1 ? benefits.slice(0, -1) : benefits).map((text, idx) => (
                 <div key={idx} className="flex items-center gap-4">
                   <span
-                    className="text-[44px] md:text-[54px] leading-none text-[#C19646] font-normal w-9 shrink-0 text-center"
+                    className="text-[44px] md:text-[54px] leading-none text-[var(--fe-accent)] font-normal w-9 shrink-0 text-center"
                     style={{ fontFamily: SERIF }}
                   >
                     {idx + 1}
                   </span>
-                  <div className="w-10 h-[1px] bg-[#C19646] shrink-0" aria-hidden="true" />
+                  <div className="w-10 h-[1px] bg-[var(--fe-accent)] shrink-0" aria-hidden="true" />
                   <p className="text-[16px] md:text-[17px] font-medium text-black leading-snug">
                     {text}
                   </p>
@@ -730,25 +840,27 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
               ))}
             </div>
 
-            {benefits[6] && (
+            {benefits.length % 2 === 1 && (
               <div className="flex items-center justify-center gap-4 pt-2">
                 <span
-                  className="text-[44px] md:text-[54px] leading-none text-[#C19646] font-normal w-9 shrink-0 text-center"
+                  className="text-[44px] md:text-[54px] leading-none text-[var(--fe-accent)] font-normal w-9 shrink-0 text-center"
                   style={{ fontFamily: SERIF }}
                 >
-                  7
+                  {benefits.length}
                 </span>
-                <div className="w-10 h-[1px] bg-[#C19646] shrink-0" aria-hidden="true" />
+                <div className="w-10 h-[1px] bg-[var(--fe-accent)] shrink-0" aria-hidden="true" />
                 <p className="text-[16px] md:text-[17px] font-medium text-black leading-snug">
-                  {benefits[6]}
+                  {benefits[benefits.length - 1]}
                 </p>
               </div>
             )}
           </div>
         </div>
       </section>
+      )}
 
       {/* SECTION 7: TÓM TẮT DỊCH VỤ (Full-bleed bright team meeting photo + white card) */}
+      {vis.serviceTable !== false && (
       <section
         id="tom-tat-dich-vu"
         className="relative w-full min-h-[540px] md:min-h-[640px] flex items-start py-12 md:py-16 bg-[#f0f0f0] scroll-mt-20 overflow-hidden"
@@ -775,17 +887,20 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
           )}
         </div>
       </section>
+      )}
 
       {/* SECTION 8: YÊU CẦU VỚI ĐỐI TÁC, RÀNG BUỘC & CÁC BƯỚC HỢP TÁC */}
+      {(vis.partner !== false || vis.steps !== false) && (
       <section className="w-full bg-white text-black py-16 md:py-[96px]">
         <div className="w-full max-w-[1140px] mx-auto px-5 space-y-20">
           {/* Top 3 columns */}
+          {vis.partner !== false && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div id="yeu-cau-voi-doi-tac" className="lg:col-span-5 space-y-5 scroll-mt-24">
               <div className="flex items-center gap-3">
-                <span className="w-5 h-5 rounded-full bg-[#C19646] shrink-0" />
+                <span className="w-5 h-5 rounded-full bg-[var(--fe-accent)] shrink-0" />
                 <h2 className="text-[22px] xl:text-[26px] font-bold uppercase text-black leading-tight whitespace-nowrap">
-                  YÊU CẦU VỚI ĐỐI TÁC
+                  {c.partnerReqTitle}
                 </h2>
               </div>
               <ul className="space-y-3.5 text-[15px] leading-[1.6] text-black/90 pl-2">
@@ -811,11 +926,11 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
                 /* eslint-disable-next-line @next/next/no-img-element */
                 <img
                   src={rangBuocHeader}
-                  alt="RÀNG BUỘC"
+                  alt={c.constraintsTitle}
                   className="w-full max-w-[300px] h-auto object-contain"
                 />
               ) : (
-                <h2 className="text-[26px] font-bold uppercase text-black">RÀNG BUỘC</h2>
+                <h2 className="text-[26px] font-bold uppercase text-black">{c.constraintsTitle}</h2>
               )}
               <ul className="space-y-2.5 text-[15px] leading-[1.6] text-black/90">
                 {c.constraints.map((item, idx) => (
@@ -824,18 +939,20 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
               </ul>
             </div>
           </div>
+          )}
 
           {/* Bottom: CÁC BƯỚC HỢP TÁC (S-curve U-turn gold timeline + bottom-left coffee scoop circle) */}
+          {vis.steps !== false && (
           <div id="cac-buoc-hop-tac" className="scroll-mt-24 pt-6">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
               {/* Left column: Title + bottom-left circular coffee scoop photo */}
               <div className="lg:col-span-3 flex flex-col items-start gap-8">
                 <div className="flex items-start gap-3">
-                  <span className="w-5 h-5 rounded-full bg-[#C19646] shrink-0 mt-1" />
+                  <span className="w-5 h-5 rounded-full bg-[var(--fe-accent)] shrink-0 mt-1" />
                   <h2 className="text-[24px] md:text-[28px] font-bold uppercase text-black leading-tight">
-                    CÁC BƯỚC
+                    {c.stepsHeadingLine1}
                     <br />
-                    HỢP TÁC
+                    {c.stepsHeadingLine2}
                   </h2>
                 </div>
                 {coffeeScoopCircle && (
@@ -848,31 +965,20 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
                 )}
               </div>
 
-              {/* Right column: U-turn S-curve timeline (1->2->3 top, 6<-5<-4 bottom) */}
+              {/* Right column: U-turn S-curve timeline */}
               <div className="lg:col-span-9">
-                <div className="relative md:border-r-2 md:border-t-2 md:border-b-2 md:border-[#C19646]/70 md:rounded-r-[110px] md:pr-12 md:py-8 space-y-10 md:space-y-14">
-                  {/* Top row: 1 -> 2 -> 3 */}
+                <div
+                  className="relative md:border-r-2 md:border-t-2 md:border-b-2 md:rounded-r-[110px] md:pr-12 md:py-8 space-y-10 md:space-y-14"
+                  style={{ borderColor: `color-mix(in srgb, ${accent} 70%, transparent)` }}
+                >
+                  {/* Top row */}
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    {steps.slice(0, 3).map((s) => (
-                      <div key={s.num} className="space-y-2.5">
+                    {topSteps.map((s, idx) => (
+                      <div key={`${s.num}-${idx}`} className="space-y-2.5">
                         <span className="inline-flex w-9 h-9 rounded-full bg-black text-white font-bold text-sm items-center justify-center">
                           {s.num}
                         </span>
                         <p className="text-[14px] leading-[1.55] text-black/90 font-medium">
-                          {s.title}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Bottom row: 6 <- 5 <- 4 (right-to-left flow on desktop) */}
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    {[steps[5], steps[4], steps[3]].map((s) => (
-                      <div key={s.num} className="space-y-2">
-                        <span className="inline-flex w-9 h-9 rounded-full bg-black text-white font-bold text-sm items-center justify-center">
-                          {s.num}
-                        </span>
-                        <p className="text-[14px] leading-[1.5] text-black font-semibold">
                           {s.title}
                         </p>
                         {s.sub && (
@@ -881,14 +987,36 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
                       </div>
                     ))}
                   </div>
+
+                  {/* Bottom row (right-to-left U-turn flow on desktop) */}
+                  {bottomSteps.length > 0 && (
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                      {bottomSteps.map((s, idx) => (
+                        <div key={`${s.num}-${idx}`} className="space-y-2">
+                          <span className="inline-flex w-9 h-9 rounded-full bg-black text-white font-bold text-sm items-center justify-center">
+                            {s.num}
+                          </span>
+                          <p className="text-[14px] leading-[1.5] text-black font-semibold">
+                            {s.title}
+                          </p>
+                          {s.sub && (
+                            <p className="text-[13px] leading-[1.5] text-black/75">{s.sub}</p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
           </div>
+          )}
         </div>
       </section>
+      )}
 
       {/* SECTION 9: CÁC MỨC PHÍ & DỊCH VỤ HỖ TRỢ */}
+      {(vis.fees !== false || vis.services !== false) && (
       <section className="relative w-full bg-[#1A1A1A] text-white py-20 md:py-[100px] overflow-hidden">
         {darkTextureBg && (
           /* eslint-disable-next-line @next/next/no-img-element */
@@ -901,13 +1029,14 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
         )}
 
         <div className="relative z-10 w-full max-w-[1140px] mx-auto px-5 space-y-20">
-          {/* Top Half: CÁC MỨC PHÍ (Triangular overlapping 3-circle Venn graphic) */}
+          {/* Top Half: CÁC MỨC PHÍ */}
+          {vis.fees !== false && (
           <div className="space-y-8 text-center">
             <h2
               className="text-[42px] sm:text-[56px] md:text-[70px] leading-[1.15] uppercase font-normal tracking-wider"
               style={{ fontFamily: SERIF, color: "rgba(255, 255, 255, 0.33)" }}
             >
-              CÁC MỨC PHÍ
+              {c.feesTitle}
             </h2>
 
             {feesVennGraphic && (
@@ -915,14 +1044,16 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={feesVennGraphic}
-                  alt="Đầu tư ban đầu 400-600 triệu, Lợi nhuận mỗi tháng 20-70 triệu, Kỳ vọng lãi 2,5 đến 9 lần"
+                  alt={c.feesTitle}
                   className="w-full max-w-[540px] h-auto object-contain"
                 />
               </div>
             )}
           </div>
+          )}
 
           {/* Bottom Half: DỊCH VỤ HỖ TRỢ + Red-apron Roaster Photo */}
+          {vis.services !== false && (
           <div
             id="dich-vu-ho-tro"
             className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center pt-8 scroll-mt-24"
@@ -932,18 +1063,18 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
                 className="text-[34px] md:text-[45px] leading-[1.2] uppercase font-normal text-white"
                 style={{ fontFamily: SERIF }}
               >
-                DỊCH VỤ HỖ TRỢ
+                {c.servicesTitle}
               </h2>
 
               <div className="space-y-6">
                 {supportServices.map((grp, idx) => (
                   <div key={idx} className="space-y-1.5">
-                    <h3 className="text-[24px] md:text-[32px] font-semibold text-[#C19646] leading-tight">
+                    <h3 className="text-[24px] md:text-[32px] font-semibold text-[var(--fe-accent)] leading-tight">
                       {grp.title}
                     </h3>
                     <ul className="space-y-1 text-[15.5px] text-white/90">
-                      {grp.items.map((it) => (
-                        <li key={it}>{it}</li>
+                      {grp.items.map((it, itIdx) => (
+                        <li key={`${it}-${itIdx}`}>{it}</li>
                       ))}
                     </ul>
                   </div>
@@ -956,14 +1087,16 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
                 /* eslint-disable-next-line @next/next/no-img-element */
                 <img
                   src={roasterRedApron}
-                  alt="Dịch vụ hỗ trợ vận hành Gờ Càfê"
+                  alt={c.servicesTitle}
                   className="w-full max-w-[560px] h-auto object-cover shadow-xl"
                 />
               )}
             </div>
           </div>
+          )}
         </div>
       </section>
+      )}
     </div>
   );
 }

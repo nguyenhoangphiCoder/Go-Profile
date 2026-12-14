@@ -278,6 +278,15 @@ export interface ProductGridBlockPayload {
   title?: string;
   subtitle?: string;
   backgroundImageUrl?: string;
+  overlayOpacity?: number;
+  parallaxBg?: boolean;
+  showCategoryThumbnails?: boolean;
+  showCol2?: boolean;
+  eyebrowColor?: string;
+  titleColor?: string;
+  subtitleColor?: string;
+  boardBgColor?: string;
+  boardTextColor?: string;
   col1Label?: string;
   col2Label?: string;
   categoryImages?: Record<string, string>;
@@ -400,6 +409,14 @@ export interface HeadingBlockPayload {
 export interface TextBlockPayload {
   content: string;
   align?: "left" | "center" | "right";
+  variant?: "default" | "editorial-qa" | string;
+  title?: string;
+  titleAlign?: "left" | "center" | "right";
+  titleColor?: string;
+  accentColor?: string;
+  bodyColor?: string;
+  bgColor?: string;
+  maxWidthPx?: number;
 }
 
 export interface LinkButtonColorOverride {

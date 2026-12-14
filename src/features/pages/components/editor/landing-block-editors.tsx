@@ -772,48 +772,222 @@ export function ProductGridEditor({
         />
       </div>
 
-      {p.layout === "menu-board" && (
-        <div className="p-3 rounded-xl border border-border/70 bg-muted/20 space-y-2.5">
-          <div>
-            <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-              URL Ảnh nền tràn viền phía sau bảng Menu
-            </label>
-            <input
-              type="text"
-              value={p.backgroundImageUrl || ""}
-              onChange={(e) => updatePayload({ backgroundImageUrl: e.target.value.trim() || "" })}
-              placeholder="https://.../menu-bg.jpg"
-              className="w-full px-3 py-1.5 text-xs rounded-lg border border-input bg-background"
-            />
-          </div>
-          <div className="grid grid-cols-2 gap-2.5">
-            <div>
-              <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                Tên cột giá 1
-              </label>
-              <input
-                type="text"
-                value={p.col1Label || ""}
-                onChange={(e) => updatePayload({ col1Label: e.target.value })}
-                placeholder="Size M"
-                className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-input bg-background"
+      {p.layout === "menu-board" &&
+        (() => {
+          const catImages = p.categoryImages || {};
+          const orderedCats = [...categories];
+          for (const it of items) {
+            const c = (it.category || "").trim();
+            if (c && !orderedCats.includes(c)) orderedCats.push(c);
+          }
+
+          return (
+            <div className="p-3.5 rounded-xl border border-border/80 bg-muted/20 space-y-3.5">
+              <MediaPickerField
+                label="Ảnh nền tràn viền phía sau bảng Menu"
+                mediaUrl={p.backgroundImageUrl}
+                availableMedia={availableMedia}
+                onMediaAdded={onMediaAdded}
+                onChange={(_mId, mUrl) => updatePayload({ backgroundImageUrl: mUrl || "" })}
               />
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                    Tên cột giá 1
+                  </label>
+                  <input
+                    type="text"
+                    value={p.col1Label || ""}
+                    onChange={(e) => updatePayload({ col1Label: e.target.value })}
+                    placeholder="Size M"
+                    className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-input bg-background"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                    Tên cột giá 2
+                  </label>
+                  <input
+                    type="text"
+                    value={p.col2Label || ""}
+                    onChange={(e) => updatePayload({ col2Label: e.target.value })}
+                    placeholder="Size L"
+                    disabled={p.showCol2 === false}
+                    className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-input bg-background disabled:opacity-50"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                  Độ tối lớp phủ ảnh nền ({p.overlayOpacity ?? 14}%)
+                </label>
+                <input
+                  type="range"
+                  min={0}
+                  max={80}
+                  step={2}
+                  value={p.overlayOpacity ?? 14}
+                  onChange={(e) => updatePayload({ overlayOpacity: Number(e.target.value) })}
+                  className="w-full accent-primary"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <label className="flex items-center gap-2 text-xs font-medium text-foreground cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={p.showCol2 !== false}
+                    onChange={(e) => updatePayload({ showCol2: e.target.checked })}
+                    className="w-4 h-4 accent-primary"
+                  />
+                  <span>Hiện cột giá 2</span>
+                </label>
+                <label className="flex items-center gap-2 text-xs font-medium text-foreground cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={p.showCategoryThumbnails !== false}
+                    onChange={(e) => updatePayload({ showCategoryThumbnails: e.target.checked })}
+                    className="w-4 h-4 accent-primary"
+                  />
+                  <span>Hiện ảnh tròn nhóm</span>
+                </label>
+                <label className="flex items-center gap-2 text-xs font-medium text-foreground cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={p.parallaxBg !== false}
+                    onChange={(e) => updatePayload({ parallaxBg: e.target.checked })}
+                    className="w-4 h-4 accent-primary"
+                  />
+                  <span>Nền cố định (Parallax)</span>
+                </label>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1 border-t border-border/60">
+                <label className="space-y-1 text-[10px] font-medium text-muted-foreground">
+                  <span className="block">Màu nhãn trên</span>
+                  <input
+                    type="color"
+                    value={p.eyebrowColor || "#111111"}
+                    onChange={(e) => updatePayload({ eyebrowColor: e.target.value })}
+                    className="w-full h-7 rounded cursor-pointer border border-input bg-transparent"
+                  />
+                </label>
+                <label className="space-y-1 text-[10px] font-medium text-muted-foreground">
+                  <span className="block">Màu tiêu đề</span>
+                  <input
+                    type="color"
+                    value={p.titleColor || "#000000"}
+                    onChange={(e) => updatePayload({ titleColor: e.target.value })}
+                    className="w-full h-7 rounded cursor-pointer border border-input bg-transparent"
+                  />
+                </label>
+                <label className="space-y-1 text-[10px] font-medium text-muted-foreground">
+                  <span className="block">Màu mô tả</span>
+                  <input
+                    type="color"
+                    value={p.subtitleColor || "#ffffff"}
+                    onChange={(e) => updatePayload({ subtitleColor: e.target.value })}
+                    className="w-full h-7 rounded cursor-pointer border border-input bg-transparent"
+                  />
+                </label>
+                <label className="space-y-1 text-[10px] font-medium text-muted-foreground">
+                  <span className="block">Nền bảng Menu</span>
+                  <input
+                    type="color"
+                    value={p.boardBgColor || "#ffffff"}
+                    onChange={(e) => updatePayload({ boardBgColor: e.target.value })}
+                    className="w-full h-7 rounded cursor-pointer border border-input bg-transparent"
+                  />
+                </label>
+                <label className="space-y-1 text-[10px] font-medium text-muted-foreground">
+                  <span className="block">Chữ bảng Menu</span>
+                  <input
+                    type="color"
+                    value={p.boardTextColor || "#333333"}
+                    onChange={(e) => updatePayload({ boardTextColor: e.target.value })}
+                    className="w-full h-7 rounded cursor-pointer border border-input bg-transparent"
+                  />
+                </label>
+              </div>
+
+              {orderedCats.length > 0 && p.showCategoryThumbnails !== false && (
+                <div className="pt-2.5 border-t border-border/60 space-y-2.5">
+                  <div className="text-[11px] font-bold text-foreground">
+                    Ảnh tròn đại diện cho từng nhóm món ({orderedCats.length})
+                  </div>
+                  <div className="space-y-2">
+                    {orderedCats.map((cat) => {
+                      const imgVal = catImages[cat] || "";
+                      return (
+                        <div
+                          key={cat}
+                          className="flex items-center gap-2.5 p-2 rounded-lg border border-border/70 bg-background/80"
+                        >
+                          {imgVal ? (
+                            /* eslint-disable-next-line @next/next/no-img-element */
+                            <img
+                              src={imgVal}
+                              alt={cat}
+                              className="w-9 h-9 rounded-full object-cover border border-border shrink-0"
+                            />
+                          ) : (
+                            <div className="w-9 h-9 rounded-full bg-muted border border-dashed border-border shrink-0" />
+                          )}
+                          <div className="flex-1 min-w-0 space-y-1">
+                            <div className="text-[11px] font-bold text-foreground truncate">
+                              {cat}
+                            </div>
+                            <input
+                              type="text"
+                              value={imgVal}
+                              onChange={(e) =>
+                                updatePayload({
+                                  categoryImages: {
+                                    ...catImages,
+                                    [cat]: e.target.value.trim(),
+                                  },
+                                })
+                              }
+                              placeholder="URL ảnh nhóm hoặc chọn từ Media..."
+                              className="w-full px-2 py-1 text-[11px] font-mono rounded-md border border-input bg-background"
+                            />
+                            {availableMedia.length > 0 && (
+                              <select
+                                value=""
+                                onChange={(e) => {
+                                  if (e.target.value) {
+                                    updatePayload({
+                                      categoryImages: {
+                                        ...catImages,
+                                        [cat]: e.target.value,
+                                      },
+                                    });
+                                  }
+                                }}
+                                className="w-full px-2 py-1 text-[11px] rounded-md border border-input bg-background"
+                              >
+                                <option value="">-- Chọn từ Thư viện Media --</option>
+                                {availableMedia
+                                  .filter((m) => Boolean(m.publicUrl))
+                                  .map((m) => (
+                                    <option key={m.id} value={m.publicUrl || ""}>
+                                      {m.originalFilename || m.publicUrl}
+                                    </option>
+                                  ))}
+                              </select>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
-            <div>
-              <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                Tên cột giá 2
-              </label>
-              <input
-                type="text"
-                value={p.col2Label || ""}
-                onChange={(e) => updatePayload({ col2Label: e.target.value })}
-                placeholder="Size L"
-                className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-input bg-background"
-              />
-            </div>
-          </div>
-        </div>
-      )}
+          );
+        })()}
 
       <div>
         <label className="block font-semibold text-muted-foreground mb-1">
