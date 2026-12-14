@@ -6,6 +6,7 @@ import { Select } from "@/components/ui/select";
 import { RecruitmentBoardEditor } from "./recruitment-board-editor";
 import { ProductDisclosureEditor } from "./product-disclosure-editor";
 import { InStoreExperienceEditor } from "./in-store-experience-editor";
+import { RoasteryEditorialEditor } from "./roastery-editorial-editor";
 import type {
   BannerSliderBlockPayload,
   CtaBannerBlockPayload,
@@ -678,6 +679,14 @@ export function PricingTableEditor({
       </div>
 
       <AnchorIdField value={p.anchorId} onChange={(v) => updatePayload({ anchorId: v })} />
+
+      {p.variant === "roastery-editorial" && (
+        <RoasteryEditorialEditor
+          payload={payload}
+          updatePayload={updatePayload}
+          availableMedia={availableMedia}
+        />
+      )}
     </div>
   );
 }
