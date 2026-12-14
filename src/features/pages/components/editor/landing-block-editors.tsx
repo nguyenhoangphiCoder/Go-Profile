@@ -508,6 +508,7 @@ export function PricingTableEditor({
   payload,
   updatePayload,
   availableMedia,
+  onMediaAdded,
 }: LandingEditorProps) {
   const p = payload as PricingTableBlockPayload;
   if (p.variant === "recruitment-board") {
@@ -516,6 +517,7 @@ export function PricingTableEditor({
         payload={payload}
         updatePayload={updatePayload}
         availableMedia={availableMedia}
+        onMediaAdded={onMediaAdded}
       />
     );
   }
@@ -528,6 +530,7 @@ export function PricingTableEditor({
         payload={payload}
         updatePayload={updatePayload}
         availableMedia={availableMedia}
+        onMediaAdded={onMediaAdded}
       />
     );
   }
@@ -537,6 +540,7 @@ export function PricingTableEditor({
         payload={payload}
         updatePayload={updatePayload}
         availableMedia={availableMedia}
+        onMediaAdded={onMediaAdded}
       />
     );
   }
@@ -701,6 +705,7 @@ export function PricingTableEditor({
           payload={payload}
           updatePayload={updatePayload}
           availableMedia={availableMedia}
+          onMediaAdded={onMediaAdded}
         />
       )}
     </div>
@@ -917,68 +922,29 @@ export function ProductGridEditor({
                   <div className="text-[11px] font-bold text-foreground">
                     Ảnh tròn đại diện cho từng nhóm món ({orderedCats.length})
                   </div>
-                  <div className="space-y-2">
+                  <div className="space-y-3">
                     {orderedCats.map((cat) => {
                       const imgVal = catImages[cat] || "";
                       return (
                         <div
                           key={cat}
-                          className="flex items-center gap-2.5 p-2 rounded-lg border border-border/70 bg-background/80"
+                          className="p-2.5 rounded-xl border border-border/70 bg-background/80"
                         >
-                          {imgVal ? (
-                            /* eslint-disable-next-line @next/next/no-img-element */
-                            <img
-                              src={imgVal}
-                              alt={cat}
-                              className="w-9 h-9 rounded-full object-cover border border-border shrink-0"
-                            />
-                          ) : (
-                            <div className="w-9 h-9 rounded-full bg-muted border border-dashed border-border shrink-0" />
-                          )}
-                          <div className="flex-1 min-w-0 space-y-1">
-                            <div className="text-[11px] font-bold text-foreground truncate">
-                              {cat}
-                            </div>
-                            <input
-                              type="text"
-                              value={imgVal}
-                              onChange={(e) =>
-                                updatePayload({
-                                  categoryImages: {
-                                    ...catImages,
-                                    [cat]: e.target.value.trim(),
-                                  },
-                                })
-                              }
-                              placeholder="URL ảnh nhóm hoặc chọn từ Media..."
-                              className="w-full px-2 py-1 text-[11px] font-mono rounded-md border border-input bg-background"
-                            />
-                            {availableMedia.length > 0 && (
-                              <select
-                                value=""
-                                onChange={(e) => {
-                                  if (e.target.value) {
-                                    updatePayload({
-                                      categoryImages: {
-                                        ...catImages,
-                                        [cat]: e.target.value,
-                                      },
-                                    });
-                                  }
-                                }}
-                                className="w-full px-2 py-1 text-[11px] rounded-md border border-input bg-background"
-                              >
-                                <option value="">-- Chọn từ Thư viện Media --</option>
-                                {availableMedia
-                                  .filter((m) => Boolean(m.publicUrl))
-                                  .map((m) => (
-                                    <option key={m.id} value={m.publicUrl || ""}>
-                                      {m.originalFilename || m.publicUrl}
-                                    </option>
-                                  ))}
-                              </select>
-                            )}
-                          </div>
+                          <MediaPickerField
+                            label={`Nhóm: ${cat}`}
+                            mediaUrl={imgVal || null}
+                            aspectHint="circle"
+                            availableMedia={availableMedia}
+                            onMediaAdded={onMediaAdded}
+                            onChange={(_mId, mUrl) =>
+                              updatePayload({
+                                categoryImages: {
+                                  ...catImages,
+                                  [cat]: mUrl || "",
+                                },
+                              })
+                            }
+                          />
                         </div>
                       );
                     })}

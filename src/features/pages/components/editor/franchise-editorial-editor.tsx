@@ -9,7 +9,7 @@ import {
   type FranchiseSectionVisibility,
   type FranchiseTocGroup,
 } from "@/features/renderer/blocks/franchise-editorial";
-import { resolveMediaUrl } from "@/features/renderer/media";
+import { MediaPickerField } from "@/components/admin/media-picker-field";
 
 interface FranchiseEditorialEditorProps {
   payload: Record<string, unknown>;
@@ -19,6 +19,11 @@ interface FranchiseEditorialEditorProps {
     originalFilename: string | null;
     publicUrl: string | null;
   }[];
+  onMediaAdded?: (newMedia: {
+    id: string;
+    originalFilename: string | null;
+    publicUrl: string | null;
+  }) => void;
 }
 
 function linesToArray(text: string): string[] {
@@ -32,6 +37,7 @@ export function FranchiseEditorialEditor({
   payload,
   updatePayload,
   availableMedia = [],
+  onMediaAdded,
 }: FranchiseEditorialEditorProps) {
   const p = payload as FranchiseEditorialPayload;
   const c: Required<FranchiseEditorialContent> = {
@@ -111,50 +117,18 @@ export function FranchiseEditorialEditor({
 
   const renderImageSlot = (slot: { key: keyof FranchiseEditorialPayload; label: string }) => {
     const val = (p[slot.key] as string | undefined) || "";
-    const previewUrl = resolveMediaUrl(val);
     return (
       <div
         key={slot.key}
-        className="space-y-1.5 pb-3 border-b border-border/60 last:border-0 last:pb-0"
+        className="pb-3 border-b border-border/60 last:border-0 last:pb-0"
       >
-        <label className={labelCls}>{slot.label}</label>
-        <div className="flex items-center gap-3">
-          {previewUrl && (
-            /* eslint-disable-next-line @next/next/no-img-element */
-            <img
-              src={previewUrl}
-              alt={slot.label}
-              className="w-12 h-12 rounded-xl object-cover border border-border shrink-0 bg-muted/30"
-            />
-          )}
-          <div className="flex-1 min-w-0 space-y-1.5">
-            <input
-              type="text"
-              value={val}
-              onChange={(e) => updatePayload({ [slot.key]: e.target.value })}
-              placeholder="URL ảnh hoặc chọn từ thư viện"
-              className={`${inputCls} font-mono text-xs`}
-            />
-            {availableMedia.length > 0 && (
-              <select
-                value=""
-                onChange={(e) => {
-                  if (e.target.value) updatePayload({ [slot.key]: e.target.value });
-                }}
-                className={inputCls}
-              >
-                <option value="">-- Chọn từ Thư viện Media --</option>
-                {availableMedia
-                  .filter((m) => Boolean(m.publicUrl))
-                  .map((m) => (
-                    <option key={m.id} value={m.publicUrl || ""}>
-                      {m.originalFilename || m.publicUrl}
-                    </option>
-                  ))}
-              </select>
-            )}
-          </div>
-        </div>
+        <MediaPickerField
+          label={slot.label}
+          mediaUrl={val || null}
+          availableMedia={availableMedia}
+          onMediaAdded={onMediaAdded}
+          onChange={(_mId, mUrl) => updatePayload({ [slot.key]: mUrl || "" })}
+        />
       </div>
     );
   };

@@ -7,7 +7,7 @@ import type {
   RoasteryEditorialConfig,
   RoasteryEditorialStat,
 } from "../../types";
-import { resolveMediaUrl } from "@/features/renderer/media";
+import { MediaPickerField } from "@/components/admin/media-picker-field";
 
 interface RoasteryEditorialEditorProps {
   payload: Record<string, unknown>;
@@ -17,6 +17,11 @@ interface RoasteryEditorialEditorProps {
     originalFilename: string | null;
     publicUrl: string | null;
   }[];
+  onMediaAdded?: (newMedia: {
+    id: string;
+    originalFilename: string | null;
+    publicUrl: string | null;
+  }) => void;
 }
 
 function linesToArray(text: string): string[] {
@@ -34,6 +39,7 @@ export function RoasteryEditorialEditor({
   payload,
   updatePayload,
   availableMedia = [],
+  onMediaAdded,
 }: RoasteryEditorialEditorProps) {
   const p = payload as PricingTableBlockPayload;
   const ed: RoasteryEditorialConfig = p.editorial || {};
@@ -173,31 +179,13 @@ export function RoasteryEditorialEditor({
                       className={inputCls}
                     />
                   </div>
-                  <input
-                    type="text"
-                    value={st.iconUrl || ""}
-                    onChange={(e) => updateStat(idx, { iconUrl: e.target.value })}
-                    placeholder="URL icon (tùy chọn)"
-                    className={`${inputCls} font-mono`}
+                  <MediaPickerField
+                    label="Icon chỉ số (tùy chọn)"
+                    mediaUrl={st.iconUrl || null}
+                    availableMedia={availableMedia}
+                    onMediaAdded={onMediaAdded}
+                    onChange={(_mId, mUrl) => updateStat(idx, { iconUrl: mUrl || "" })}
                   />
-                  {availableMedia.length > 0 && (
-                    <select
-                      value=""
-                      onChange={(e) => {
-                        if (e.target.value) updateStat(idx, { iconUrl: e.target.value });
-                      }}
-                      className={inputCls}
-                    >
-                      <option value="">-- Chọn icon từ Thư viện Media --</option>
-                      {availableMedia
-                        .filter((m) => Boolean(m.publicUrl))
-                        .map((m) => (
-                          <option key={m.id} value={m.publicUrl || ""}>
-                            {m.originalFilename || m.publicUrl}
-                          </option>
-                        ))}
-                    </select>
-                  )}
                   <div className="flex flex-wrap items-center gap-3 pt-1">
                     <label className="flex items-center gap-1.5 text-[11px] text-muted-foreground cursor-pointer">
                       <input
@@ -379,51 +367,21 @@ export function RoasteryEditorialEditor({
           )}
         </button>
         {openSec === "images" && (
-          <div className="p-3 pt-2 border-t border-border space-y-2.5">
+          <div className="p-3 pt-2 border-t border-border space-y-3">
             {imageFields.map((field) => {
               const val = (ed[field.key] as string | undefined) || "";
-              const previewUrl = resolveMediaUrl(val);
               return (
-                <div key={field.key} className="space-y-1">
-                  <label className="block text-[10px] font-semibold text-muted-foreground">
-                    {field.label}
-                  </label>
-                  <div className="flex items-center gap-2">
-                    {previewUrl && (
-                      /* eslint-disable-next-line @next/next/no-img-element */
-                      <img
-                        src={previewUrl}
-                        alt={field.label}
-                        className="w-10 h-10 rounded-md object-cover border border-border shrink-0"
-                      />
-                    )}
-                    <div className="flex-1 min-w-0 space-y-1">
-                      <input
-                        type="text"
-                        value={val}
-                        onChange={(e) => updateEditorial({ [field.key]: e.target.value })}
-                        className={`${inputCls} font-mono`}
-                      />
-                      {availableMedia.length > 0 && (
-                        <select
-                          value=""
-                          onChange={(e) => {
-                            if (e.target.value) updateEditorial({ [field.key]: e.target.value });
-                          }}
-                          className={inputCls}
-                        >
-                          <option value="">-- Chọn từ Thư viện Media --</option>
-                          {availableMedia
-                            .filter((m) => Boolean(m.publicUrl))
-                            .map((m) => (
-                              <option key={m.id} value={m.publicUrl || ""}>
-                                {m.originalFilename || m.publicUrl}
-                              </option>
-                            ))}
-                        </select>
-                      )}
-                    </div>
-                  </div>
+                <div
+                  key={field.key}
+                  className="pb-2.5 border-b border-border/60 last:border-0 last:pb-0"
+                >
+                  <MediaPickerField
+                    label={field.label}
+                    mediaUrl={val || null}
+                    availableMedia={availableMedia}
+                    onMediaAdded={onMediaAdded}
+                    onChange={(_mId, mUrl) => updateEditorial({ [field.key]: mUrl || "" })}
+                  />
                 </div>
               );
             })}

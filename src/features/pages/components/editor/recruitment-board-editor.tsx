@@ -16,7 +16,7 @@ import type {
   RecruitmentBoardPayload,
   RecruitmentJobItem,
 } from "@/features/renderer/blocks/recruitment-board";
-import { resolveMediaUrl } from "@/features/renderer/media";
+import { MediaPickerField } from "@/components/admin/media-picker-field";
 
 interface RecruitmentBoardEditorProps {
   payload: Record<string, unknown>;
@@ -26,6 +26,11 @@ interface RecruitmentBoardEditorProps {
     originalFilename: string | null;
     publicUrl: string | null;
   }[];
+  onMediaAdded?: (newMedia: {
+    id: string;
+    originalFilename: string | null;
+    publicUrl: string | null;
+  }) => void;
 }
 
 type TopSectionTab = "jobs" | "banner" | "about" | "search" | "popup";
@@ -53,6 +58,7 @@ export function RecruitmentBoardEditor({
   payload,
   updatePayload,
   availableMedia = [],
+  onMediaAdded,
 }: RecruitmentBoardEditorProps) {
   const p = payload as RecruitmentBoardPayload;
   const jobs = p.jobs ?? [];
@@ -512,50 +518,18 @@ export function RecruitmentBoardEditor({
         <div className="p-4 rounded-2xl border border-border/80 bg-card space-y-4">
           {imageSlots.map((slot) => {
             const val = p[slot.key] || "";
-            const previewUrl = resolveMediaUrl(val);
             return (
               <div
                 key={slot.key}
-                className="space-y-1.5 pb-3 border-b border-border/60 last:border-0 last:pb-0"
+                className="pb-3 border-b border-border/60 last:border-0 last:pb-0"
               >
-                <label className={labelCls}>{slot.label}</label>
-                <div className="flex items-center gap-3">
-                  {previewUrl && (
-                    /* eslint-disable-next-line @next/next/no-img-element */
-                    <img
-                      src={previewUrl}
-                      alt={slot.label}
-                      className="w-14 h-14 rounded-xl object-cover border border-border shrink-0 bg-muted"
-                    />
-                  )}
-                  <div className="flex-1 min-w-0 space-y-2">
-                    <input
-                      type="text"
-                      value={val}
-                      onChange={(e) => updatePayload({ [slot.key]: e.target.value })}
-                      placeholder="https://... hoặc chọn từ Thư viện Media"
-                      className={`${inputCls} font-mono text-xs`}
-                    />
-                    {availableMedia.length > 0 && (
-                      <select
-                        value=""
-                        onChange={(e) => {
-                          if (e.target.value) updatePayload({ [slot.key]: e.target.value });
-                        }}
-                        className={inputCls}
-                      >
-                        <option value="">-- Chọn nhanh từ Thư viện Media --</option>
-                        {availableMedia
-                          .filter((m) => Boolean(m.publicUrl))
-                          .map((m) => (
-                            <option key={m.id} value={m.publicUrl || ""}>
-                              {m.originalFilename || m.publicUrl}
-                            </option>
-                          ))}
-                      </select>
-                    )}
-                  </div>
-                </div>
+                <MediaPickerField
+                  label={slot.label}
+                  mediaUrl={val || null}
+                  availableMedia={availableMedia}
+                  onMediaAdded={onMediaAdded}
+                  onChange={(_mId, mUrl) => updatePayload({ [slot.key]: mUrl || "" })}
+                />
               </div>
             );
           })}
