@@ -2,8 +2,57 @@
 
 import { resolveMediaUrl } from "../media";
 
+export interface FranchiseChallengeItem {
+  lead: string;
+  rest: string;
+  detail: string;
+}
+
+export interface FranchiseStepItem {
+  num: string;
+  title: string;
+  sub: string;
+}
+
+export interface FranchiseServiceGroup {
+  title: string;
+  items: string[];
+}
+
+export interface FranchiseEditorialContent {
+  heroEyebrow?: string;
+  heroTitleLine1?: string;
+  heroTitleLine2?: string;
+  heroSubtitle?: string;
+  philosophyCol1Title?: string;
+  philosophyCol1Body?: string[];
+  philosophyPrice?: string;
+  philosophySpaces?: string[];
+  philosophyArea?: string;
+  philosophyCol2Title?: string;
+  philosophyCol2Body?: string[];
+  philosophyCustomers?: string;
+  philosophyLocation?: string;
+  visionQuote?: string;
+  visionBadge?: string;
+  achievementsTitle?: string;
+  challengesHeading1?: string;
+  challengesHeading2?: string;
+  challenges?: FranchiseChallengeItem[];
+  supportHeading?: string;
+  supportBenefits?: string[];
+  partnerReqTitle?: string;
+  partnerReqs?: string[];
+  constraints?: string[];
+  steps?: FranchiseStepItem[];
+  feesTitle?: string;
+  servicesTitle?: string;
+  supportServices?: FranchiseServiceGroup[];
+}
+
 export interface FranchiseEditorialPayload {
   variant?: string;
+  content?: FranchiseEditorialContent;
   // Section 1 & 2
   heroBgUrl?: string;
   heroCupsUrl?: string;
@@ -106,15 +155,6 @@ const CHALLENGES = [
   },
 ];
 
-const SUPPORT_BENEFITS_PAIR = [
-  { num: "1", text: "Mở đúng quán, đúng địa điểm" },
-  { num: "2", text: "Setup quán đúng mô hình" },
-  { num: "3", text: "Đào tạo vận hành bài bản, chuyên nghiệp" },
-  { num: "4", text: "Cafe chất lượng hàng đầu" },
-  { num: "5", text: "Thương hiệu được kiểm chứng và ưa thích" },
-  { num: "6", text: "Hỗ trợ, đào tạo vận hành mạnh mẽ" },
-];
-
 const SUPPORT_SERVICES = [
   {
     title: "Nhân sự",
@@ -134,7 +174,82 @@ const SUPPORT_SERVICES = [
   },
 ];
 
+export const DEFAULT_FRANCHISE_CONTENT: Required<FranchiseEditorialContent> = {
+  heroEyebrow: "CẨM NANG",
+  heroTitleLine1: "NHƯỢNG QUYỀN",
+  heroTitleLine2: "THƯƠNG HIỆU",
+  heroSubtitle: "Gờ càfê bắt đầu nhượng quyền từ 2023",
+  philosophyCol1Title: "Cafe không phải là mặt hàng xa xỉ",
+  philosophyCol1Body: [
+    "Cafe nên là thức uống ai cũng có thể uống được hàng ngày. Nó là năng lượng, là chất xúc tác cho các mối quan hệ mỗi ngày.",
+    "Do vậy, tại Gờ chúng tôi luôn cố gắng cung cấp những trải nghiệm đi cafe với mức giá mà đa số mọi người có thể thưởng thức hàng ngày.",
+  ],
+  philosophyPrice: "Trung cấp",
+  philosophySpaces: ["Không gian mở", "Thân thuộc", "Không theo trend", "Không đẹp lộng lẫy"],
+  philosophyArea: "Trung bình (60-150m2)",
+  philosophyCol2Title: "Người Việt xứng đáng uống cafe tốt hơn",
+  philosophyCol2Body: [
+    "Là cường quốc xuất khẩu cafe, người Việt xứng đáng được uống những loại cafe chất lượng tốt hơn và hợp vệ sinh hơn.",
+    "Cafe tỉ lệ chín cao, sơ chế đúng chuẩn sẽ mang lại hương vị tuyệt vời là kim chỉ nam của Gờ.",
+  ],
+  philosophyCustomers: "Trưởng thành, đã đi làm",
+  philosophyLocation: "Gần khu văn phòng, hoặc khu dân cư sinh sống",
+  visionQuote: "Cafe sạch, chất lượng cao là xu hướng tất yếu khi đời sống được cải thiện.",
+  visionBadge:
+    "Nhượng quyền, chuyển giao kiến thức để cùng tạo nên một cộng đồng kinh doanh cafe bền vững.",
+  achievementsTitle: "THÀNH QUẢ",
+  challengesHeading1: "NHỮNG KHÓ KHĂN",
+  challengesHeading2: "KHI KHỞI NGHIỆP CAFE",
+  challenges: CHALLENGES,
+  supportHeading: "hỗ trợ được gì?",
+  supportBenefits: [
+    "Mở đúng quán, đúng địa điểm",
+    "Setup quán đúng mô hình",
+    "Đào tạo vận hành bài bản, chuyên nghiệp",
+    "Cafe chất lượng hàng đầu",
+    "Thương hiệu được kiểm chứng và ưa thích",
+    "Hỗ trợ, đào tạo vận hành mạnh mẽ",
+    "Tạo ưu thế lâu dài, bền vững",
+  ],
+  partnerReqTitle: "YÊU CẦU VỚI ĐỐI TÁC",
+  partnerReqs: [
+    "Có cùng triết lý kinh doanh cafe sạch.",
+    "Có hiểu biết cơ bản về kinh doanh và vận hành cửa hàng một cách bền vững.",
+    "Đủ tài chính để xây dựng một cửa hàng chỉn chu, bền vững.",
+  ],
+  constraints: [
+    "Xây dựng theo concept chung",
+    "Tác phong nhân sự (đồng phục, đào tạo)",
+    "Hệ thống phần mềm (camera, pos)",
+    "Nguyên vật liệu, công thức chuẩn",
+    "Menu, giá bán cho những món chính",
+  ],
+  steps: [
+    { num: "1", title: "Tìm hiểu cơ hội hợp tác & Thẩm định năng lực nhà đầu tư", sub: "" },
+    { num: "2", title: "Thẩm định mặt bằng & Đặt cọc nhượng quyền", sub: "" },
+    { num: "3", title: "Chốt mặt bằng và ký hợp đồng chính thức", sub: "" },
+    { num: "4", title: "Setup quán", sub: "Gờ càfê tư vấn và giám sát" },
+    { num: "5", title: "Đào tạo và chuyển giao", sub: "Đào tạo nhân sự, pha chế, vận hành cửa hàng" },
+    { num: "6", title: "Hỗ trợ vận hành", sub: "" },
+  ],
+  feesTitle: "CÁC MỨC PHÍ",
+  servicesTitle: "DỊCH VỤ HỖ TRỢ",
+  supportServices: SUPPORT_SERVICES,
+};
+
 export function FranchiseEditorialView({ payload }: { payload: FranchiseEditorialPayload }) {
+  const c: Required<FranchiseEditorialContent> = {
+    ...DEFAULT_FRANCHISE_CONTENT,
+    ...(payload.content || {}),
+  };
+  const challenges = c.challenges?.length ? c.challenges : DEFAULT_FRANCHISE_CONTENT.challenges;
+  const benefits = c.supportBenefits?.length
+    ? c.supportBenefits
+    : DEFAULT_FRANCHISE_CONTENT.supportBenefits;
+  const steps = c.steps?.length === 6 ? c.steps : DEFAULT_FRANCHISE_CONTENT.steps;
+  const supportServices = c.supportServices?.length
+    ? c.supportServices
+    : DEFAULT_FRANCHISE_CONTENT.supportServices;
   const heroBg = resolveMediaUrl(payload.heroBgUrl);
   const heroCups = resolveMediaUrl(payload.heroCupsUrl);
   const heroGoldOrb = resolveMediaUrl(payload.heroGoldOrbUrl);
@@ -220,18 +335,18 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
               className="text-[28px] sm:text-[34px] md:text-[40px] leading-[1.2] uppercase text-white font-normal tracking-wide"
               style={{ fontFamily: SERIF }}
             >
-              CẨM NANG
+              {c.heroEyebrow}
             </p>
             <h1
               className="text-[38px] sm:text-[48px] md:text-[60px] leading-[1.15] uppercase text-[#C19646] font-normal tracking-wide md:-mt-2"
               style={{ fontFamily: SERIF }}
             >
-              NHƯỢNG QUYỀN
+              {c.heroTitleLine1}
               <br />
-              THƯƠNG HIỆU
+              {c.heroTitleLine2}
             </h1>
             <p className="text-[18px] sm:text-[21px] md:text-[24px] leading-[1.3] text-white/95 font-light pt-2">
-              Gờ càfê bắt đầu nhượng quyền từ 2023
+              {c.heroSubtitle}
             </p>
           </div>
         </div>
@@ -323,37 +438,31 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
                 className="text-[26px] md:text-[29px] leading-[1.2] italic font-semibold text-[#C19646]"
                 style={{ fontFamily: SERIF }}
               >
-                Cafe không phải
-                <br />
-                là mặt hàng xa xỉ
+                {c.philosophyCol1Title}
               </h3>
-              <p className="text-[15.5px] md:text-[16px] leading-[1.55] text-black/90">
-                Cafe nên là thức uống ai cũng có thể uống được hàng ngày. Nó là năng lượng, là chất
-                xúc tác cho các mối quan hệ mỗi ngày.
-              </p>
-              <p className="text-[15.5px] md:text-[16px] leading-[1.55] text-black/90">
-                Do vậy, tại Gờ chúng tôi luôn cố gắng cung cấp những trải nghiệm đi cafe với mức giá
-                mà đa số mọi người có thể thưởng thức hàng ngày.
-              </p>
+              {c.philosophyCol1Body.map((para, i) => (
+                <p key={i} className="text-[15.5px] md:text-[16px] leading-[1.55] text-black/90">
+                  {para}
+                </p>
+              ))}
             </div>
 
             <div className="lg:col-span-3 bg-[#F5F5F5] p-5 space-y-4 text-[13.5px] leading-[1.55]">
               <div>
                 <div className="font-semibold text-[#C19646]">Mức giá</div>
-                <div className="text-black/80 mt-0.5">Trung cấp</div>
+                <div className="text-black/80 mt-0.5">{c.philosophyPrice}</div>
               </div>
               <div>
                 <div className="font-semibold text-[#C19646]">Không gian quán</div>
                 <ul className="text-black/80 mt-1 space-y-0.5">
-                  <li>Không gian mở</li>
-                  <li>Thân thuộc</li>
-                  <li>Không theo trend</li>
-                  <li>Không đẹp lộng lẫy</li>
+                  {c.philosophySpaces.map((sp, i) => (
+                    <li key={i}>{sp}</li>
+                  ))}
                 </ul>
               </div>
               <div>
                 <div className="font-semibold text-[#C19646]">Diện tích</div>
-                <div className="text-black/80 mt-0.5">Trung bình (60-150m2)</div>
+                <div className="text-black/80 mt-0.5">{c.philosophyArea}</div>
               </div>
             </div>
           </div>
@@ -365,18 +474,13 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
                 className="text-[26px] md:text-[29px] leading-[1.2] italic font-semibold text-[#C19646]"
                 style={{ fontFamily: SERIF }}
               >
-                Người Việt xứng đáng
-                <br />
-                uống cafe tốt hơn
+                {c.philosophyCol2Title}
               </h3>
-              <p className="text-[15.5px] md:text-[16px] leading-[1.55] text-black/90">
-                Là cường quốc xuất khẩu cafe, người Việt xứng đáng được uống những loại cafe chất
-                lượng tốt hơn và hợp vệ sinh hơn.
-              </p>
-              <p className="text-[15.5px] md:text-[16px] leading-[1.55] text-black/90">
-                Cafe tỉ lệ chín cao, sơ chế đúng chuẩn sẽ mang lại hương vị tuyệt vời là kim chỉ nam
-                của Gờ.
-              </p>
+              {c.philosophyCol2Body.map((para, i) => (
+                <p key={i} className="text-[15.5px] md:text-[16px] leading-[1.55] text-black/90">
+                  {para}
+                </p>
+              ))}
             </div>
 
             <div className="lg:col-span-4 bg-[#F5F5F5] p-5 space-y-4 text-[13.5px] leading-[1.55]">
@@ -457,7 +561,7 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
                   className="text-[26px] md:text-[34px] italic leading-[1.3] text-white font-normal max-w-[460px]"
                   style={{ fontFamily: SERIF }}
                 >
-                  Cafe sạch, chất lượng cao là xu hướng tất yếu khi đời sống được cải thiện.
+                  {c.visionQuote}
                 </blockquote>
                 {quoteMarks && (
                   /* eslint-disable-next-line @next/next/no-img-element */
@@ -472,8 +576,7 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
 
               <div className="w-[210px] h-[210px] rounded-full bg-[#C19646]/75 border border-[#e3c27a]/60 flex items-center justify-center p-6 text-center md:ml-14 shadow-lg">
                 <p className="text-[13px] leading-[1.55] text-white font-medium">
-                  Nhượng quyền, chuyển giao kiến thức để cùng tạo nên một cộng đồng kinh doanh cafe
-                  bền vững.
+                  {c.visionBadge}
                 </p>
               </div>
             </div>
@@ -564,13 +667,13 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
               className="text-[28px] md:text-[37px] leading-[1.2] uppercase font-semibold text-white"
               style={{ fontFamily: SERIF }}
             >
-              NHỮNG KHÓ KHĂN
+              {c.challengesHeading1}
               <br />
-              KHI KHỞI NGHIỆP CAFE
+              {c.challengesHeading2}
             </h2>
 
             <div className="space-y-4">
-              {CHALLENGES.map((item, idx) => (
+              {challenges.map((item, idx) => (
                 <div key={idx} className="space-y-0.5 text-[15px] leading-[1.55]">
                   <p className="text-white/95">
                     <strong className="font-bold text-white">{item.lead}</strong>
@@ -604,41 +707,43 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
               className="text-[38px] sm:text-[52px] md:text-[66px] leading-[1.1] text-[#C19646] font-normal"
               style={{ fontFamily: SERIF }}
             >
-              hỗ trợ được gì?
+              {c.supportHeading}
             </h2>
           </div>
 
           {/* Staggered 2-column benefits 1-6 + centered item 7 */}
           <div className="space-y-8">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-7">
-              {SUPPORT_BENEFITS_PAIR.map((item) => (
-                <div key={item.num} className="flex items-center gap-4">
+              {benefits.slice(0, 6).map((text, idx) => (
+                <div key={idx} className="flex items-center gap-4">
                   <span
                     className="text-[44px] md:text-[54px] leading-none text-[#C19646] font-normal w-9 shrink-0 text-center"
                     style={{ fontFamily: SERIF }}
                   >
-                    {item.num}
+                    {idx + 1}
                   </span>
                   <div className="w-10 h-[1px] bg-[#C19646] shrink-0" aria-hidden="true" />
                   <p className="text-[16px] md:text-[17px] font-medium text-black leading-snug">
-                    {item.text}
+                    {text}
                   </p>
                 </div>
               ))}
             </div>
 
-            <div className="flex items-center justify-center gap-4 pt-2">
-              <span
-                className="text-[44px] md:text-[54px] leading-none text-[#C19646] font-normal w-9 shrink-0 text-center"
-                style={{ fontFamily: SERIF }}
-              >
-                7
-              </span>
-              <div className="w-10 h-[1px] bg-[#C19646] shrink-0" aria-hidden="true" />
-              <p className="text-[16px] md:text-[17px] font-medium text-black leading-snug">
-                Tạo ưu thế lâu dài, bền vững
-              </p>
-            </div>
+            {benefits[6] && (
+              <div className="flex items-center justify-center gap-4 pt-2">
+                <span
+                  className="text-[44px] md:text-[54px] leading-none text-[#C19646] font-normal w-9 shrink-0 text-center"
+                  style={{ fontFamily: SERIF }}
+                >
+                  7
+                </span>
+                <div className="w-10 h-[1px] bg-[#C19646] shrink-0" aria-hidden="true" />
+                <p className="text-[16px] md:text-[17px] font-medium text-black leading-snug">
+                  {benefits[6]}
+                </p>
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -684,14 +789,9 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
                 </h2>
               </div>
               <ul className="space-y-3.5 text-[15px] leading-[1.6] text-black/90 pl-2">
-                <li>
-                  — Có cùng triết lý kinh doanh{" "}
-                  <strong className="text-[#C19646] font-semibold">cafe sạch</strong>.
-                </li>
-                <li>
-                  — Có hiểu biết cơ bản về kinh doanh và vận hành cửa hàng một cách bền vững.
-                </li>
-                <li>— Đủ tài chính để xây dựng một cửa hàng chỉn chu, bền vững.</li>
+                {c.partnerReqs.map((req, idx) => (
+                  <li key={idx}>— {req}</li>
+                ))}
               </ul>
             </div>
 
@@ -718,11 +818,9 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
                 <h2 className="text-[26px] font-bold uppercase text-black">RÀNG BUỘC</h2>
               )}
               <ul className="space-y-2.5 text-[15px] leading-[1.6] text-black/90">
-                <li>— Xây dựng theo concept chung</li>
-                <li>— Tác phong nhân sự (đồng phục, đào tạo)</li>
-                <li>— Hệ thống phần mềm (camera, pos)</li>
-                <li>— Nguyên vật liệu, công thức chuẩn</li>
-                <li>— Menu, giá bán cho những món chính</li>
+                {c.constraints.map((item, idx) => (
+                  <li key={idx}>— {item}</li>
+                ))}
               </ul>
             </div>
           </div>
@@ -755,14 +853,7 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
                 <div className="relative md:border-r-2 md:border-t-2 md:border-b-2 md:border-[#C19646]/70 md:rounded-r-[110px] md:pr-12 md:py-8 space-y-10 md:space-y-14">
                   {/* Top row: 1 -> 2 -> 3 */}
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    {[
-                      {
-                        num: "1",
-                        title: "Tìm hiểu cơ hội hợp tác & Thẩm định năng lực nhà đầu tư",
-                      },
-                      { num: "2", title: "Thẩm định mặt bằng & Đặt cọc nhượng quyền" },
-                      { num: "3", title: "Chốt mặt bằng và ký hợp đồng chính thức" },
-                    ].map((s) => (
+                    {steps.slice(0, 3).map((s) => (
                       <div key={s.num} className="space-y-2.5">
                         <span className="inline-flex w-9 h-9 rounded-full bg-black text-white font-bold text-sm items-center justify-center">
                           {s.num}
@@ -774,21 +865,9 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
                     ))}
                   </div>
 
-                  {/* Bottom row: 6 <- 5 <- 4 (right-to-left flow on desktop, logical on mobile) */}
+                  {/* Bottom row: 6 <- 5 <- 4 (right-to-left flow on desktop) */}
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    {[
-                      { num: "6", title: "Hỗ trợ vận hành", sub: "" },
-                      {
-                        num: "5",
-                        title: "Đào tạo và chuyển giao",
-                        sub: "Đào tạo nhân sự, pha chế, vận hành cửa hàng",
-                      },
-                      {
-                        num: "4",
-                        title: "Setup quán",
-                        sub: "Gờ càfê tư vấn và giám sát",
-                      },
-                    ].map((s) => (
+                    {[steps[5], steps[4], steps[3]].map((s) => (
                       <div key={s.num} className="space-y-2">
                         <span className="inline-flex w-9 h-9 rounded-full bg-black text-white font-bold text-sm items-center justify-center">
                           {s.num}
@@ -857,8 +936,8 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
               </h2>
 
               <div className="space-y-6">
-                {SUPPORT_SERVICES.map((grp) => (
-                  <div key={grp.title} className="space-y-1.5">
+                {supportServices.map((grp, idx) => (
+                  <div key={idx} className="space-y-1.5">
                     <h3 className="text-[24px] md:text-[32px] font-semibold text-[#C19646] leading-tight">
                       {grp.title}
                     </h3>

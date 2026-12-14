@@ -7,6 +7,7 @@ import { RecruitmentBoardEditor } from "./recruitment-board-editor";
 import { ProductDisclosureEditor } from "./product-disclosure-editor";
 import { InStoreExperienceEditor } from "./in-store-experience-editor";
 import { RoasteryEditorialEditor } from "./roastery-editorial-editor";
+import { FranchiseEditorialEditor } from "./franchise-editorial-editor";
 import type {
   BannerSliderBlockPayload,
   CtaBannerBlockPayload,
@@ -518,6 +519,15 @@ export function PricingTableEditor({
   if (p.variant === "in-store-experience") {
     return (
       <InStoreExperienceEditor
+        payload={payload}
+        updatePayload={updatePayload}
+        availableMedia={availableMedia}
+      />
+    );
+  }
+  if (p.variant === "franchise-editorial") {
+    return (
+      <FranchiseEditorialEditor
         payload={payload}
         updatePayload={updatePayload}
         availableMedia={availableMedia}

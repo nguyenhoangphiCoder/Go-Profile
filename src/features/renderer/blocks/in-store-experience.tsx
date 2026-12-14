@@ -16,16 +16,58 @@ import {
 import { resolveMediaUrl } from "../media";
 import type { RenderContext } from "../types";
 
+export interface InStoreHighlightCard {
+  icon?: "coffee" | "clock" | "users";
+  title: string;
+  description: string;
+}
+
 export interface InStoreExperiencePayload {
   variant?: string;
   title?: string;
   subtitle?: string;
+  ctaPrimaryLabel?: string;
+  ctaPrimaryHref?: string;
+  ctaSecondaryLabel?: string;
+  ctaSecondaryHref?: string;
+  ctaBookingLabel?: string;
+  highlights?: InStoreHighlightCard[];
+  bookingEyebrow?: string;
+  bookingTitle?: string;
+  bookingPolicyLines?: string[];
+  bookingSubmitLabel?: string;
   hotline?: string;
   hotlineHours?: string;
   heroPhotoUrl?: string;
   galleryLeftUrl?: string;
   galleryRightUrl?: string;
 }
+
+export const DEFAULT_INSTORE_HIGHLIGHTS: InStoreHighlightCard[] = [
+  {
+    icon: "coffee",
+    title: "Không gian thân thuộc",
+    description:
+      "Diện tích rộng rãi 60–150m², không gian mở thoáng mát, phù hợp làm việc, họp nhóm hoặc gặp gỡ bạn bè mỗi ngày.",
+  },
+  {
+    icon: "clock",
+    title: "Mở cửa 06:00 – 22:00",
+    description:
+      "Hơn 37 chi nhánh phủ khắp trung tâm TP. Hồ Chí Minh, phục vụ liên tục từ sáng sớm đến tối muộn tất cả các ngày trong tuần.",
+  },
+  {
+    icon: "users",
+    title: "Nhận đặt bàn 15+ khách",
+    description:
+      "Dưới 15 khách mời quý khách ghé trực tiếp cửa hàng. Từ 15 khách trở lên, Gờ hỗ trợ sắp xếp khu vực riêng chu đáo.",
+  },
+];
+
+export const DEFAULT_BOOKING_POLICY_LINES = [
+  "Gờ café nhận đặt bàn trước với số lượng khách từ 15 khách trở lên.",
+  "Dưới 15 khách, quý khách vui lòng đến trực tiếp cửa hàng không cần phải đặt bàn trước.",
+];
 
 const SEAT_OPTIONS = [
   "15 người",
@@ -82,6 +124,12 @@ const TIME_OPTIONS = [
   "21:30",
 ];
 
+function renderHighlightIcon(icon?: string) {
+  if (icon === "clock") return <Clock className="w-5 h-5" />;
+  if (icon === "users") return <Users className="w-5 h-5" />;
+  return <Coffee className="w-5 h-5" />;
+}
+
 export function InStoreExperienceView({
   payload,
   ctx,
@@ -97,6 +145,14 @@ export function InStoreExperienceView({
   const hotline = payload.hotline || "1900-9246";
   const hotlineDigits = hotline.replace(/\D/g, "");
   const hotlineHours = payload.hotlineHours || "7:30 – 16:30";
+  const highlights =
+    payload.highlights && payload.highlights.length > 0
+      ? payload.highlights
+      : DEFAULT_INSTORE_HIGHLIGHTS;
+  const policyLines =
+    payload.bookingPolicyLines && payload.bookingPolicyLines.length > 0
+      ? payload.bookingPolicyLines
+      : DEFAULT_BOOKING_POLICY_LINES;
 
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -195,30 +251,30 @@ export function InStoreExperienceView({
 
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
           <Link
-            href="/danh-sach-chi-nhanh"
+            href={payload.ctaPrimaryHref || "/danh-sach-chi-nhanh"}
             className="inline-flex items-center gap-2 px-5 py-2.5 bg-black text-white text-[13px] font-bold uppercase tracking-[0.08em] hover:bg-[#b7985b] transition-colors"
           >
             <MapPin className="w-4 h-4" />
-            <span>Tìm chi nhánh gần bạn</span>
+            <span>{payload.ctaPrimaryLabel || "Tìm chi nhánh gần bạn"}</span>
           </Link>
           <Link
-            href="/menu"
+            href={payload.ctaSecondaryHref || "/menu"}
             className="inline-flex items-center gap-2 px-5 py-2.5 border-2 border-black text-black text-[13px] font-bold uppercase tracking-[0.08em] hover:bg-black hover:text-white transition-colors"
           >
             <UtensilsCrossed className="w-4 h-4" />
-            <span>Xem Menu tại quán</span>
+            <span>{payload.ctaSecondaryLabel || "Xem Menu tại quán"}</span>
           </Link>
           <a
             href="#dat-ban"
             className="inline-flex items-center gap-2 px-5 py-2.5 border-2 border-[#b7985b] text-[#8a6a2a] text-[13px] font-bold uppercase tracking-[0.08em] hover:bg-[#b7985b] hover:text-white transition-colors"
           >
             <Calendar className="w-4 h-4" />
-            <span>Đặt bàn nhóm 15+ khách</span>
+            <span>{payload.ctaBookingLabel || "Đặt bàn nhóm 15+ khách"}</span>
           </a>
         </div>
       </section>
 
-      {/* 2. Store Atmosphere Photo Strip + 3 Pillars */}
+      {/* 2. Store Atmosphere Photo Strip + Dynamic Highlight Cards */}
       <section className="w-full max-w-[1140px] mx-auto px-5 pb-14 md:pb-20 space-y-10">
         {(heroPhoto || galleryLeft || galleryRight) && (
           <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
@@ -256,53 +312,20 @@ export function InStoreExperienceView({
         )}
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="border border-[#e5e5e5] p-6 space-y-2.5 bg-[#fafafa]">
-            <div className="w-10 h-10 bg-black text-[#C19646] flex items-center justify-center">
-              <Coffee className="w-5 h-5" />
+          {highlights.map((card, idx) => (
+            <div key={idx} className="border border-[#e5e5e5] p-6 space-y-2.5 bg-[#fafafa]">
+              <div className="w-10 h-10 bg-black text-[#C19646] flex items-center justify-center">
+                {renderHighlightIcon(card.icon)}
+              </div>
+              <h2
+                className="text-[18px] font-bold uppercase tracking-[0.06em] text-black pt-1"
+                style={{ fontFamily: 'var(--font-josefin-sans), "Josefin Sans", sans-serif' }}
+              >
+                {card.title}
+              </h2>
+              <p className="text-[14px] leading-[1.65] text-[#555555]">{card.description}</p>
             </div>
-            <h2
-              className="text-[18px] font-bold uppercase tracking-[0.06em] text-black pt-1"
-              style={{ fontFamily: 'var(--font-josefin-sans), "Josefin Sans", sans-serif' }}
-            >
-              Không gian thân thuộc
-            </h2>
-            <p className="text-[14px] leading-[1.65] text-[#555555]">
-              Diện tích rộng rãi 60–150m², không gian mở thoáng mát, phù hợp làm việc, họp nhóm
-              hoặc gặp gỡ bạn bè mỗi ngày.
-            </p>
-          </div>
-
-          <div className="border border-[#e5e5e5] p-6 space-y-2.5 bg-[#fafafa]">
-            <div className="w-10 h-10 bg-black text-[#C19646] flex items-center justify-center">
-              <Clock className="w-5 h-5" />
-            </div>
-            <h2
-              className="text-[18px] font-bold uppercase tracking-[0.06em] text-black pt-1"
-              style={{ fontFamily: 'var(--font-josefin-sans), "Josefin Sans", sans-serif' }}
-            >
-              Mở cửa 06:00 – 22:00
-            </h2>
-            <p className="text-[14px] leading-[1.65] text-[#555555]">
-              Hơn 37 chi nhánh phủ khắp trung tâm TP. Hồ Chí Minh, phục vụ liên tục từ sáng sớm đến
-              tối muộn tất cả các ngày trong tuần.
-            </p>
-          </div>
-
-          <div className="border border-[#e5e5e5] p-6 space-y-2.5 bg-[#fafafa]">
-            <div className="w-10 h-10 bg-black text-[#C19646] flex items-center justify-center">
-              <Users className="w-5 h-5" />
-            </div>
-            <h2
-              className="text-[18px] font-bold uppercase tracking-[0.06em] text-black pt-1"
-              style={{ fontFamily: 'var(--font-josefin-sans), "Josefin Sans", sans-serif' }}
-            >
-              Nhận đặt bàn 15+ khách
-            </h2>
-            <p className="text-[14px] leading-[1.65] text-[#555555]">
-              Dưới 15 khách mời quý khách ghé trực tiếp cửa hàng. Từ 15 khách trở lên, Gờ hỗ trợ
-              sắp xếp khu vực riêng chu đáo.
-            </p>
-          </div>
+          ))}
         </div>
       </section>
 
@@ -314,20 +337,18 @@ export function InStoreExperienceView({
         <div className="w-full max-w-[920px] mx-auto px-5 space-y-8">
           <div className="text-center space-y-3">
             <p className="text-[12px] font-bold uppercase tracking-[0.2em] text-[#b7985b]">
-              ĐẶT BÀN TRƯỚC
+              {payload.bookingEyebrow || "ĐẶT BÀN TRƯỚC"}
             </p>
             <h2
               className="text-[28px] md:text-[36px] font-extrabold uppercase tracking-[4px] text-black"
               style={{ fontFamily: 'var(--font-josefin-sans), "Josefin Sans", sans-serif' }}
             >
-              ĐẶT BÀN TẠI CỬA HÀNG
+              {payload.bookingTitle || "ĐẶT BÀN TẠI CỬA HÀNG"}
             </h2>
             <div className="max-w-[660px] mx-auto text-[14.5px] leading-[1.7] text-[#444444] space-y-1">
-              <p>Gờ café nhận đặt bàn trước với số lượng khách từ 15 khách trở lên.</p>
-              <p>
-                Dưới 15 khách, quý khách vui lòng đến trực tiếp cửa hàng không cần phải đặt bàn
-                trước.
-              </p>
+              {policyLines.map((line, idx) => (
+                <p key={idx}>{line}</p>
+              ))}
               <p className="pt-1 font-semibold text-black">
                 Số điện thoại đặt bàn:{" "}
                 <a href={`tel:${hotlineDigits}`} className="text-[#b38302] hover:underline">
@@ -470,7 +491,11 @@ export function InStoreExperienceView({
                     className="inline-flex items-center gap-2 px-8 py-3 bg-black text-white border-2 border-black text-[13px] font-bold uppercase tracking-[0.1em] hover:bg-[#b7985b] hover:border-[#b7985b] transition-colors cursor-pointer disabled:opacity-50"
                   >
                     <Send className="w-4 h-4" />
-                    <span>{submitting ? "ĐANG GỬI..." : "GỬI YÊU CẦU ĐẶT BÀN"}</span>
+                    <span>
+                      {submitting
+                        ? "ĐANG GỬI..."
+                        : payload.bookingSubmitLabel || "GỬI YÊU CẦU ĐẶT BÀN"}
+                    </span>
                   </button>
                 </div>
               </>

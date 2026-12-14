@@ -1,8 +1,14 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { Calendar, Image as ImageIcon, Phone, Store } from "lucide-react";
-import type { InStoreExperiencePayload } from "@/features/renderer/blocks/in-store-experience";
+import { Calendar, Plus, Store, Trash2 } from "lucide-react";
+import {
+  DEFAULT_BOOKING_POLICY_LINES,
+  DEFAULT_INSTORE_HIGHLIGHTS,
+  type InStoreExperiencePayload,
+  type InStoreHighlightCard,
+} from "@/features/renderer/blocks/in-store-experience";
 import { resolveMediaUrl } from "@/features/renderer/media";
 
 interface InStoreExperienceEditorProps {
@@ -21,6 +27,20 @@ export function InStoreExperienceEditor({
   availableMedia = [],
 }: InStoreExperienceEditorProps) {
   const p = payload as InStoreExperiencePayload;
+  const [tab, setTab] = useState<"hero" | "cards" | "booking" | "photos">("hero");
+
+  const highlights: InStoreHighlightCard[] =
+    p.highlights && p.highlights.length > 0 ? p.highlights : DEFAULT_INSTORE_HIGHLIGHTS;
+  const policyLines =
+    p.bookingPolicyLines && p.bookingPolicyLines.length > 0
+      ? p.bookingPolicyLines
+      : DEFAULT_BOOKING_POLICY_LINES;
+
+  const updateCard = (idx: number, patch: Partial<InStoreHighlightCard>) => {
+    updatePayload({
+      highlights: highlights.map((c, i) => (i === idx ? { ...c, ...patch } : c)),
+    });
+  };
 
   const labelCls = "block text-[11px] font-medium text-muted-foreground mb-1.5";
   const inputCls =
@@ -41,127 +61,312 @@ export function InStoreExperienceEditor({
       <div className="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-2xl border border-border/80 bg-muted/30">
         <div className="text-[13px] font-bold text-foreground flex items-center gap-2">
           <Store className="w-4 h-4 text-amber-600" />
-          <span>Quản lý trang Tại cửa hàng & Đặt bàn</span>
+          <span>Trang Tại cửa hàng & Đặt bàn</span>
         </div>
         <Link
           href="/admin/leads"
           className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
         >
           <Calendar className="w-3.5 h-3.5" />
-          <span>Danh sách đặt bàn (/admin/leads) →</span>
+          <span>Khách đặt bàn (/admin/leads) →</span>
         </Link>
       </div>
 
-      {/* Title & Subtitle */}
-      <div className="p-4 rounded-2xl border border-border/80 bg-card space-y-3.5">
-        <div>
-          <label className={labelCls}>Tiêu đề trang</label>
-          <input
-            type="text"
-            value={p.title || "TẠI CỬA HÀNG"}
-            onChange={(e) => updatePayload({ title: e.target.value })}
-            placeholder="TẠI CỬA HÀNG"
-            className={inputCls}
-          />
-        </div>
-        <div>
-          <label className={labelCls}>Mô tả giới thiệu ngắn</label>
-          <textarea
-            rows={4}
-            value={p.subtitle || ""}
-            onChange={(e) => updatePayload({ subtitle: e.target.value })}
-            placeholder="Không gian mở thân thuộc, cà phê rang xay mỗi ngày..."
-            className={`${inputCls} leading-relaxed resize-y`}
-          />
-        </div>
+      {/* Sub-tabs */}
+      <div className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl bg-muted/40 border border-border/70">
+        {(
+          [
+            { id: "hero", label: "1. Đầu trang & Nút" },
+            { id: "cards", label: `2. Thẻ nổi bật (${highlights.length})` },
+            { id: "booking", label: "3. Form Đặt bàn" },
+            { id: "photos", label: "4. Hình ảnh" },
+          ] as const
+        ).map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            onClick={() => setTab(t.id)}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+              tab === t.id
+                ? "bg-foreground text-background shadow-xs"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
       </div>
 
-      {/* Hotline & Hours */}
-      <div className="p-4 rounded-2xl border border-border/80 bg-card space-y-3.5">
-        <div className="text-xs font-bold text-foreground flex items-center gap-2">
-          <Phone className="w-4 h-4 text-amber-600" />
-          <span>Thông tin hỗ trợ đặt bàn (nhóm 15+ khách)</span>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+      {tab === "hero" && (
+        <div className="p-4 rounded-2xl border border-border/80 bg-card space-y-3.5">
           <div>
-            <label className={labelCls}>Số tổng đài đặt bàn</label>
+            <label className={labelCls}>Tiêu đề trang</label>
             <input
               type="text"
-              value={p.hotline || "1900-9246"}
-              onChange={(e) => updatePayload({ hotline: e.target.value })}
-              placeholder="1900-9246"
+              value={p.title || "TẠI CỬA HÀNG"}
+              onChange={(e) => updatePayload({ title: e.target.value })}
               className={inputCls}
             />
           </div>
           <div>
-            <label className={labelCls}>Giờ làm việc CSKH</label>
+            <label className={labelCls}>Mô tả giới thiệu ngắn</label>
+            <textarea
+              rows={3}
+              value={p.subtitle || ""}
+              onChange={(e) => updatePayload({ subtitle: e.target.value })}
+              className={`${inputCls} leading-relaxed resize-y`}
+            />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className={labelCls}>Nút 1 (Chính)</label>
+              <input
+                type="text"
+                value={p.ctaPrimaryLabel ?? "Tìm chi nhánh gần bạn"}
+                onChange={(e) => updatePayload({ ctaPrimaryLabel: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Link Nút 1</label>
+              <input
+                type="text"
+                value={p.ctaPrimaryHref ?? "/danh-sach-chi-nhanh"}
+                onChange={(e) => updatePayload({ ctaPrimaryHref: e.target.value })}
+                className={`${inputCls} font-mono text-xs`}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Nút 2 (Phụ)</label>
+              <input
+                type="text"
+                value={p.ctaSecondaryLabel ?? "Xem Menu tại quán"}
+                onChange={(e) => updatePayload({ ctaSecondaryLabel: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Link Nút 2</label>
+              <input
+                type="text"
+                value={p.ctaSecondaryHref ?? "/menu"}
+                onChange={(e) => updatePayload({ ctaSecondaryHref: e.target.value })}
+                className={`${inputCls} font-mono text-xs`}
+              />
+            </div>
+          </div>
+          <div>
+            <label className={labelCls}>Nút 3 (Cuộn xuống Đặt bàn)</label>
             <input
               type="text"
-              value={p.hotlineHours || "7:30 – 16:30"}
-              onChange={(e) => updatePayload({ hotlineHours: e.target.value })}
-              placeholder="7:30 – 16:30"
+              value={p.ctaBookingLabel ?? "Đặt bàn nhóm 15+ khách"}
+              onChange={(e) => updatePayload({ ctaBookingLabel: e.target.value })}
               className={inputCls}
             />
           </div>
         </div>
-      </div>
+      )}
 
-      {/* 3 Store Photos */}
-      <div className="p-4 rounded-2xl border border-border/80 bg-card space-y-4">
-        <div className="text-xs font-bold text-foreground flex items-center gap-2">
-          <ImageIcon className="w-4 h-4 text-amber-600" />
-          <span>Bộ 3 ảnh không gian cửa hàng</span>
-        </div>
-
-        {photoSlots.map((slot) => {
-          const val = p[slot.key] || "";
-          const previewUrl = resolveMediaUrl(val);
-          return (
-            <div key={slot.key} className="space-y-1.5 pb-2.5 border-b border-border/60 last:border-0 last:pb-0">
-              <label className="block text-[11px] font-semibold text-muted-foreground">
-                {slot.label}
-              </label>
-              <div className="flex items-center gap-2.5">
-                {previewUrl && (
-                  /* eslint-disable-next-line @next/next/no-img-element */
-                  <img
-                    src={previewUrl}
-                    alt={slot.label}
-                    className="w-12 h-12 rounded-lg object-cover border border-border shrink-0"
-                  />
-                )}
-                <div className="flex-1 min-w-0 space-y-1.5">
+      {tab === "cards" && (
+        <div className="space-y-3">
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={() =>
+                updatePayload({
+                  highlights: [
+                    ...highlights,
+                    { icon: "coffee", title: "Điểm nổi bật mới", description: "Mô tả ngắn..." },
+                  ],
+                })
+              }
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary text-primary-foreground text-xs font-semibold cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Thêm thẻ</span>
+            </button>
+          </div>
+          {highlights.map((card, idx) => (
+            <div key={idx} className="p-4 rounded-2xl border border-border/80 bg-card space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-foreground">Thẻ #{idx + 1}</span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    updatePayload({ highlights: highlights.filter((_, i) => i !== idx) })
+                  }
+                  className="p-1.5 rounded-lg text-muted-foreground hover:text-red-600 hover:bg-red-500/10 cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className={labelCls}>Biểu tượng</label>
+                  <select
+                    value={card.icon || "coffee"}
+                    onChange={(e) =>
+                      updateCard(idx, {
+                        icon: e.target.value as "coffee" | "clock" | "users",
+                      })
+                    }
+                    className={inputCls}
+                  >
+                    <option value="coffee">Ly cà phê</option>
+                    <option value="clock">Đồng hồ</option>
+                    <option value="users">Nhóm khách</option>
+                  </select>
+                </div>
+                <div className="sm:col-span-2">
+                  <label className={labelCls}>Tiêu đề thẻ</label>
                   <input
                     type="text"
-                    value={val}
-                    onChange={(e) => updatePayload({ [slot.key]: e.target.value })}
-                    placeholder="https://... hoặc chọn từ thư viện bên dưới"
-                    className={`${inputCls} font-mono`}
+                    value={card.title}
+                    onChange={(e) => updateCard(idx, { title: e.target.value })}
+                    className={inputCls}
                   />
-                  {availableMedia.length > 0 && (
-                    <select
-                      value=""
-                      onChange={(e) => {
-                        if (e.target.value) updatePayload({ [slot.key]: e.target.value });
-                      }}
-                      className={inputCls}
-                    >
-                      <option value="">-- Chọn nhanh ảnh từ Thư viện Media --</option>
-                      {availableMedia
-                        .filter((m) => Boolean(m.publicUrl))
-                        .map((m) => (
-                          <option key={m.id} value={m.publicUrl || ""}>
-                            {m.originalFilename || m.publicUrl}
-                          </option>
-                        ))}
-                    </select>
-                  )}
                 </div>
               </div>
+              <div>
+                <label className={labelCls}>Nội dung mô tả</label>
+                <textarea
+                  rows={3}
+                  value={card.description}
+                  onChange={(e) => updateCard(idx, { description: e.target.value })}
+                  className={`${inputCls} leading-relaxed resize-y`}
+                />
+              </div>
             </div>
-          );
-        })}
-      </div>
+          ))}
+        </div>
+      )}
+
+      {tab === "booking" && (
+        <div className="p-4 rounded-2xl border border-border/80 bg-card space-y-3.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label className={labelCls}>Nhãn nhỏ phía trên</label>
+              <input
+                type="text"
+                value={p.bookingEyebrow ?? "ĐẶT BÀN TRƯỚC"}
+                onChange={(e) => updatePayload({ bookingEyebrow: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Tiêu đề khu vực Đặt bàn</label>
+              <input
+                type="text"
+                value={p.bookingTitle ?? "ĐẶT BÀN TẠI CỬA HÀNG"}
+                onChange={(e) => updatePayload({ bookingTitle: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className={labelCls}>Quy định đặt bàn (mỗi dòng 1 câu)</label>
+            <textarea
+              rows={3}
+              value={policyLines.join("\n")}
+              onChange={(e) =>
+                updatePayload({
+                  bookingPolicyLines: e.target.value
+                    .split(/\r?\n/)
+                    .map((l) => l.trim())
+                    .filter(Boolean),
+                })
+              }
+              className={`${inputCls} leading-relaxed resize-y`}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label className={labelCls}>Số tổng đài đặt bàn</label>
+              <input
+                type="text"
+                value={p.hotline || "1900-9246"}
+                onChange={(e) => updatePayload({ hotline: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Giờ làm việc CSKH</label>
+              <input
+                type="text"
+                value={p.hotlineHours || "7:30 – 16:30"}
+                onChange={(e) => updatePayload({ hotlineHours: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className={labelCls}>Chữ trên nút gửi</label>
+            <input
+              type="text"
+              value={p.bookingSubmitLabel ?? "GỬI YÊU CẦU ĐẶT BÀN"}
+              onChange={(e) => updatePayload({ bookingSubmitLabel: e.target.value })}
+              className={inputCls}
+            />
+          </div>
+        </div>
+      )}
+
+      {tab === "photos" && (
+        <div className="p-4 rounded-2xl border border-border/80 bg-card space-y-4">
+          {photoSlots.map((slot) => {
+            const val = p[slot.key] || "";
+            const previewUrl = resolveMediaUrl(val);
+            return (
+              <div
+                key={slot.key}
+                className="space-y-1.5 pb-3 border-b border-border/60 last:border-0 last:pb-0"
+              >
+                <label className={labelCls}>{slot.label}</label>
+                <div className="flex items-center gap-3">
+                  {previewUrl && (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={previewUrl}
+                      alt={slot.label}
+                      className="w-14 h-14 rounded-xl object-cover border border-border shrink-0"
+                    />
+                  )}
+                  <div className="flex-1 min-w-0 space-y-2">
+                    <input
+                      type="text"
+                      value={val}
+                      onChange={(e) => updatePayload({ [slot.key]: e.target.value })}
+                      placeholder="https://... hoặc chọn từ thư viện"
+                      className={`${inputCls} font-mono text-xs`}
+                    />
+                    {availableMedia.length > 0 && (
+                      <select
+                        value=""
+                        onChange={(e) => {
+                          if (e.target.value) updatePayload({ [slot.key]: e.target.value });
+                        }}
+                        className={inputCls}
+                      >
+                        <option value="">-- Chọn nhanh từ Thư viện Media --</option>
+                        {availableMedia
+                          .filter((m) => Boolean(m.publicUrl))
+                          .map((m) => (
+                            <option key={m.id} value={m.publicUrl || ""}>
+                              {m.originalFilename || m.publicUrl}
+                            </option>
+                          ))}
+                      </select>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
