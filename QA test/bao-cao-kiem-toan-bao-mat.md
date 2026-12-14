@@ -223,3 +223,5 @@
 | **P1 — Cao** | `SEC-02` (chặn SVG + kiểm tra magic bytes), `SEC-03` (chống spoof `X-Forwarded-For`), `SEC-04` (DNS lookup + `redirect: "error"` + timeout cho Webhook) | ✅ **Đã vá (14/12/2026)** |
 | **P2 — Trung bình** | `SEC-05` (giới hạn vùng VN, max 150km & làm tròn tọa độ `/api/directions`), `SEC-06` (bật `HSTS` & `CSP-Report-Only`), `SEC-07` (vá regex `font-family` & entity decoding trong `rich-text.ts`) | ✅ **Đã vá (14/12/2026)** |
 | **P3 — Cải tiến** | `SEC-08` (bỏ `updateSession` thừa trên public API trong `proxy.ts`), `SEC-09` (xác thực `getUser()` cho tác vụ đặc quyền Super Admin & ẩn thông tin hạ tầng ở `/api/health`) | ✅ **Đã vá (14/12/2026)** |
+| **Vòng 2 — DB Advisor** | `SEC-10` (thu hồi `EXECUTE` của `PUBLIC`/`anon`/`authenticated` trên toàn bộ 9 Trigger Functions trong schema `public`) | ✅ **Đã vá (14/12/2026)** |
+| **Vòng 2 — Auth Dashboard** | `SEC-11` (bật *Leaked Password Protection* & MFA Super Admin trong Supabase Dashboard) | ⚙️ Cấu hình trên Dashboard |
