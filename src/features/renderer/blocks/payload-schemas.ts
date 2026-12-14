@@ -269,6 +269,7 @@ export const BLOCK_PAYLOAD_SCHEMAS: Record<BlockType, z.ZodType<Record<string, u
   }),
   pricing_table: styled({
     anchorId: optId,
+    variant: z.enum(["default", "roastery-editorial"]).nullish(),
     title: optText(200),
     effectiveNote: optText(200),
     columns: z.array(z.string().max(60)).max(6).nullish(),
@@ -285,6 +286,44 @@ export const BLOCK_PAYLOAD_SCHEMAS: Record<BlockType, z.ZodType<Record<string, u
           .strict()
       )
       .max(30)
+      .nullish(),
+    editorial: z
+      .object({
+        bg1Url: optUrl,
+        bg1bUrl: optUrl,
+        bg2Url: optUrl,
+        bg3Url: optUrl,
+        introParagraphs: z.array(z.string().max(500)).max(10).nullish(),
+        circlePhotoUrl: optUrl,
+        logoBadgeUrl: optUrl,
+        stats: z
+          .array(
+            z
+              .object({
+                topLabel: optText(60),
+                iconUrl: optUrl,
+                highlight: optText(80),
+                highlightGold: z.boolean().nullish(),
+                subLabel: optText(80),
+                subLabelGold: z.boolean().nullish(),
+              })
+              .strict()
+          )
+          .max(6)
+          .nullish(),
+        philosophyTitleLine1: optText(100),
+        philosophyTitleLine2: optText(100),
+        philosophyParagraphs: z.array(z.string().max(500)).max(10).nullish(),
+        packagingImageUrl: optUrl,
+        commitmentsTitle: optText(100),
+        openCommitments: z.array(z.string().max(400)).max(10).nullish(),
+        boxedCommitments: z.array(z.string().max(400)).max(12).nullish(),
+        harvestLeftUrl: optUrl,
+        harvestRightUrl: optUrl,
+        benefitsTitle: optText(100),
+        benefitLines: z.array(z.string().max(400)).max(10).nullish(),
+      })
+      .strict()
       .nullish(),
   }),
   product_grid: styled({

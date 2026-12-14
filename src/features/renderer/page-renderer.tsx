@@ -12,6 +12,7 @@ import { tint } from "./primitives";
 import type {
   HeroSectionBlockPayload,
   PageKind,
+  PricingTableBlockPayload,
   ProductGridBlockPayload,
 } from "@/features/pages/types";
 import type { PublicBranchItem } from "@/features/branches/types";
@@ -71,7 +72,9 @@ export function PageRenderer({
       (b) =>
         (b.type === "hero_section" && Boolean((b.payload as HeroSectionBlockPayload).fullBleed)) ||
         (b.type === "product_grid" &&
-          (b.payload as ProductGridBlockPayload).layout === "menu-board")
+          (b.payload as ProductGridBlockPayload).layout === "menu-board") ||
+        (b.type === "pricing_table" &&
+          (b.payload as PricingTableBlockPayload).variant === "roastery-editorial")
     );
   const selectable = mode === "preview" && Boolean(onSelectBlock);
   const tokens = resolveThemeTokens(theme);

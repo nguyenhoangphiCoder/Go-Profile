@@ -212,12 +212,45 @@ export interface PricingTableRow {
   highlight?: boolean;
 }
 
+export interface RoasteryEditorialStat {
+  topLabel?: string;
+  iconUrl?: string;
+  highlight?: string;
+  highlightGold?: boolean;
+  subLabel?: string;
+  subLabelGold?: boolean;
+}
+
+export interface RoasteryEditorialConfig {
+  bg1Url?: string;
+  bg1bUrl?: string;
+  bg2Url?: string;
+  bg3Url?: string;
+  introParagraphs?: string[];
+  circlePhotoUrl?: string;
+  logoBadgeUrl?: string;
+  stats?: RoasteryEditorialStat[];
+  philosophyTitleLine1?: string;
+  philosophyTitleLine2?: string;
+  philosophyParagraphs?: string[];
+  packagingImageUrl?: string;
+  commitmentsTitle?: string;
+  openCommitments?: string[];
+  boxedCommitments?: string[];
+  harvestLeftUrl?: string;
+  harvestRightUrl?: string;
+  benefitsTitle?: string;
+  benefitLines?: string[];
+}
+
 export interface PricingTableBlockPayload {
   anchorId?: string;
+  variant?: "default" | "roastery-editorial";
   title?: string;
   effectiveNote?: string;
   columns?: string[];
   rows?: PricingTableRow[];
+  editorial?: RoasteryEditorialConfig;
 }
 
 export interface ProductGridItem {
