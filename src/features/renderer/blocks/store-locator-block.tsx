@@ -27,6 +27,7 @@ import type { StoreLocatorBlockPayload } from "@/features/pages/types";
 import type { PublicBranchItem } from "@/features/branches/types";
 import type { DirectionsResponseDTO } from "@/app/api/directions/route";
 import { normalizeViSearch } from "@/features/branches/geo-utils";
+import { isSafeColor } from "@/config/theme-tokens";
 import { PhoneActionButton, parsePhoneTarget, resolveZaloHref } from "../phone-action-sheet";
 import type { BlockRenderProps } from "../types";
 
@@ -178,6 +179,8 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
   const cardStyle = p.cardStyle || "modern";
   const isClassic = cardStyle === "classic";
   const splitRatio = p.splitRatio || "60-40";
+  const mapRight = p.mapPosition === "right";
+  const accentColor = isSafeColor(p.accentColor) ? p.accentColor : "#b7985b";
   const heightPx =
     typeof p.heightPx === "number" && p.heightPx >= 400 && p.heightPx <= 760 ? p.heightPx : 560;
   const showSearch = p.showSearch !== false;
@@ -189,6 +192,18 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
   const showNearbyButton = Boolean(p.showNearbyButton);
   const searchPlaceholder =
     p.searchPlaceholder?.trim() || "Tìm tên đường, phường, quận (không cần dấu)...";
+  const nearbyButtonLabel = p.nearbyButtonLabel?.trim() || "Gần tôi";
+  const allDistrictsLabel = p.allDistrictsLabel?.trim() || "Tất cả khu vực";
+  const addressLabel = p.addressLabel?.trim() || "Địa chỉ:";
+  const phoneLabel = p.phoneLabel?.trim() || "Số điện thoại:";
+  const hoursLabel = p.hoursLabel?.trim() || "Giờ làm việc:";
+  const routeButtonLabel = p.routeButtonLabel?.trim() || "Tìm đường";
+  const routingButtonLabel = p.routingButtonLabel?.trim() || "Đang chỉ đường";
+  const googleMapsLabel = p.googleMapsLabel?.trim() || (isClassic ? "Đến Google Map" : "Google Maps");
+  const mobileMapTabLabel = p.mobileMapTabLabel?.trim() || "Bản đồ";
+  const mobileListTabLabel = p.mobileListTabLabel?.trim() || "Danh sách";
+  const emptyResultTitle = p.emptyResultTitle?.trim() || "Không tìm thấy chi nhánh phù hợp";
+  const emptyResultHint = p.emptyResultHint?.trim() || "Thử nhập tên đường khác hoặc chọn Tất cả quận.";
 
   const [search, setSearch] = useState("");
   const [district, setDistrict] = useState("all");
@@ -649,7 +664,7 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
               >
                 <LocateFixed className={`w-3.5 h-3.5 ${locating ? "animate-spin" : ""}`} />
                 <span className="hidden @min-[28rem]:inline">
-                  {locating ? "Đang tìm..." : "Gần tôi"}
+                  {locating ? "Đang tìm..." : nearbyButtonLabel}
                 </span>
               </button>
             )}
@@ -681,7 +696,9 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
                 aria-label="Lọc theo khu vực"
                 className="w-full h-9 px-3 text-xs border border-zinc-300 bg-white text-[#111111] rounded-none focus:outline-hidden focus:border-[#000000] cursor-pointer"
               >
-                <option value="all">Tất cả khu vực ({allBranches.length} chi nhánh)</option>
+                <option value="all">
+                  {allDistrictsLabel} ({allBranches.length} chi nhánh)
+                </option>
                 {districts.map((d) => {
                   const count = allBranches.filter((b) => b.district.trim() === d).length;
                   return (
@@ -737,14 +754,12 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
         <div className="py-12 px-4 text-center text-zinc-500 space-y-1.5">
           <MapPin className="w-7 h-7 mx-auto opacity-30" />
           <p className="text-xs font-semibold text-zinc-700">
-            {allBranches.length === 0
-              ? "Chưa có dữ liệu chi nhánh"
-              : "Không tìm thấy chi nhánh phù hợp"}
+            {allBranches.length === 0 ? "Chưa có dữ liệu chi nhánh" : emptyResultTitle}
           </p>
           <p className="text-[11px]">
             {allBranches.length === 0
               ? "Thêm danh sách quán tại mục Hệ thống chi nhánh (/admin/branches)."
-              : "Thử nhập tên đường khác hoặc chọn Tất cả quận."}
+              : emptyResultHint}
           </p>
         </div>
       ) : (
@@ -770,9 +785,12 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
                 }`}
               >
                 <div
-                  className={`pl-3.5 border-l-2 space-y-1.5 transition-colors ${
-                    isSelected ? "border-[#b7985b]" : "border-[#b7985b]/60"
-                  }`}
+                  className="pl-3.5 border-l-2 space-y-1.5 transition-colors"
+                  style={{
+                    borderColor: isSelected
+                      ? accentColor
+                      : `color-mix(in srgb, ${accentColor} 60%, transparent)`,
+                  }}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <h3
@@ -782,21 +800,24 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
                       {b.name}
                     </h3>
                     {distKm !== null && (
-                      <span className="shrink-0 text-[11px] font-semibold text-[#b7985b]">
+                      <span
+                        className="shrink-0 text-[11px] font-semibold"
+                        style={{ color: accentColor }}
+                      >
                         {distKm < 1 ? `${Math.round(distKm * 1000)}m` : `${distKm.toFixed(1)} km`}
                       </span>
                     )}
                   </div>
 
                   <p className="text-[13px] text-[#666666] leading-[1.6]">
-                    <span className="font-semibold text-[#333333]">Địa chỉ: </span>
+                    <span className="font-semibold text-[#333333]">{addressLabel} </span>
                     {b.address}
                   </p>
 
                   {showPhone && b.phone && (
                     <p className="text-[13px] text-[#666666] leading-[1.6] flex items-center flex-wrap">
                       <span>
-                        <span className="font-semibold text-[#333333]">Số điện thoại: </span>
+                        <span className="font-semibold text-[#333333]">{phoneLabel} </span>
                         {b.phone}
                       </span>
                       {renderInlinePhoneIcons(b.phone, b.name, ctx.mode === "public")}
@@ -805,7 +826,7 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
 
                   {showHours && b.hours && (
                     <p className="text-[13px] text-[#666666] leading-[1.5]">
-                      <span className="font-semibold text-[#333333]">Giờ làm việc: </span>
+                      <span className="font-semibold text-[#333333]">{hoursLabel} </span>
                       {b.hours}
                     </p>
                   )}
@@ -828,7 +849,7 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
                           }`}
                         >
                           <Navigation className="w-3 h-3" />
-                          <span>{isRoutingHere ? "Đang chỉ đường" : "Tìm đường"}</span>
+                          <span>{isRoutingHere ? routingButtonLabel : routeButtonLabel}</span>
                         </button>
                       )}
                       <a
@@ -836,9 +857,9 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
                         onClick={ctx.mode === "public" ? undefined : (e) => e.preventDefault()}
                         target={ctx.mode === "public" ? "_blank" : undefined}
                         rel="noopener noreferrer"
-                        className="text-[12px] font-bold text-[#333333] hover:text-[#b7985b] underline-offset-4 hover:underline transition-colors"
+                        className="text-[12px] font-bold text-[#333333] underline-offset-4 hover:underline transition-colors"
                       >
-                        Đến Google Map
+                        {googleMapsLabel}
                       </a>
                     </div>
                   )}
@@ -915,7 +936,7 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
                       }`}
                     >
                       <Navigation className="w-3 h-3" />
-                      <span>{isRoutingHere ? "Đang chỉ đường" : "Tìm đường"}</span>
+                      <span>{isRoutingHere ? routingButtonLabel : routeButtonLabel}</span>
                     </button>
                   )}
                   <a
@@ -925,7 +946,7 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-300 bg-white text-[#111111] text-[11px] font-semibold hover:bg-zinc-50 transition-colors"
                   >
-                    <span>Google Maps</span>
+                    <span>{googleMapsLabel}</span>
                   </a>
                 </div>
               )}
@@ -973,7 +994,9 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
             }`}
           >
             <MapIcon className="w-3.5 h-3.5" />
-            <span>Bản đồ ({filtered.length})</span>
+            <span>
+              {mobileMapTabLabel} ({filtered.length})
+            </span>
           </button>
           <button
             type="button"
@@ -983,13 +1006,15 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
             }`}
           >
             <List className="w-3.5 h-3.5" />
-            <span>Danh sách ({filtered.length})</span>
+            <span>
+              {mobileListTabLabel} ({filtered.length})
+            </span>
           </button>
         </div>
 
         <div className="grid grid-cols-1 @min-[56rem]:grid-cols-12 gap-6 @min-[56rem]:gap-8 items-start">
           <div
-            className={`${mapColClass} relative border border-[#e3e3e3] bg-white overflow-hidden ${
+            className={`${mapColClass} ${mapRight ? "@min-[56rem]:order-2" : "@min-[56rem]:order-1"} relative border border-[#e3e3e3] bg-white overflow-hidden ${
               mobileView === "map" ? "block" : "hidden @min-[56rem]:block"
             }`}
             style={{ height: `${heightPx}px` }}
@@ -998,7 +1023,7 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
           </div>
 
           <div
-            className={`${listColClass} flex flex-col ${
+            className={`${listColClass} ${mapRight ? "@min-[56rem]:order-1" : "@min-[56rem]:order-2"} flex flex-col ${
               mobileView === "list" ? "flex" : "hidden @min-[56rem]:flex"
             }`}
             style={{ height: `${heightPx}px` }}
@@ -1061,7 +1086,9 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
           }`}
         >
           <MapIcon className="w-3.5 h-3.5" />
-          <span>Bản đồ ({filtered.length})</span>
+          <span>
+            {mobileMapTabLabel} ({filtered.length})
+          </span>
         </button>
         <button
           type="button"
@@ -1071,7 +1098,9 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
           }`}
         >
           <List className="w-3.5 h-3.5" />
-          <span>Danh sách ({filtered.length})</span>
+          <span>
+            {mobileListTabLabel} ({filtered.length})
+          </span>
         </button>
       </div>
 
@@ -1080,7 +1109,7 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
         style={{ borderColor: "var(--gp-surface-border)", backgroundColor: "#FFFFFF" }}
       >
         <div
-          className={`${mapColClass} relative ${
+          className={`${mapColClass} ${mapRight ? "@min-[56rem]:order-2" : "@min-[56rem]:order-1"} relative ${
             mobileView === "map" ? "block" : "hidden @min-[56rem]:block"
           }`}
           style={{ height: `${heightPx}px` }}
@@ -1089,7 +1118,7 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
         </div>
 
         <div
-          className={`${listColClass} flex flex-col border-t @min-[56rem]:border-t-0 @min-[56rem]:border-l ${
+          className={`${listColClass} ${mapRight ? "@min-[56rem]:order-1 @min-[56rem]:border-r" : "@min-[56rem]:order-2 @min-[56rem]:border-l"} flex flex-col border-t @min-[56rem]:border-t-0 ${
             mobileView === "list" ? "flex" : "hidden @min-[56rem]:flex"
           }`}
           style={{ borderColor: "var(--gp-surface-border)", height: `${heightPx}px` }}

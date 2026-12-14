@@ -1159,7 +1159,12 @@ export function ProductGridEditor({
 }
 
 /** 7. Store Locator Editor */
-export function StoreLocatorEditor({ payload, updatePayload }: LandingEditorProps) {
+export function StoreLocatorEditor({
+  payload,
+  updatePayload,
+  availableMedia,
+  onMediaAdded,
+}: LandingEditorProps) {
   const p = payload as StoreLocatorBlockPayload;
 
   return (
@@ -1344,6 +1349,21 @@ export function StoreLocatorEditor({ payload, updatePayload }: LandingEditorProp
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-border/60">
         <div>
+          <label className="block font-semibold text-muted-foreground mb-1">
+            Vị trí Bản đồ trên Desktop
+          </label>
+          <Select
+            size="sm"
+            value={p.mapPosition || "left"}
+            onChange={(v) => updatePayload({ mapPosition: v as "left" | "right" })}
+            options={[
+              { value: "left", label: "Bản đồ bên trái — Danh sách bên phải" },
+              { value: "right", label: "Danh sách bên trái — Bản đồ bên phải" },
+            ]}
+            className="w-full"
+          />
+        </div>
+        <div>
           <label className="block font-semibold text-muted-foreground mb-1">Kiểu nền bản đồ</label>
           <Select
             size="sm"
@@ -1357,19 +1377,152 @@ export function StoreLocatorEditor({ payload, updatePayload }: LandingEditorProp
             className="w-full"
           />
         </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+        <label className="space-y-1 text-xs font-semibold text-muted-foreground">
+          <span className="block">Màu nhấn thương hiệu</span>
+          <div className="flex items-center gap-2">
+            <input
+              type="color"
+              value={p.accentColor || "#b7985b"}
+              onChange={(e) => updatePayload({ accentColor: e.target.value })}
+              className="w-9 h-9 rounded-lg cursor-pointer border border-input bg-transparent"
+            />
+            <input
+              type="text"
+              value={p.accentColor || "#b7985b"}
+              onChange={(e) => updatePayload({ accentColor: e.target.value })}
+              className="flex-1 px-2.5 py-1.5 text-xs font-mono rounded-lg border border-input bg-background"
+            />
+          </div>
+        </label>
         <div>
-          <label className="block font-semibold text-muted-foreground mb-1">
-            URL Icon Pin chi nhánh riêng
-          </label>
-          <input
-            type="text"
-            value={p.pinIconUrl || ""}
-            onChange={(e) => updatePayload({ pinIconUrl: e.target.value.trim() || undefined })}
-            placeholder="Để trống = dùng logo mặc định"
-            className="w-full px-3 py-1.5 rounded-lg border border-input bg-background"
+          <MediaPickerField
+            label="Icon Pin chi nhánh riêng (để trống = logo mặc định)"
+            mediaUrl={p.pinIconUrl}
+            availableMedia={availableMedia}
+            onMediaAdded={onMediaAdded}
+            onChange={(_mId, mUrl) => updatePayload({ pinIconUrl: mUrl || undefined })}
           />
         </div>
       </div>
+
+      <details className="rounded-xl border border-border/70 bg-muted/20 overflow-hidden">
+        <summary className="px-3.5 py-2.5 text-xs font-bold text-foreground cursor-pointer select-none hover:bg-muted/40">
+          Tùy chỉnh nhãn chữ nhỏ trên thẻ & nút bấm (12 nhãn)
+        </summary>
+        <div className="p-3.5 pt-2 border-t border-border/60 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label className="block text-[11px] text-muted-foreground mb-1">Nút định vị Gần tôi</label>
+            <input
+              type="text"
+              value={p.nearbyButtonLabel ?? "Gần tôi"}
+              onChange={(e) => updatePayload({ nearbyButtonLabel: e.target.value })}
+              className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-input bg-background"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] text-muted-foreground mb-1">Nhãn Tất cả khu vực</label>
+            <input
+              type="text"
+              value={p.allDistrictsLabel ?? "Tất cả khu vực"}
+              onChange={(e) => updatePayload({ allDistrictsLabel: e.target.value })}
+              className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-input bg-background"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] text-muted-foreground mb-1">Nhãn Địa chỉ</label>
+            <input
+              type="text"
+              value={p.addressLabel ?? "Địa chỉ:"}
+              onChange={(e) => updatePayload({ addressLabel: e.target.value })}
+              className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-input bg-background"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] text-muted-foreground mb-1">Nhãn Số điện thoại</label>
+            <input
+              type="text"
+              value={p.phoneLabel ?? "Số điện thoại:"}
+              onChange={(e) => updatePayload({ phoneLabel: e.target.value })}
+              className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-input bg-background"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] text-muted-foreground mb-1">Nhãn Giờ làm việc</label>
+            <input
+              type="text"
+              value={p.hoursLabel ?? "Giờ làm việc:"}
+              onChange={(e) => updatePayload({ hoursLabel: e.target.value })}
+              className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-input bg-background"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] text-muted-foreground mb-1">Nút Tìm đường</label>
+            <input
+              type="text"
+              value={p.routeButtonLabel ?? "Tìm đường"}
+              onChange={(e) => updatePayload({ routeButtonLabel: e.target.value })}
+              className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-input bg-background"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] text-muted-foreground mb-1">Nút Đang chỉ đường</label>
+            <input
+              type="text"
+              value={p.routingButtonLabel ?? "Đang chỉ đường"}
+              onChange={(e) => updatePayload({ routingButtonLabel: e.target.value })}
+              className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-input bg-background"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] text-muted-foreground mb-1">Link Google Maps</label>
+            <input
+              type="text"
+              value={p.googleMapsLabel ?? "Đến Google Map"}
+              onChange={(e) => updatePayload({ googleMapsLabel: e.target.value })}
+              className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-input bg-background"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] text-muted-foreground mb-1">Tab mobile Bản đồ</label>
+            <input
+              type="text"
+              value={p.mobileMapTabLabel ?? "Bản đồ"}
+              onChange={(e) => updatePayload({ mobileMapTabLabel: e.target.value })}
+              className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-input bg-background"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] text-muted-foreground mb-1">Tab mobile Danh sách</label>
+            <input
+              type="text"
+              value={p.mobileListTabLabel ?? "Danh sách"}
+              onChange={(e) => updatePayload({ mobileListTabLabel: e.target.value })}
+              className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-input bg-background"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] text-muted-foreground mb-1">Tiêu đề khi tìm trống</label>
+            <input
+              type="text"
+              value={p.emptyResultTitle ?? "Không tìm thấy chi nhánh phù hợp"}
+              onChange={(e) => updatePayload({ emptyResultTitle: e.target.value })}
+              className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-input bg-background"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] text-muted-foreground mb-1">Gợi ý khi tìm trống</label>
+            <input
+              type="text"
+              value={p.emptyResultHint ?? "Thử nhập tên đường khác hoặc chọn Tất cả quận."}
+              onChange={(e) => updatePayload({ emptyResultHint: e.target.value })}
+              className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-input bg-background"
+            />
+          </div>
+        </div>
+      </details>
 
       <AnchorIdField value={p.anchorId} onChange={(v) => updatePayload({ anchorId: v })} />
     </div>

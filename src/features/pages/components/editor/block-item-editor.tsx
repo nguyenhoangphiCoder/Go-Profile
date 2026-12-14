@@ -1584,7 +1584,7 @@ export const BlockItemEditor = memo(function BlockItemEditor({
                       />
 
                       {(!hp.layout || hp.layout === "split") && (
-                        <div className="p-3 rounded-xl border border-border/70 bg-muted/20 flex flex-wrap items-center justify-between gap-3">
+                        <div className="p-3 rounded-xl border border-border/70 bg-muted/20 space-y-3">
                           <label className="flex items-center gap-2 text-[11px] font-medium text-foreground cursor-pointer select-none">
                             <input
                               type="checkbox"
@@ -1594,16 +1594,120 @@ export const BlockItemEditor = memo(function BlockItemEditor({
                             />
                             <span>Chia đôi 50/50 tràn viền (như trang Về chúng tôi)</span>
                           </label>
-                          {hp.fullBleed && (
-                            <label className="flex items-center gap-2 text-[11px] font-medium text-muted-foreground">
-                              <span>Màu nền cột chữ</span>
-                              <input
-                                type="color"
-                                value={hp.panelBgColor || "#555859"}
-                                onChange={(e) => updatePayload({ panelBgColor: e.target.value })}
-                                className="w-7 h-7 rounded cursor-pointer border border-input bg-transparent"
+
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div>
+                              <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                                Vị trí ảnh
+                              </label>
+                              <div className="grid grid-cols-2 gap-1.5">
+                                {(
+                                  [
+                                    { id: "left", label: "Ảnh bên trái" },
+                                    { id: "right", label: "Ảnh bên phải" },
+                                  ] as const
+                                ).map((pos) => (
+                                  <button
+                                    key={pos.id}
+                                    type="button"
+                                    onClick={() => updatePayload({ imagePosition: pos.id })}
+                                    className={`py-1 rounded-lg border text-[11px] cursor-pointer ${
+                                      (hp.imagePosition || (hp.fullBleed ? "left" : "right")) ===
+                                      pos.id
+                                        ? "border-primary bg-primary/10 text-primary font-bold"
+                                        : "border-border text-muted-foreground hover:bg-muted"
+                                    }`}
+                                  >
+                                    {pos.label}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+
+                            <div>
+                              <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                                Điểm lấy nét ảnh (Crop)
+                              </label>
+                              <Select
+                                size="sm"
+                                value={hp.imageFocalPoint || "center"}
+                                onChange={(v) => updatePayload({ imageFocalPoint: v })}
+                                options={[
+                                  { value: "center", label: "Chính giữa" },
+                                  { value: "top", label: "Mép trên" },
+                                  { value: "bottom", label: "Mép dưới" },
+                                  { value: "left", label: "Bên trái" },
+                                  { value: "right", label: "Bên phải" },
+                                ]}
                               />
-                            </label>
+                            </div>
+                          </div>
+
+                          {hp.fullBleed && (
+                            <div className="space-y-2.5 pt-2 border-t border-border/60">
+                              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                                <label className="space-y-1 text-[11px] font-medium text-muted-foreground">
+                                  <span className="block">Màu nền cột chữ</span>
+                                  <input
+                                    type="color"
+                                    value={hp.panelBgColor || "#555859"}
+                                    onChange={(e) =>
+                                      updatePayload({ panelBgColor: e.target.value })
+                                    }
+                                    className="w-full h-8 rounded cursor-pointer border border-input bg-transparent"
+                                  />
+                                </label>
+                                <label className="space-y-1 text-[11px] font-medium text-muted-foreground">
+                                  <span className="block">Màu chữ cột nội dung</span>
+                                  <input
+                                    type="color"
+                                    value={hp.panelTextColor || "#ffffff"}
+                                    onChange={(e) =>
+                                      updatePayload({ panelTextColor: e.target.value })
+                                    }
+                                    className="w-full h-8 rounded cursor-pointer border border-input bg-transparent"
+                                  />
+                                </label>
+                                <div className="col-span-2 sm:col-span-1">
+                                  <label className="block text-[11px] font-medium text-muted-foreground mb-1">
+                                    Căn tiêu đề
+                                  </label>
+                                  <div className="grid grid-cols-3 gap-1">
+                                    {(["left", "center", "right"] as const).map((al) => (
+                                      <button
+                                        key={al}
+                                        type="button"
+                                        onClick={() => updatePayload({ textAlign: al })}
+                                        className={`py-1 rounded-md border text-[10px] cursor-pointer ${
+                                          (hp.textAlign || "center") === al
+                                            ? "border-primary bg-primary/10 text-primary font-bold"
+                                            : "border-border text-muted-foreground"
+                                        }`}
+                                      >
+                                        {al === "left" ? "Trái" : al === "center" ? "Giữa" : "Phải"}
+                                      </button>
+                                    ))}
+                                  </div>
+                                </div>
+                              </div>
+
+                              <div>
+                                <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                                  Chiều cao tối thiểu khung chia đôi ({hp.minHeightPx || 830}px)
+                                </label>
+                                <input
+                                  type="range"
+                                  min={440}
+                                  max={1000}
+                                  step={10}
+                                  value={hp.minHeightPx || 830}
+                                  onChange={(e) =>
+                                    updatePayload({ minHeightPx: Number(e.target.value) })
+                                  }
+                                  className="w-full accent-primary"
+                                />
+                              </div>
+                            </div>
                           )}
                         </div>
                       )}
@@ -1653,6 +1757,84 @@ export const BlockItemEditor = memo(function BlockItemEditor({
                                 ]}
                               />
                             </div>
+                          </div>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div>
+                              <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                                Căn lề chữ phủ
+                              </label>
+                              <div className="grid grid-cols-3 gap-1">
+                                {(["left", "center", "right"] as const).map((al) => (
+                                  <button
+                                    key={al}
+                                    type="button"
+                                    onClick={() => updatePayload({ textAlign: al })}
+                                    className={`py-1 rounded-lg border text-[11px] cursor-pointer ${
+                                      (hp.textAlign || "center") === al
+                                        ? "border-primary bg-primary/10 text-primary font-bold"
+                                        : "border-border text-muted-foreground"
+                                    }`}
+                                  >
+                                    {al === "left" ? "Trái" : al === "center" ? "Giữa" : "Phải"}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                            <div>
+                              <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                                Điểm lấy nét ảnh/video
+                              </label>
+                              <Select
+                                size="sm"
+                                value={hp.imageFocalPoint || "center"}
+                                onChange={(v) => updatePayload({ imageFocalPoint: v })}
+                                options={[
+                                  { value: "center", label: "Chính giữa" },
+                                  { value: "top", label: "Mép trên" },
+                                  { value: "bottom", label: "Mép dưới" },
+                                  { value: "left", label: "Bên trái" },
+                                  { value: "right", label: "Bên phải" },
+                                ]}
+                              />
+                            </div>
+                          </div>
+                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 border-t border-border/60">
+                            <label className="space-y-1 text-[10px] font-medium text-muted-foreground">
+                              <span className="block">Màu nền dự phòng</span>
+                              <input
+                                type="color"
+                                value={hp.bgColor || "#111111"}
+                                onChange={(e) => updatePayload({ bgColor: e.target.value })}
+                                className="w-full h-7 rounded cursor-pointer border border-input bg-transparent"
+                              />
+                            </label>
+                            <label className="space-y-1 text-[10px] font-medium text-muted-foreground">
+                              <span className="block">Màu chữ phủ</span>
+                              <input
+                                type="color"
+                                value={hp.textColor || "#ffffff"}
+                                onChange={(e) => updatePayload({ textColor: e.target.value })}
+                                className="w-full h-7 rounded cursor-pointer border border-input bg-transparent"
+                              />
+                            </label>
+                            <label className="space-y-1 text-[10px] font-medium text-muted-foreground">
+                              <span className="block">Nền nút chính</span>
+                              <input
+                                type="color"
+                                value={hp.primaryCtaBg || "#ffffff"}
+                                onChange={(e) => updatePayload({ primaryCtaBg: e.target.value })}
+                                className="w-full h-7 rounded cursor-pointer border border-input bg-transparent"
+                              />
+                            </label>
+                            <label className="space-y-1 text-[10px] font-medium text-muted-foreground">
+                              <span className="block">Chữ nút chính</span>
+                              <input
+                                type="color"
+                                value={hp.primaryCtaText || "#111111"}
+                                onChange={(e) => updatePayload({ primaryCtaText: e.target.value })}
+                                className="w-full h-7 rounded cursor-pointer border border-input bg-transparent"
+                              />
+                            </label>
                           </div>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
                             <label className="flex items-center gap-2 text-[11px] font-medium text-foreground cursor-pointer select-none">

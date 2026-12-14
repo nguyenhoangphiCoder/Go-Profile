@@ -117,6 +117,8 @@ export interface StoreLocatorBlockPayload {
   subtitle?: string;
   cardStyle?: "classic" | "modern";
   splitRatio?: "60-40" | "50-50";
+  mapPosition?: "left" | "right";
+  accentColor?: string;
   heightPx?: number;
   searchPlaceholder?: string;
   showSearch?: boolean;
@@ -129,6 +131,18 @@ export interface StoreLocatorBlockPayload {
   defaultZoom?: number;
   pinIconUrl?: string;
   mapStyle?: "standard" | "satellite" | "hybrid";
+  nearbyButtonLabel?: string;
+  allDistrictsLabel?: string;
+  addressLabel?: string;
+  phoneLabel?: string;
+  hoursLabel?: string;
+  routeButtonLabel?: string;
+  routingButtonLabel?: string;
+  googleMapsLabel?: string;
+  mobileMapTabLabel?: string;
+  mobileListTabLabel?: string;
+  emptyResultTitle?: string;
+  emptyResultHint?: string;
 }
 
 export interface HeroSectionBlockPayload {
@@ -145,8 +159,26 @@ export interface HeroSectionBlockPayload {
   fullBleed?: boolean;
   /** Ẩn lớp chữ phủ trên ảnh/video (chỉ hiển thị media thuần như slider trang chủ). */
   hideText?: boolean;
+  /** Vị trí ảnh trong bố cục chia đôi (split): trái hoặc phải. */
+  imagePosition?: "left" | "right";
+  /** Vị trí lấy nét ảnh nền / ảnh Hero (object-position). */
+  imageFocalPoint?: "center" | "top" | "bottom" | "left" | "right";
+  /** Căn lề nội dung chữ (trái / giữa / phải). */
+  textAlign?: "left" | "center" | "right";
   /** Màu nền bảng chữ khi dùng bố cục chia đôi tràn viền (mặc định #555859). */
   panelBgColor?: string;
+  /** Màu chữ trên bảng chia đôi tràn viền (mặc định #FFFFFF). */
+  panelTextColor?: string;
+  /** Chiều cao tối thiểu (px) của khối chia đôi tràn viền (mặc định 830). */
+  minHeightPx?: number;
+  /** Màu nền fallback cho bố cục full-bg (mặc định #111111). */
+  bgColor?: string;
+  /** Màu chữ cho bố cục full-bg (mặc định #FFFFFF). */
+  textColor?: string;
+  /** Màu nền nút chính (tuỳ chọn). */
+  primaryCtaBg?: string;
+  /** Màu chữ nút chính (tuỳ chọn). */
+  primaryCtaText?: string;
   primaryCtaLabel?: string;
   primaryCtaHref?: string;
   secondaryCtaLabel?: string;
