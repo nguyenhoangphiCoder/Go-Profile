@@ -25,6 +25,7 @@ import type { RenderContext } from "../types";
 export interface RecruitmentJobItem {
   id: string;
   title: string;
+  isOpen?: boolean;
   company?: string;
   category: "store" | "office";
   salary: string;
@@ -78,7 +79,8 @@ export function RecruitmentBoardView({
   ctx: RenderContext;
 }) {
   const isPreview = ctx.mode === "preview";
-  const jobs = useMemo(() => payload.jobs ?? [], [payload.jobs]);
+  const allJobs = useMemo(() => payload.jobs ?? [], [payload.jobs]);
+  const jobs = useMemo(() => allJobs.filter((j) => j.isOpen !== false), [allJobs]);
 
   const [query, setQuery] = useState("");
   const [filterTab, setFilterTab] = useState<"all" | "store" | "office" | "no-exp">("all");
