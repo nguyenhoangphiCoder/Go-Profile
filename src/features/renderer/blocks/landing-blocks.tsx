@@ -22,6 +22,10 @@ import {
   FranchiseEditorialView,
   type FranchiseEditorialPayload,
 } from "./franchise-editorial";
+import {
+  InStoreExperienceView,
+  type InStoreExperiencePayload,
+} from "./in-store-experience";
 import type { BlockRenderProps } from "../types";
 
 function isSafeHref(url?: string | null): boolean {
@@ -310,6 +314,9 @@ export function PricingTableBlock({ block, ctx }: BlockRenderProps) {
   }
   if (p.variant === "franchise-editorial") {
     return <FranchiseEditorialView payload={block.payload as FranchiseEditorialPayload} />;
+  }
+  if (p.variant === "in-store-experience") {
+    return <InStoreExperienceView payload={block.payload as InStoreExperiencePayload} ctx={ctx} />;
   }
   const columns = (p.columns || []).filter((c) => c.trim());
   const rows = (p.rows || []).filter((r) => r.name?.trim());

@@ -77,7 +77,8 @@ export function PageRenderer({
           ((b.payload as PricingTableBlockPayload).variant === "roastery-editorial" ||
             (b.payload as PricingTableBlockPayload).variant === "recruitment-board" ||
             (b.payload as PricingTableBlockPayload).variant === "product-disclosure" ||
-            (b.payload as PricingTableBlockPayload).variant === "franchise-editorial"))
+            (b.payload as PricingTableBlockPayload).variant === "franchise-editorial" ||
+            (b.payload as PricingTableBlockPayload).variant === "in-store-experience"))
     );
   const selectable = mode === "preview" && Boolean(onSelectBlock);
   const tokens = resolveThemeTokens(theme);

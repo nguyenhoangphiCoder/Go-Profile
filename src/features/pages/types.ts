@@ -250,7 +250,8 @@ export interface PricingTableBlockPayload {
     | "roastery-editorial"
     | "recruitment-board"
     | "product-disclosure"
-    | "franchise-editorial";
+    | "franchise-editorial"
+    | "in-store-experience";
   title?: string;
   effectiveNote?: string;
   columns?: string[];

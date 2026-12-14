@@ -278,6 +278,7 @@ export const BLOCK_PAYLOAD_SCHEMAS: Record<BlockType, z.ZodType<Record<string, u
         "recruitment-board",
         "product-disclosure",
         "franchise-editorial",
+        "in-store-experience",
       ])
       .nullish(),
     title: optText(200),
