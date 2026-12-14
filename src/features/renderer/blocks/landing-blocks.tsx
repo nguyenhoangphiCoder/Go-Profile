@@ -18,6 +18,10 @@ import {
   ProductDisclosureTableView,
   type ProductDisclosurePayload,
 } from "./product-disclosure-table";
+import {
+  FranchiseEditorialView,
+  type FranchiseEditorialPayload,
+} from "./franchise-editorial";
 import type { BlockRenderProps } from "../types";
 
 function isSafeHref(url?: string | null): boolean {
@@ -303,6 +307,9 @@ export function PricingTableBlock({ block, ctx }: BlockRenderProps) {
   }
   if (p.variant === "product-disclosure") {
     return <ProductDisclosureTableView payload={block.payload as ProductDisclosurePayload} />;
+  }
+  if (p.variant === "franchise-editorial") {
+    return <FranchiseEditorialView payload={block.payload as FranchiseEditorialPayload} />;
   }
   const columns = (p.columns || []).filter((c) => c.trim());
   const rows = (p.rows || []).filter((r) => r.name?.trim());
