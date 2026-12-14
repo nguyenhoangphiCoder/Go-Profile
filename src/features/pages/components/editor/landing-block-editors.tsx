@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Plus, Trash2, MapPin, Inbox } from "lucide-react";
 import { Select } from "@/components/ui/select";
 import { RecruitmentBoardEditor } from "./recruitment-board-editor";
+import { ProductDisclosureEditor } from "./product-disclosure-editor";
 import type {
   BannerSliderBlockPayload,
   CtaBannerBlockPayload,
@@ -504,6 +505,9 @@ export function PricingTableEditor({ payload, updatePayload }: LandingEditorProp
   const p = payload as PricingTableBlockPayload;
   if (p.variant === "recruitment-board") {
     return <RecruitmentBoardEditor payload={payload} updatePayload={updatePayload} />;
+  }
+  if (p.variant === "product-disclosure") {
+    return <ProductDisclosureEditor payload={payload} updatePayload={updatePayload} />;
   }
   const columns = p.columns || ["Từ 20KG", "Từ 10KG", "Từ 5KG"];
   const rows = p.rows || [];

@@ -6,6 +6,7 @@ export interface ProductDisclosureItem {
   title: string;
   date: string;
   url: string;
+  isVisible?: boolean;
 }
 
 export interface ProductDisclosurePayload {
@@ -16,7 +17,10 @@ export interface ProductDisclosurePayload {
 }
 
 export function ProductDisclosureTableView({ payload }: { payload: ProductDisclosurePayload }) {
-  const items = useMemo(() => payload.items ?? [], [payload.items]);
+  const items = useMemo(
+    () => (payload.items ?? []).filter((it) => it.isVisible !== false),
+    [payload.items]
+  );
   const pageSize =
     typeof payload.pageSize === "number" && payload.pageSize > 0 ? payload.pageSize : 10;
   const totalPages = Math.max(1, Math.ceil(items.length / pageSize));
