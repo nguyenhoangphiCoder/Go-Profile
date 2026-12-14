@@ -75,7 +75,8 @@ export function PageRenderer({
           (b.payload as ProductGridBlockPayload).layout === "menu-board") ||
         (b.type === "pricing_table" &&
           ((b.payload as PricingTableBlockPayload).variant === "roastery-editorial" ||
-            (b.payload as PricingTableBlockPayload).variant === "recruitment-board"))
+            (b.payload as PricingTableBlockPayload).variant === "recruitment-board" ||
+            (b.payload as PricingTableBlockPayload).variant === "product-disclosure"))
     );
   const selectable = mode === "preview" && Boolean(onSelectBlock);
   const tokens = resolveThemeTokens(theme);

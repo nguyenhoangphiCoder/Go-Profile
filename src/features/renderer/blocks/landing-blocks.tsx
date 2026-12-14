@@ -14,6 +14,10 @@ import { sanitizeRichTextHtml } from "@/lib/rich-text";
 import { resolveMediaUrl } from "../media";
 import { RoasteryEditorialView } from "./roastery-editorial";
 import { RecruitmentBoardView, type RecruitmentBoardPayload } from "./recruitment-board";
+import {
+  ProductDisclosureTableView,
+  type ProductDisclosurePayload,
+} from "./product-disclosure-table";
 import type { BlockRenderProps } from "../types";
 
 function isSafeHref(url?: string | null): boolean {
@@ -296,6 +300,9 @@ export function PricingTableBlock({ block, ctx }: BlockRenderProps) {
   }
   if (p.variant === "recruitment-board") {
     return <RecruitmentBoardView payload={block.payload as RecruitmentBoardPayload} ctx={ctx} />;
+  }
+  if (p.variant === "product-disclosure") {
+    return <ProductDisclosureTableView payload={block.payload as ProductDisclosurePayload} />;
   }
   const columns = (p.columns || []).filter((c) => c.trim());
   const rows = (p.rows || []).filter((r) => r.name?.trim());

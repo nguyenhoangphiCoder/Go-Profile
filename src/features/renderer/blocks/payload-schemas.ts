@@ -271,7 +271,9 @@ export const BLOCK_PAYLOAD_SCHEMAS: Record<BlockType, z.ZodType<Record<string, u
   }),
   pricing_table: styled({
     anchorId: optId,
-    variant: z.enum(["default", "roastery-editorial", "recruitment-board"]).nullish(),
+    variant: z
+      .enum(["default", "roastery-editorial", "recruitment-board", "product-disclosure"])
+      .nullish(),
     title: optText(200),
     effectiveNote: optText(200),
     columns: z.array(z.string().max(60)).max(6).nullish(),
