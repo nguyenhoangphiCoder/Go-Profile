@@ -17,10 +17,13 @@ import type {
   ProductDisclosureItem,
   ProductDisclosurePayload,
 } from "@/features/renderer/blocks/product-disclosure-table";
+import type { PreviewFocusTarget } from "@/features/renderer/types";
+import { scrollPreviewToSection } from "./preview-focus";
 
 interface ProductDisclosureEditorProps {
   payload: Record<string, unknown>;
   updatePayload: (patch: Record<string, unknown>) => void;
+  focusTarget?: PreviewFocusTarget | null;
 }
 
 function formatTodayVn(): string {
@@ -30,11 +33,30 @@ function formatTodayVn(): string {
   return `${dd}/${mm}/${d.getFullYear()}`;
 }
 
-export function ProductDisclosureEditor({ payload, updatePayload }: ProductDisclosureEditorProps) {
+export function ProductDisclosureEditor({
+  payload,
+  updatePayload,
+  focusTarget,
+}: ProductDisclosureEditorProps) {
   const p = payload as ProductDisclosurePayload;
   const items = p.items ?? [];
   const [expandedIdx, setExpandedIdx] = useState<number | null>(0);
   const [tab, setTab] = useState<"docs" | "settings">("docs");
+  const [lastFocusToken, setLastFocusToken] = useState(0);
+
+  if (focusTarget?.token && focusTarget.token !== lastFocusToken) {
+    setLastFocusToken(focusTarget.token);
+    const sec = focusTarget.section;
+    if (sec === "docs" || sec === "settings") {
+      setTab(sec);
+    }
+    if (sec === "docs" && focusTarget.item !== undefined) {
+      const idx = Number.parseInt(focusTarget.item, 10);
+      if (Number.isInteger(idx) && idx >= 0) {
+        setExpandedIdx(idx);
+      }
+    }
+  }
 
   const visibleCount = items.filter((it) => it.isVisible !== false).length;
   const hiddenCount = items.length - visibleCount;
@@ -118,7 +140,10 @@ export function ProductDisclosureEditor({ payload, updatePayload }: ProductDiscl
           <button
             key={t.id}
             type="button"
-            onClick={() => setTab(t.id)}
+            onClick={() => {
+              setTab(t.id);
+              scrollPreviewToSection(t.id);
+            }}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
               tab === t.id
                 ? "bg-foreground text-background shadow-xs"

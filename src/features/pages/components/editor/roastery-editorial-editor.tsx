@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { ChevronDown, ChevronUp, Coffee, Image as ImageIcon, Plus, Trash2 } from "lucide-react";
+import type { PreviewFocusTarget } from "@/features/renderer/types";
+import { scrollPreviewToSection } from "./preview-focus";
 import type {
   PricingTableBlockPayload,
   RoasteryEditorialConfig,
@@ -22,6 +24,7 @@ interface RoasteryEditorialEditorProps {
     originalFilename: string | null;
     publicUrl: string | null;
   }) => void;
+  focusTarget?: PreviewFocusTarget | null;
 }
 
 function linesToArray(text: string): string[] {
@@ -40,11 +43,29 @@ export function RoasteryEditorialEditor({
   updatePayload,
   availableMedia = [],
   onMediaAdded,
+  focusTarget,
 }: RoasteryEditorialEditorProps) {
   const p = payload as PricingTableBlockPayload;
   const ed: RoasteryEditorialConfig = p.editorial || {};
 
   const [openSec, setOpenSec] = useState<string | null>("intro");
+  const [lastFocusToken, setLastFocusToken] = useState(0);
+
+  if (focusTarget?.token && focusTarget.token !== lastFocusToken) {
+    setLastFocusToken(focusTarget.token);
+    const sec = focusTarget.section;
+    if (
+      sec === "intro" ||
+      sec === "philosophy" ||
+      sec === "commitments" ||
+      sec === "images" ||
+      sec === "layout"
+    ) {
+      setOpenSec(sec);
+    } else if (sec === "pricing") {
+      setOpenSec(null);
+    }
+  }
 
   const updateEditorial = (patch: Partial<RoasteryEditorialConfig>) => {
     updatePayload({ editorial: { ...ed, ...patch } });
@@ -57,7 +78,13 @@ export function RoasteryEditorialEditor({
     });
   };
 
-  const toggle = (key: string) => setOpenSec((cur) => (cur === key ? null : key));
+  const toggle = (key: string) => {
+    setOpenSec((cur) => {
+      const next = cur === key ? null : key;
+      if (next) scrollPreviewToSection(next);
+      return next;
+    });
+  };
 
   const inputCls =
     "w-full px-3 py-2 text-[13px] rounded-xl border border-input/90 bg-background text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-all";

@@ -2,7 +2,8 @@
 
 import { memo, useMemo, useState, useRef } from "react";
 import { PageRenderer } from "@/features/renderer/page-renderer";
-import { LandingShell } from "@/features/renderer/landing-shell";
+import { LandingShell, type SitePreviewSection } from "@/features/renderer/landing-shell";
+import type { PreviewFocusHint } from "@/features/renderer/types";
 import { fromEditorBlocks } from "@/features/renderer/adapters";
 import type { PublicSiteShell } from "@/features/public/types";
 import type { PublicBranchItem } from "@/features/branches/types";
@@ -23,7 +24,8 @@ interface LivePreviewProps {
   previewMode: "mobile" | "tablet" | "desktop";
   zoomScale?: number;
   selectedBlockId?: string | null;
-  onSelectBlock?: (blockId: string) => void;
+  onSelectBlock?: (blockId: string, hint?: PreviewFocusHint) => void;
+  onSelectSiteSection?: (section: SitePreviewSection) => void;
 }
 
 export const LivePreview = memo(function LivePreview({
@@ -41,6 +43,7 @@ export const LivePreview = memo(function LivePreview({
   zoomScale = 1,
   selectedBlockId,
   onSelectBlock,
+  onSelectSiteSection,
 }: LivePreviewProps) {
   const isLanding = pageKind === "landing";
   const defaultWidth =
@@ -182,6 +185,7 @@ export const LivePreview = memo(function LivePreview({
 
           {/* Device screen: dùng chung bộ render với trang công khai để xem trước đúng như thật */}
           <div
+            data-preview-root=""
             className={`w-full h-full overflow-y-auto overscroll-contain rounded-2xl ${
               isPhoneView ? "lg:rounded-[40px]" : "lg:rounded-xl"
             } relative select-none scrollbar-thin scrollbar-thumb-slate-400/20`}
@@ -205,7 +209,12 @@ export const LivePreview = memo(function LivePreview({
                 />
               );
               return useShell && siteShell ? (
-                <LandingShell mode="preview" siteShell={siteShell} currentSlug={currentSlug}>
+                <LandingShell
+                  mode="preview"
+                  siteShell={siteShell}
+                  currentSlug={currentSlug}
+                  onSelectSection={onSelectSiteSection}
+                >
                   {rendered}
                 </LandingShell>
               ) : (

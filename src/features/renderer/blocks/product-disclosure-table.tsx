@@ -89,7 +89,7 @@ export function ProductDisclosureTableView({ payload }: { payload: ProductDisclo
         className="w-full mx-auto px-4 pt-10 md:pt-[64px] pb-14 md:pb-[76px]"
         style={{ maxWidth: `${maxWidthPx}px` }}
       >
-        <div className="text-center mb-8 md:mb-[48px] space-y-3">
+        <div data-edit-section="settings" className="text-center mb-8 md:mb-[48px] space-y-3">
           <h1
             className="uppercase text-black font-extrabold text-[26px] sm:text-[34px] md:text-[42px] leading-[1.3] md:leading-[54px] tracking-[4px] sm:tracking-[7px] md:tracking-[10px]"
             style={{ fontFamily: 'var(--font-josefin-sans), "Josefin Sans", sans-serif' }}
@@ -149,7 +149,7 @@ export function ProductDisclosureTableView({ payload }: { payload: ProductDisclo
                 'var(--font-open-sans), "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif',
             }}
           >
-            <thead>
+            <thead data-edit-section="settings">
               <tr>
                 <th
                   className="text-[15px] font-normal leading-[1.625] text-center p-[10px] border border-[#ddd] w-[68px] md:w-[82px]"
@@ -185,6 +185,8 @@ export function ProductDisclosureTableView({ payload }: { payload: ProductDisclo
                 visibleItems.map((item, idx) => (
                   <tr
                     key={`${startIdx + idx}-${item.title}`}
+                    data-edit-section="docs"
+                    data-edit-item={String(startIdx + idx)}
                     className="hover:bg-[#fafafa] transition-colors"
                   >
                     <td className="text-[15px] font-normal leading-[2.5] text-black text-center p-[10px] border border-[#ddd]">

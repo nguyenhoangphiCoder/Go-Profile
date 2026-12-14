@@ -23,6 +23,7 @@ import type {
 } from "../../types";
 import { MediaPickerField } from "@/components/admin/media-picker-field";
 import { RichTextEditor } from "@/components/admin/rich-text-editor";
+import type { PreviewFocusTarget } from "@/features/renderer/types";
 
 interface LandingEditorProps {
   payload: Record<string, unknown>;
@@ -37,6 +38,7 @@ interface LandingEditorProps {
     originalFilename: string | null;
     publicUrl: string | null;
   }) => void;
+  focusTarget?: PreviewFocusTarget | null;
 }
 
 function AnchorIdField({ value, onChange }: { value?: string; onChange: (val: string) => void }) {
@@ -509,6 +511,7 @@ export function PricingTableEditor({
   updatePayload,
   availableMedia,
   onMediaAdded,
+  focusTarget,
 }: LandingEditorProps) {
   const p = payload as PricingTableBlockPayload;
   if (p.variant === "recruitment-board") {
@@ -518,11 +521,18 @@ export function PricingTableEditor({
         updatePayload={updatePayload}
         availableMedia={availableMedia}
         onMediaAdded={onMediaAdded}
+        focusTarget={focusTarget}
       />
     );
   }
   if (p.variant === "product-disclosure") {
-    return <ProductDisclosureEditor payload={payload} updatePayload={updatePayload} />;
+    return (
+      <ProductDisclosureEditor
+        payload={payload}
+        updatePayload={updatePayload}
+        focusTarget={focusTarget}
+      />
+    );
   }
   if (p.variant === "in-store-experience") {
     return (
@@ -531,6 +541,7 @@ export function PricingTableEditor({
         updatePayload={updatePayload}
         availableMedia={availableMedia}
         onMediaAdded={onMediaAdded}
+        focusTarget={focusTarget}
       />
     );
   }
@@ -541,6 +552,7 @@ export function PricingTableEditor({
         updatePayload={updatePayload}
         availableMedia={availableMedia}
         onMediaAdded={onMediaAdded}
+        focusTarget={focusTarget}
       />
     );
   }
@@ -706,6 +718,7 @@ export function PricingTableEditor({
           updatePayload={updatePayload}
           availableMedia={availableMedia}
           onMediaAdded={onMediaAdded}
+          focusTarget={focusTarget}
         />
       )}
     </div>
@@ -753,7 +766,7 @@ export function ProductGridEditor({
         </div>
       </div>
 
-      <div>
+      <div data-editor-field="title">
         <label className="block font-semibold text-muted-foreground mb-1">Tiêu đề khu vực</label>
         <input
           type="text"
@@ -918,7 +931,7 @@ export function ProductGridEditor({
               </div>
 
               {orderedCats.length > 0 && p.showCategoryThumbnails !== false && (
-                <div className="pt-2.5 border-t border-border/60 space-y-2.5">
+                <div data-editor-field="categoryImages" className="pt-2.5 border-t border-border/60 space-y-2.5">
                   <div className="text-[11px] font-bold text-foreground">
                     Ảnh tròn đại diện cho từng nhóm món ({orderedCats.length})
                   </div>
@@ -976,7 +989,7 @@ export function ProductGridEditor({
         />
       </div>
 
-      <div className="space-y-2.5">
+      <div data-editor-field="items" className="space-y-2.5">
         <div className="flex items-center justify-between">
           <span className="font-semibold text-muted-foreground">Sản phẩm ({items.length})</span>
           <button
@@ -1149,7 +1162,7 @@ export function StoreLocatorEditor({
         </Link>
       </div>
 
-      <div>
+      <div data-editor-field="title">
         <label className="block font-semibold text-muted-foreground mb-1">Tiêu đề khu vực</label>
         <input
           type="text"
@@ -1204,7 +1217,7 @@ export function StoreLocatorEditor({
         </div>
       </div>
 
-      <div>
+      <div data-editor-field="search">
         <label className="block font-semibold text-muted-foreground mb-1">
           Chữ gợi ý trong ô tìm kiếm
         </label>

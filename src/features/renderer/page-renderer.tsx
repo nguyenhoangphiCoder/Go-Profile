@@ -16,7 +16,7 @@ import type {
   ProductGridBlockPayload,
 } from "@/features/pages/types";
 import type { PublicBranchItem } from "@/features/branches/types";
-import type { RenderBlock, RenderContext, RenderMode } from "./types";
+import type { PreviewFocusHint, RenderBlock, RenderContext, RenderMode } from "./types";
 
 interface PageRendererProps {
   title: string;
@@ -35,8 +35,8 @@ interface PageRendererProps {
   footerBadgeText?: string | null;
   /** Chỉ ở chế độ preview: khối đang được chọn trong editor (được tô viền). */
   selectedBlockId?: string | null;
-  /** Chỉ ở chế độ preview: bấm vào khối để mở form chỉnh sửa tương ứng. */
-  onSelectBlock?: (blockId: string) => void;
+  /** Chỉ ở chế độ preview: bấm vào khối hoặc mục con để mở đúng tab/ô chỉnh sửa tương ứng. */
+  onSelectBlock?: (blockId: string, hint?: PreviewFocusHint) => void;
 }
 
 const BEACONS_CARD_BG =
@@ -179,7 +179,9 @@ export function PageRenderer({
                     key={block.id}
                     label={def.label}
                     selected={selectedBlockId === block.id}
-                    onSelect={() => onSelectBlock!(block.id)}
+                    onSelect={(hint) =>
+                      hint ? onSelectBlock!(block.id, hint) : onSelectBlock!(block.id)
+                    }
                   >
                     {content}
                   </SelectableBlock>
@@ -220,9 +222,34 @@ function SelectableBlock({
 }: {
   label: string;
   selected: boolean;
-  onSelect: () => void;
+  onSelect: (hint?: PreviewFocusHint) => void;
   children: ReactNode;
 }) {
+  const handleClickCapture = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rawTarget = e.target as HTMLElement | null;
+    const sectionEl = rawTarget?.closest<HTMLElement>("[data-edit-section]");
+    const itemEl = rawTarget?.closest<HTMLElement>("[data-edit-item]");
+    const fieldEl = rawTarget?.closest<HTMLElement>("[data-edit-field]");
+
+    // Ở chế độ preview, chặn điều hướng <Link>/<a>, submit form, mở modal... để click luôn focus về Editor
+    const interactive = rawTarget?.closest("a, button, input, select, textarea, label");
+    if (interactive) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+
+    const hint: PreviewFocusHint | undefined =
+      sectionEl || itemEl || fieldEl
+        ? {
+            section: sectionEl?.dataset.editSection || undefined,
+            item: itemEl?.dataset.editItem || undefined,
+            field: fieldEl?.dataset.editField || undefined,
+          }
+        : undefined;
+
+    onSelect(hint);
+  };
+
   return (
     <div
       role="button"
@@ -230,7 +257,7 @@ function SelectableBlock({
       aria-label={`Chỉnh sửa khối: ${label}`}
       aria-pressed={selected}
       data-block-selectable=""
-      onClick={onSelect}
+      onClickCapture={handleClickCapture}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();

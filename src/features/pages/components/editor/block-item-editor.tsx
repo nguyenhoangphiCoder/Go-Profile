@@ -52,6 +52,7 @@ import type {
   SpacerBlockPayload,
   DividerBlockPayload,
 } from "../../types";
+import type { PreviewFocusTarget } from "@/features/renderer/types";
 import { MediaPickerField } from "@/components/admin/media-picker-field";
 import { RichTextEditor } from "@/components/admin/rich-text-editor";
 import { Select } from "@/components/ui/select";
@@ -110,6 +111,8 @@ interface BlockItemEditorProps {
   isSelected?: boolean;
   /** Tăng mỗi lần khối được chọn từ bản xem trước → tự mở rộng form. */
   selectToken?: number;
+  /** Mục con đang được click trên bản xem trước → tự chuyển tab/field tương ứng. */
+  focusTarget?: PreviewFocusTarget | null;
   onSelect?: () => void;
   /** Tay kéo để sắp xếp khối (do PageEditor cung cấp). */
   dragHandle?: ReactNode;
@@ -132,6 +135,7 @@ export const BlockItemEditor = memo(function BlockItemEditor({
   onDuplicate,
   isSelected = false,
   selectToken = 0,
+  focusTarget = null,
   onSelect,
   dragHandle,
   expanded,
@@ -720,7 +724,7 @@ export const BlockItemEditor = memo(function BlockItemEditor({
 
                       {isEditorialQa && (
                         <div className="p-3.5 rounded-xl border border-border/80 bg-muted/20 space-y-3">
-                          <div>
+                          <div data-editor-field="title">
                             <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
                               Tiêu đề trang (H1)
                             </label>
@@ -813,7 +817,7 @@ export const BlockItemEditor = memo(function BlockItemEditor({
                         </div>
                       )}
 
-                      <div>
+                      <div data-editor-field="content">
                         <label className="block font-semibold text-muted-foreground mb-1.5">
                           Nội dung văn bản
                         </label>
@@ -1530,7 +1534,7 @@ export const BlockItemEditor = memo(function BlockItemEditor({
                         </div>
                       </div>
 
-                      <div>
+                      <div data-editor-field="eyebrow">
                         <label className="block font-semibold text-muted-foreground mb-1">
                           Nhãn nhỏ phía trên (Eyebrow)
                         </label>
@@ -1543,7 +1547,7 @@ export const BlockItemEditor = memo(function BlockItemEditor({
                         />
                       </div>
 
-                      <div>
+                      <div data-editor-field="title">
                         <label className="block font-semibold text-muted-foreground mb-1">
                           Tiêu đề chính (H1)
                         </label>
@@ -1556,7 +1560,7 @@ export const BlockItemEditor = memo(function BlockItemEditor({
                         />
                       </div>
 
-                      <div>
+                      <div data-editor-field="subtitle">
                         <label className="block font-semibold text-muted-foreground mb-1">
                           Mô tả ngắn
                         </label>
@@ -1569,19 +1573,21 @@ export const BlockItemEditor = memo(function BlockItemEditor({
                         />
                       </div>
 
-                      <MediaPickerField
-                        label="Hình ảnh Banner (hoặc ảnh bìa Video)"
-                        mediaId={hp.mediaId}
-                        mediaUrl={hp.imageUrl}
-                        availableMedia={availableMedia}
-                        onMediaAdded={onMediaAdded}
-                        onChange={(mId, mUrl) =>
-                          updatePayload({
-                            mediaId: mId || undefined,
-                            imageUrl: mUrl || undefined,
-                          })
-                        }
-                      />
+                      <div data-editor-field="image">
+                        <MediaPickerField
+                          label="Hình ảnh Banner (hoặc ảnh bìa Video)"
+                          mediaId={hp.mediaId}
+                          mediaUrl={hp.imageUrl}
+                          availableMedia={availableMedia}
+                          onMediaAdded={onMediaAdded}
+                          onChange={(mId, mUrl) =>
+                            updatePayload({
+                              mediaId: mId || undefined,
+                              imageUrl: mUrl || undefined,
+                            })
+                          }
+                        />
+                      </div>
 
                       {(!hp.layout || hp.layout === "split") && (
                         <div className="p-3 rounded-xl border border-border/70 bg-muted/20 space-y-3">
@@ -1975,6 +1981,7 @@ export const BlockItemEditor = memo(function BlockItemEditor({
                   updatePayload={updatePayload}
                   availableMedia={availableMedia}
                   onMediaAdded={onMediaAdded}
+                  focusTarget={focusTarget}
                 />
               )}
               {block.type === "product_grid" && (
@@ -1983,6 +1990,7 @@ export const BlockItemEditor = memo(function BlockItemEditor({
                   updatePayload={updatePayload}
                   availableMedia={availableMedia}
                   onMediaAdded={onMediaAdded}
+                  focusTarget={focusTarget}
                 />
               )}
               {block.type === "store_locator" && (
@@ -1991,6 +1999,7 @@ export const BlockItemEditor = memo(function BlockItemEditor({
                   updatePayload={updatePayload}
                   availableMedia={availableMedia}
                   onMediaAdded={onMediaAdded}
+                  focusTarget={focusTarget}
                 />
               )}
               {block.type === "lead_form" && (

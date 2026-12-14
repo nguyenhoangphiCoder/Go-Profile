@@ -153,6 +153,7 @@ export function TextBlock({ block, ctx }: BlockRenderProps) {
         >
           {payload.title && (
             <h1
+              data-edit-field="title"
               className={`${titleAlignCls} uppercase font-extrabold text-[26px] sm:text-[34px] md:text-[42px] leading-[1.3] md:leading-[54px] tracking-[4px] sm:tracking-[7px] md:tracking-[10px] mb-10 md:mb-[74px]`}
               style={{
                 fontFamily: 'var(--font-josefin-sans), "Josefin Sans", sans-serif',
@@ -163,6 +164,7 @@ export function TextBlock({ block, ctx }: BlockRenderProps) {
             </h1>
           )}
           <div
+            data-edit-field="content"
             className="gp-qa-editorial"
             style={bodyColor ? { color: bodyColor } : undefined}
           >

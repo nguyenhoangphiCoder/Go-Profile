@@ -501,7 +501,7 @@ export function ProductGridBlock({ block, ctx }: BlockRenderProps) {
 
         <div className="relative z-10 max-w-[1140px] mx-auto">
           {/* Header trên ảnh nền */}
-          <div className="text-center mb-14 @min-[48rem]:mb-20 pt-4 @min-[48rem]:pt-10">
+          <div data-edit-field="title" className="text-center mb-14 @min-[48rem]:mb-20 pt-4 @min-[48rem]:pt-10">
             {p.eyebrow?.trim() && (
               <p
                 className="text-[48px] @min-[48rem]:text-[72px] font-normal uppercase tracking-[0.05em] leading-[1.05]"
@@ -563,6 +563,7 @@ export function ProductGridBlock({ block, ctx }: BlockRenderProps) {
                       <img
                         src={catThumb}
                         alt={cat}
+                        data-edit-field="categoryImages"
                         className="w-14 h-14 @min-[48rem]:w-[72px] @min-[48rem]:h-[72px] rounded-full object-cover shrink-0 border border-zinc-200 bg-zinc-50"
                         loading="lazy"
                       />
@@ -598,6 +599,7 @@ export function ProductGridBlock({ block, ctx }: BlockRenderProps) {
 
                   {/* Danh sách món */}
                   <div
+                    data-edit-field="items"
                     className={`mt-4 space-y-3.5 ${
                       catThumb ? "@min-[36rem]:pl-[76px] @min-[48rem]:pl-[92px]" : ""
                     }`}

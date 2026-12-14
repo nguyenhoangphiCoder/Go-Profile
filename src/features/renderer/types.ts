@@ -41,3 +41,15 @@ export interface BlockRenderProps {
   block: RenderBlock;
   ctx: RenderContext;
 }
+
+/** Gợi ý mục con đang được click trên khung Live Preview để tự chuyển Tab / focus ô nhập. */
+export interface PreviewFocusHint {
+  section?: string;
+  item?: string;
+  field?: string;
+}
+
+export interface PreviewFocusTarget extends PreviewFocusHint {
+  blockId: string;
+  token: number;
+}

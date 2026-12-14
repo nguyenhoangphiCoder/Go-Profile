@@ -281,7 +281,10 @@ export function InStoreExperienceView({
       }}
     >
       {/* 1. Title & Intro */}
-      <section className="w-full max-w-[1140px] mx-auto px-5 pt-10 md:pt-[64px] pb-10 md:pb-14 text-center space-y-4">
+      <section
+        data-edit-section="hero"
+        className="w-full max-w-[1140px] mx-auto px-5 pt-10 md:pt-[64px] pb-10 md:pb-14 text-center space-y-4"
+      >
         <h1
           className="uppercase text-black font-extrabold text-[26px] sm:text-[34px] md:text-[42px] leading-[1.3] md:leading-[54px] tracking-[4px] sm:tracking-[7px] md:tracking-[10px]"
           style={{ fontFamily: 'var(--font-josefin-sans), "Josefin Sans", sans-serif' }}
@@ -327,7 +330,7 @@ export function InStoreExperienceView({
       {(showPhotos || showHighlights) && (
       <section className="w-full max-w-[1140px] mx-auto px-5 pb-14 md:pb-20 space-y-10">
         {showPhotos && (heroPhoto || galleryLeft || galleryRight) && (
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+          <div data-edit-section="photos" className="grid grid-cols-1 md:grid-cols-12 gap-4">
             {heroPhoto && (
               <div className="md:col-span-6 overflow-hidden bg-[#1a1a1a] aspect-[16/10] md:aspect-auto md:h-[360px]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -362,7 +365,7 @@ export function InStoreExperienceView({
         )}
 
         {showHighlights && (
-        <div className={`grid ${highlightsColsClass} gap-6`}>
+        <div data-edit-section="cards" className={`grid ${highlightsColsClass} gap-6`}>
           {highlights.map((card, idx) => (
             <div key={idx} className="border border-[#e5e5e5] p-6 space-y-2.5 bg-[#fafafa]">
               <div
@@ -389,6 +392,7 @@ export function InStoreExperienceView({
       {showBookingForm && (
       <section
         id="dat-ban"
+        data-edit-section="booking"
         className="w-full border-t border-[#e8e5de] py-14 md:py-20 scroll-mt-20"
         style={{ backgroundColor: bookingBgColor }}
       >

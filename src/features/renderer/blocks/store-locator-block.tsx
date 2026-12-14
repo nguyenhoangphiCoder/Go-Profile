@@ -611,6 +611,7 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
     if (!showSearch && !showDistrictFilter && !showNearbyButton) return null;
     return (
       <div
+        data-edit-field="search"
         className={
           isClassic
             ? "p-3.5 border-b border-[#e8e8e8] bg-[#fafafa] space-y-2.5 shrink-0"
@@ -1029,7 +1030,7 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
             style={{ height: `${heightPx}px` }}
           >
             {(p.title?.trim() || p.subtitle?.trim()) && (
-              <div className="pb-4 shrink-0 text-left space-y-1">
+              <div data-edit-field="title" className="pb-4 shrink-0 text-left space-y-1">
                 {p.title?.trim() && (
                   <h1
                     className="text-[28px] @min-[48rem]:text-[34px] font-bold uppercase tracking-[0.06em] text-[#000000] leading-tight"

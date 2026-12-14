@@ -167,6 +167,7 @@ export function HeroSectionBlock({ block, ctx }: BlockRenderProps) {
           >
             {eyebrow && (
               <p
+                data-edit-field="eyebrow"
                 className="text-xs font-semibold uppercase tracking-[0.2em]"
                 style={{ color: "var(--gp-accent)" }}
               >
@@ -174,6 +175,7 @@ export function HeroSectionBlock({ block, ctx }: BlockRenderProps) {
               </p>
             )}
             <h1
+              data-edit-field="title"
               className="text-3xl @min-[48rem]:text-5xl font-bold leading-tight tracking-tight"
               style={{ fontFamily: "var(--gp-font-heading)", color: fullText }}
             >
@@ -181,6 +183,7 @@ export function HeroSectionBlock({ block, ctx }: BlockRenderProps) {
             </h1>
             {subtitle && (
               <p
+                data-edit-field="subtitle"
                 className={`text-sm @min-[48rem]:text-lg opacity-85 leading-relaxed max-w-2xl whitespace-pre-line ${
                   fullAlign === "center" ? "mx-auto" : ""
                 }`}
@@ -267,7 +270,10 @@ export function HeroSectionBlock({ block, ctx }: BlockRenderProps) {
       : [];
 
     const imgPane = (
-      <div className="relative min-h-[360px] @min-[52rem]:min-h-full bg-[#111111] overflow-hidden">
+      <div
+        data-edit-field="image"
+        className="relative min-h-[360px] @min-[52rem]:min-h-full bg-[#111111] overflow-hidden"
+      >
         {imgSrc && (
           /* eslint-disable-next-line @next/next/no-img-element */
           <img
@@ -287,6 +293,7 @@ export function HeroSectionBlock({ block, ctx }: BlockRenderProps) {
         <div className="w-full max-w-[740px] mx-auto">
           {eyebrow && (
             <p
+              data-edit-field="eyebrow"
               className={`text-xs font-semibold uppercase tracking-[0.2em] ${titleAlignCls} mb-3`}
               style={{ color: "var(--gp-accent)" }}
             >
@@ -294,6 +301,7 @@ export function HeroSectionBlock({ block, ctx }: BlockRenderProps) {
             </p>
           )}
           <h1
+            data-edit-field="title"
             className={`text-[24px] @min-[48rem]:text-[28px] font-bold uppercase tracking-[2px] leading-[1.5] ${titleAlignCls} mb-6`}
             style={{ fontFamily: "var(--gp-font-heading)", color: panelText }}
           >
@@ -301,6 +309,7 @@ export function HeroSectionBlock({ block, ctx }: BlockRenderProps) {
           </h1>
           {paragraphs.length > 0 && (
             <div
+              data-edit-field="subtitle"
               className="space-y-[21px] text-[15px] @min-[48rem]:text-[16px] font-normal leading-[1.62] text-left"
               style={{ fontFamily: "var(--gp-font-body)", color: panelText }}
             >

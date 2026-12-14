@@ -296,7 +296,10 @@ export function RecruitmentBoardView({
         {/* 1. Hero Banner + Company Header Strip */}
         <section className="bg-white rounded-2xl shadow-[0_2px_20px_rgba(0,0,0,0.06)] overflow-hidden">
           {heroSrc && (
-            <div className="relative w-full aspect-[16/7] md:aspect-[21/8] min-h-[200px] bg-[#1a1a1a] overflow-hidden">
+            <div
+              data-edit-section="banner"
+              className="relative w-full aspect-[16/7] md:aspect-[21/8] min-h-[200px] bg-[#1a1a1a] overflow-hidden"
+            >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={heroSrc}
@@ -307,9 +310,15 @@ export function RecruitmentBoardView({
             </div>
           )}
 
-          <div className="relative px-5 md:px-8 pb-6 pt-4 md:pt-5 flex flex-col md:flex-row md:items-center gap-4 md:gap-6">
+          <div
+            data-edit-section="about"
+            className="relative px-5 md:px-8 pb-6 pt-4 md:pt-5 flex flex-col md:flex-row md:items-center gap-4 md:gap-6"
+          >
             {logoSrc && (
-              <div className="-mt-12 md:-mt-16 shrink-0 w-[108px] h-[68px] md:w-[132px] md:h-[82px] rounded-xl bg-black border-4 border-white shadow-md overflow-hidden flex items-center justify-center p-2">
+              <div
+                data-edit-section="banner"
+                className="-mt-12 md:-mt-16 shrink-0 w-[108px] h-[68px] md:w-[132px] md:h-[82px] rounded-xl bg-black border-4 border-white shadow-md overflow-hidden flex items-center justify-center p-2"
+              >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={logoSrc}
@@ -364,7 +373,10 @@ export function RecruitmentBoardView({
 
         {/* 2. Về chúng tôi (2-column HRONLINE style) */}
         {showAboutSection && (
-        <section className="bg-white rounded-2xl shadow-[0_2px_20px_rgba(0,0,0,0.06)] p-5 md:p-8">
+        <section
+          data-edit-section="about"
+          className="bg-white rounded-2xl shadow-[0_2px_20px_rgba(0,0,0,0.06)] p-5 md:p-8"
+        >
           <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-center">
             {aboutSrc && (
               <div className="md:col-span-5">
@@ -424,7 +436,7 @@ export function RecruitmentBoardView({
         )}
 
         {/* 3. Tin tuyển dụng (Search + Filter + Cards) */}
-        <section id="tin-tuyen-dung" className="scroll-mt-24 space-y-5">
+        <section id="tin-tuyen-dung" data-edit-section="search" className="scroll-mt-24 space-y-5">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
             <div>
               <div className="w-12 h-1 rounded-full bg-[var(--rb-primary)] mb-2.5" />
@@ -512,6 +524,8 @@ export function RecruitmentBoardView({
               {filteredJobs.map((job) => (
                 <article
                   key={job.id}
+                  data-edit-section="jobs"
+                  data-edit-item={job.id}
                   className="bg-white rounded-2xl p-5 shadow-[0_2px_19px_rgba(0,0,0,0.06)] border border-[#EEF1F6] hover:border-[#1A63EB]/35 hover:shadow-[0_6px_24px_rgba(26,99,235,0.1)] transition-all flex flex-col justify-between gap-4"
                 >
                   <div className="space-y-3.5">

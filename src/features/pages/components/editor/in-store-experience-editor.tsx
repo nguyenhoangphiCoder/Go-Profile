@@ -3,6 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Calendar, Plus, Store, Trash2 } from "lucide-react";
+import type { PreviewFocusTarget } from "@/features/renderer/types";
+import { scrollPreviewToSection } from "./preview-focus";
 import {
   DEFAULT_BOOKING_POLICY_LINES,
   DEFAULT_INSTORE_HIGHLIGHTS,
@@ -26,6 +28,7 @@ interface InStoreExperienceEditorProps {
     originalFilename: string | null;
     publicUrl: string | null;
   }) => void;
+  focusTarget?: PreviewFocusTarget | null;
 }
 
 export function InStoreExperienceEditor({
@@ -33,9 +36,25 @@ export function InStoreExperienceEditor({
   updatePayload,
   availableMedia = [],
   onMediaAdded,
+  focusTarget,
 }: InStoreExperienceEditorProps) {
   const p = payload as InStoreExperiencePayload;
   const [tab, setTab] = useState<"hero" | "cards" | "booking" | "photos" | "layout">("hero");
+  const [lastFocusToken, setLastFocusToken] = useState(0);
+
+  if (focusTarget?.token && focusTarget.token !== lastFocusToken) {
+    setLastFocusToken(focusTarget.token);
+    const sec = focusTarget.section;
+    if (
+      sec === "hero" ||
+      sec === "cards" ||
+      sec === "booking" ||
+      sec === "photos" ||
+      sec === "layout"
+    ) {
+      setTab(sec);
+    }
+  }
 
   const highlights: InStoreHighlightCard[] =
     p.highlights && p.highlights.length > 0 ? p.highlights : DEFAULT_INSTORE_HIGHLIGHTS;
@@ -94,7 +113,10 @@ export function InStoreExperienceEditor({
           <button
             key={t.id}
             type="button"
-            onClick={() => setTab(t.id)}
+            onClick={() => {
+              setTab(t.id);
+              scrollPreviewToSection(t.id);
+            }}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
               tab === t.id
                 ? "bg-foreground text-background shadow-xs"

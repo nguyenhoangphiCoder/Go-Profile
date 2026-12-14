@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { Award, Plus, Trash2 } from "lucide-react";
+import type { PreviewFocusTarget } from "@/features/renderer/types";
+import { scrollPreviewToSection } from "./preview-focus";
 import {
   DEFAULT_FRANCHISE_CONTENT,
   type FranchiseEditorialContent,
@@ -24,6 +26,7 @@ interface FranchiseEditorialEditorProps {
     originalFilename: string | null;
     publicUrl: string | null;
   }) => void;
+  focusTarget?: PreviewFocusTarget | null;
 }
 
 function linesToArray(text: string): string[] {
@@ -38,6 +41,7 @@ export function FranchiseEditorialEditor({
   updatePayload,
   availableMedia = [],
   onMediaAdded,
+  focusTarget,
 }: FranchiseEditorialEditorProps) {
   const p = payload as FranchiseEditorialPayload;
   const c: Required<FranchiseEditorialContent> = {
@@ -54,6 +58,22 @@ export function FranchiseEditorialEditor({
     "hero" | "philosophy" | "vision" | "support" | "steps" | "media"
   >("hero");
   const [showDecoImages, setShowDecoImages] = useState(false);
+  const [lastFocusToken, setLastFocusToken] = useState(0);
+
+  if (focusTarget?.token && focusTarget.token !== lastFocusToken) {
+    setLastFocusToken(focusTarget.token);
+    const sec = focusTarget.section;
+    if (
+      sec === "hero" ||
+      sec === "philosophy" ||
+      sec === "vision" ||
+      sec === "support" ||
+      sec === "steps" ||
+      sec === "media"
+    ) {
+      setTab(sec);
+    }
+  }
 
   const updateContent = (patch: Partial<FranchiseEditorialContent>) => {
     updatePayload({ content: { ...(p.content || {}), ...patch } });
@@ -155,7 +175,10 @@ export function FranchiseEditorialEditor({
           <button
             key={t.id}
             type="button"
-            onClick={() => setTab(t.id)}
+            onClick={() => {
+              setTab(t.id);
+              scrollPreviewToSection(t.id);
+            }}
             className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
               tab === t.id
                 ? "bg-foreground text-background shadow-xs"

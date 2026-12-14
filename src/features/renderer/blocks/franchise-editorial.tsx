@@ -377,7 +377,10 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
     >
       {/* SECTION 1: HERO BANNER */}
       {vis.hero !== false && (
-      <section className="relative w-full bg-black text-white pt-20 pb-20 md:pt-[100px] md:pb-[85px] overflow-hidden">
+      <section
+        data-edit-section="hero"
+        className="relative w-full bg-black text-white pt-20 pb-20 md:pt-[100px] md:pb-[85px] overflow-hidden"
+      >
         {heroBg && (
           /* eslint-disable-next-line @next/next/no-img-element */
           <img
@@ -446,7 +449,10 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
 
       {/* SECTION 2: MỤC LỤC */}
       {vis.toc !== false && (
-      <section className="relative w-full bg-black text-white pt-12 pb-20 md:pt-[52px] md:pb-[96px] overflow-hidden">
+      <section
+        data-edit-section="hero"
+        className="relative w-full bg-black text-white pt-12 pb-20 md:pt-[52px] md:pb-[96px] overflow-hidden"
+      >
         {tocBg && (
           /* eslint-disable-next-line @next/next/no-img-element */
           <img
@@ -503,6 +509,7 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
       {vis.philosophy !== false && (
       <section
         id="triet-ly"
+        data-edit-section="philosophy"
         className="relative w-full bg-white text-black py-16 md:py-[104px] scroll-mt-20 overflow-hidden"
       >
         {trietLyBg && (
@@ -632,7 +639,10 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
 
       {/* SECTION 4: TẦM NHÌN & THÀNH QUẢ */}
       {(vis.vision !== false || vis.achievements !== false) && (
-      <section className="relative w-full bg-[#0b0b0b] text-white py-20 md:py-[100px] overflow-hidden">
+      <section
+        data-edit-section="vision"
+        className="relative w-full bg-[#0b0b0b] text-white py-20 md:py-[100px] overflow-hidden"
+      >
         {roasteryOperatorBg && (
           /* eslint-disable-next-line @next/next/no-img-element */
           <img
@@ -725,6 +735,7 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
       {(vis.interior !== false || vis.challenges !== false) && (
       <section
         id="kho-khan-chinh"
+        data-edit-section="vision"
         className="w-full bg-black text-white pt-16 pb-0 md:pt-[88px] scroll-mt-20"
       >
         {/* Top: 2 tall portrait interior photos */}
@@ -800,6 +811,7 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
       {vis.support !== false && (
       <section
         id="go-ho-tro-duoc-gi"
+        data-edit-section="support"
         className="w-full bg-white text-black py-16 md:py-[92px] scroll-mt-20"
       >
         <div className="w-full max-w-[1060px] mx-auto px-5 space-y-12">
@@ -863,6 +875,7 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
       {vis.serviceTable !== false && (
       <section
         id="tom-tat-dich-vu"
+        data-edit-section="media"
         className="relative w-full min-h-[540px] md:min-h-[640px] flex items-start py-12 md:py-16 bg-[#f0f0f0] scroll-mt-20 overflow-hidden"
       >
         {teamMeetingBg && (
@@ -895,7 +908,7 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
         <div className="w-full max-w-[1140px] mx-auto px-5 space-y-20">
           {/* Top 3 columns */}
           {vis.partner !== false && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div data-edit-section="support" className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div id="yeu-cau-voi-doi-tac" className="lg:col-span-5 space-y-5 scroll-mt-24">
               <div className="flex items-center gap-3">
                 <span className="w-5 h-5 rounded-full bg-[var(--fe-accent)] shrink-0" />
@@ -943,7 +956,7 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
 
           {/* Bottom: CÁC BƯỚC HỢP TÁC (S-curve U-turn gold timeline + bottom-left coffee scoop circle) */}
           {vis.steps !== false && (
-          <div id="cac-buoc-hop-tac" className="scroll-mt-24 pt-6">
+          <div id="cac-buoc-hop-tac" data-edit-section="steps" className="scroll-mt-24 pt-6">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
               {/* Left column: Title + bottom-left circular coffee scoop photo */}
               <div className="lg:col-span-3 flex flex-col items-start gap-8">
@@ -1017,7 +1030,10 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
 
       {/* SECTION 9: CÁC MỨC PHÍ & DỊCH VỤ HỖ TRỢ */}
       {(vis.fees !== false || vis.services !== false) && (
-      <section className="relative w-full bg-[#1A1A1A] text-white py-20 md:py-[100px] overflow-hidden">
+      <section
+        data-edit-section="steps"
+        className="relative w-full bg-[#1A1A1A] text-white py-20 md:py-[100px] overflow-hidden"
+      >
         {darkTextureBg && (
           /* eslint-disable-next-line @next/next/no-img-element */
           <img

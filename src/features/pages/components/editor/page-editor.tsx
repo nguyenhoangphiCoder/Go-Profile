@@ -56,6 +56,9 @@ import { useUndoHistory } from "./use-undo-history";
 import { useAutoSave } from "./use-auto-save";
 import { reorderByInsertion } from "./reorder";
 import { BLOCK_REGISTRY } from "@/features/renderer/blocks/registry";
+import type { PreviewFocusHint, PreviewFocusTarget } from "@/features/renderer/types";
+import type { SitePreviewSection } from "@/features/renderer/landing-shell";
+import { focusEditorField } from "./preview-focus";
 import { BlockPickerModal } from "./block-picker-modal";
 import { CustomTemplatesModal } from "./custom-templates-modal";
 import { RevisionHistoryModal } from "./revision-history-modal";
@@ -369,22 +372,51 @@ export function PageEditor({ initialData, isNew = false }: PageEditorProps) {
 
   // ---- Chọn khối (bấm trên bản xem trước ↔ form chỉnh sửa) ----
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null);
-  // Chỉ thay đổi khi chọn từ bản xem trước → form khối đó tự mở rộng
-  const [previewPick, setPreviewPick] = useState<{ id: string; token: number } | null>(null);
+  // Chỉ thay đổi khi chọn từ bản xem trước → form khối đó tự mở rộng & nhảy đúng tab/field
+  const [previewPick, setPreviewPick] = useState<PreviewFocusTarget | null>(null);
 
-  const handleSelectBlockFromPreview = useCallback((blockId: string) => {
-    setSelectedBlockId(blockId);
-    setExpandedBlockId(blockId);
-    setPreviewPick((prev) => ({ id: blockId, token: (prev?.token ?? 0) + 1 }));
-    setActiveTab("blocks");
-    setMobileViewMode("edit");
-    // Chờ form render (khi vừa chuyển tab / chế độ) rồi cuộn tới khối
-    window.setTimeout(() => {
-      document
-        .getElementById(`block-editor-${blockId}`)
-        ?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 80);
-  }, []);
+  const handleSelectBlockFromPreview = useCallback(
+    (blockId: string, hint?: PreviewFocusHint) => {
+      setSelectedBlockId(blockId);
+      setExpandedBlockId(blockId);
+      setPreviewPick((prev) => ({
+        blockId,
+        section: hint?.section,
+        item: hint?.item,
+        field: hint?.field,
+        token: (prev?.token ?? 0) + 1,
+      }));
+      setActiveTab("blocks");
+      setMobileViewMode("edit");
+      // Chờ form & tab con render rồi cuộn mượt và focus đúng ô chỉnh sửa
+      window.setTimeout(() => {
+        focusEditorField(blockId, hint?.field);
+      }, 110);
+    },
+    []
+  );
+
+  const handleSelectSiteSectionFromPreview = useCallback(
+    (section: SitePreviewSection) => {
+      const labelMap: Record<SitePreviewSection, string> = {
+        announcement: "Thanh thông báo",
+        brand: "Logo & Tên thương hiệu",
+        nav: "Menu điều hướng",
+        navbar: "Thanh Header",
+        cta: "Nút CTA Header",
+        footer: "Chân trang (Footer)",
+        legal: "Bản quyền chân trang",
+        floating: "Nút liên hệ nổi",
+      };
+      setActiveTab("seo");
+      setMobileViewMode("edit");
+      showToast(
+        `${labelMap[section]} thuộc Cấu hình Website — đổi bộ giao diện tại tab Cài đặt / SEO hoặc mở /admin/site để sửa chi tiết.`,
+        "info"
+      );
+    },
+    [showToast]
+  );
 
   // ---- Kéo thả sắp xếp khối ----
   const [dragIndex, setDragIndex] = useState<number | null>(null);
@@ -1451,7 +1483,8 @@ export function PageEditor({ initialData, isNew = false }: PageEditorProps) {
                           )}
                         <BlockItemEditor
                           isSelected={selectedBlockId === block.id}
-                          selectToken={previewPick?.id === block.id ? previewPick.token : 0}
+                          selectToken={previewPick?.blockId === block.id ? previewPick.token : 0}
+                          focusTarget={previewPick?.blockId === block.id ? previewPick : null}
                           onSelect={() => setSelectedBlockId(block.id)}
                           expanded={expandedBlockId === block.id}
                           onToggleExpand={() =>
@@ -1740,6 +1773,7 @@ export function PageEditor({ initialData, isNew = false }: PageEditorProps) {
             zoomScale={zoomScale}
             selectedBlockId={selectedBlockId}
             onSelectBlock={handleSelectBlockFromPreview}
+            onSelectSiteSection={handleSelectSiteSectionFromPreview}
           />
         </div>
       </div>

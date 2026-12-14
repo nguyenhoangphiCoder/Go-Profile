@@ -16,7 +16,9 @@ import type {
   RecruitmentBoardPayload,
   RecruitmentJobItem,
 } from "@/features/renderer/blocks/recruitment-board";
+import type { PreviewFocusTarget } from "@/features/renderer/types";
 import { MediaPickerField } from "@/components/admin/media-picker-field";
+import { scrollPreviewToSection } from "./preview-focus";
 
 interface RecruitmentBoardEditorProps {
   payload: Record<string, unknown>;
@@ -31,6 +33,7 @@ interface RecruitmentBoardEditorProps {
     originalFilename: string | null;
     publicUrl: string | null;
   }) => void;
+  focusTarget?: PreviewFocusTarget | null;
 }
 
 type TopSectionTab = "jobs" | "banner" | "about" | "search" | "popup";
@@ -59,6 +62,7 @@ export function RecruitmentBoardEditor({
   updatePayload,
   availableMedia = [],
   onMediaAdded,
+  focusTarget,
 }: RecruitmentBoardEditorProps) {
   const p = payload as RecruitmentBoardPayload;
   const jobs = p.jobs ?? [];
@@ -66,6 +70,19 @@ export function RecruitmentBoardEditor({
   const [sectionTab, setSectionTab] = useState<TopSectionTab>("jobs");
   const [expandedId, setExpandedId] = useState<string | null>(jobs[0]?.id ?? null);
   const [activeTab, setActiveTab] = useState<JobEditorTab>("basic");
+  const [lastFocusToken, setLastFocusToken] = useState(0);
+
+  if (focusTarget?.token && focusTarget.token !== lastFocusToken) {
+    setLastFocusToken(focusTarget.token);
+    const sec = focusTarget.section;
+    if (sec === "jobs" || sec === "banner" || sec === "about" || sec === "search" || sec === "popup") {
+      setSectionTab(sec);
+    }
+    if (sec === "jobs" && focusTarget.item) {
+      setExpandedId(focusTarget.item);
+      setActiveTab("basic");
+    }
+  }
 
   const openCount = jobs.filter((j) => j.isOpen !== false).length;
   const closedCount = jobs.length - openCount;
@@ -183,7 +200,10 @@ export function RecruitmentBoardEditor({
           <button
             key={t.id}
             type="button"
-            onClick={() => setSectionTab(t.id)}
+            onClick={() => {
+              setSectionTab(t.id);
+              scrollPreviewToSection(t.id);
+            }}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
               sectionTab === t.id
                 ? "bg-foreground text-background shadow-xs"

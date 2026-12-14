@@ -78,6 +78,7 @@ export function RoasteryEditorialView({ payload }: { payload: PricingTableBlockP
         {/* ==================== SECTION 1: INTRO COPY (bg-1-1.jpg) ==================== */}
         {showIntro && (
         <section
+          data-edit-section="intro"
           className="relative px-6 @min-[40rem]:px-14 @min-[56rem]:px-20 pt-12 @min-[48rem]:pt-16 pb-24 @min-[48rem]:pb-36 bg-cover bg-center"
           style={bg1 ? { backgroundImage: `url(${bg1})` } : undefined}
         >
@@ -92,6 +93,7 @@ export function RoasteryEditorialView({ payload }: { payload: PricingTableBlockP
         {/* ==================== SECTION 2: CIRCLE SHOWCASE + 3 STATS (bg-1-2.jpg) ==================== */}
         {showCircleStats && (
         <section
+          data-edit-section="intro"
           className="relative px-6 @min-[40rem]:px-14 pt-4 pb-20 @min-[48rem]:pb-24 bg-cover bg-center"
           style={bg2 ? { backgroundImage: `url(${bg2})` } : undefined}
         >
@@ -175,7 +177,7 @@ export function RoasteryEditorialView({ payload }: { payload: PricingTableBlockP
           <div className="relative z-10 px-6 @min-[40rem]:px-12 @min-[56rem]:px-16 pt-12 pb-10 space-y-16">
             {/* Khung viền trắng "CÀ PHÊ CỦA GỜ ĐƯỢC TẠO THÀNH TỪ:" */}
             {showPhilosophy && philosophyParagraphs.length > 0 && (
-              <div className="relative pt-8">
+              <div data-edit-section="philosophy" className="relative pt-8">
                 {/* Đường viền trên chia 2 bên tiêu đề */}
                 <div className="flex items-center justify-center gap-4 @min-[40rem]:gap-6 -mb-6 relative z-10">
                   <div className="hidden @min-[36rem]:block flex-1 h-[2px] bg-white/90" />
@@ -207,7 +209,7 @@ export function RoasteryEditorialView({ payload }: { payload: PricingTableBlockP
 
             {/* BẢNG BÁO GIÁ */}
             {showPricing && (
-            <div id="bang-bao-gia" className="scroll-mt-24">
+            <div id="bang-bao-gia" data-edit-section="pricing" className="scroll-mt-24">
               <div className="text-center mb-7">
                 <h2 className="text-[30px] @min-[48rem]:text-[40px] font-bold uppercase tracking-[0.04em] text-[var(--re-accent)]">
                   {payload.title || "BẢNG BÁO GIÁ"}
@@ -288,7 +290,7 @@ export function RoasteryEditorialView({ payload }: { payload: PricingTableBlockP
 
           {/* ==================== SECTION 5: 5 COFFEE BAGS STUDIO STRIP ==================== */}
           {showPackaging && packagingImg && (
-            <div className="relative z-10 w-full">
+            <div data-edit-section="images" className="relative z-10 w-full">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={packagingImg}
@@ -326,7 +328,7 @@ export function RoasteryEditorialView({ payload }: { payload: PricingTableBlockP
           <div className="relative z-10 space-y-12">
             {/* CAM KẾT */}
             {showCommitments && (
-            <div>
+            <div data-edit-section="commitments">
               <h2 className="text-[30px] @min-[48rem]:text-[40px] font-bold uppercase tracking-[0.04em] text-[var(--re-accent)] mb-6">
                 {ed.commitmentsTitle || "CAM KẾT"}
               </h2>
@@ -351,7 +353,7 @@ export function RoasteryEditorialView({ payload }: { payload: PricingTableBlockP
 
             {/* CẶP ẢNH THU HOẠCH CÀ PHÊ CHÍN */}
             {showHarvest && (harvestLeftImg || harvestRightImg) && (
-              <div className="grid grid-cols-1 @min-[36rem]:grid-cols-2 gap-6 @min-[48rem]:gap-8 pt-2">
+              <div data-edit-section="images" className="grid grid-cols-1 @min-[36rem]:grid-cols-2 gap-6 @min-[48rem]:gap-8 pt-2">
                 {harvestLeftImg && (
                   <div className="flex justify-center">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -379,7 +381,7 @@ export function RoasteryEditorialView({ payload }: { payload: PricingTableBlockP
 
             {/* QUYỀN LỢI KHÁCH HÀNG */}
             {showBenefits && benefitLines.length > 0 && (
-              <div className="pt-6 @min-[48rem]:pl-[36%] space-y-3">
+              <div data-edit-section="commitments" className="pt-6 @min-[48rem]:pl-[36%] space-y-3">
                 <h2 className="text-[24px] @min-[48rem]:text-[34px] font-bold uppercase tracking-[0.04em] text-[var(--re-accent)]">
                   {ed.benefitsTitle || "QUYỀN LỢI KHÁCH HÀNG"}
                 </h2>
