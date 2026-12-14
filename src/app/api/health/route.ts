@@ -51,8 +51,8 @@ export async function GET(): Promise<NextResponse<HealthCheckResponse>> {
     status: overallStatus,
     timestamp: new Date().toISOString(),
     timezone: "Asia/Ho_Chi_Minh",
-    region: process.env.VERCEL_REGION || "local-sin1",
-    environment: process.env.NODE_ENV || "development",
+    region: "protected",
+    environment: "protected",
     checks: {
       env: envCheck,
       database: dbCheck,

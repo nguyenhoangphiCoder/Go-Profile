@@ -219,8 +219,7 @@
 
 | Ưu tiên | Hạng mục | Trạng thái |
 | :--- | :--- | :--- |
-| **P0 — Làm ngay lập tức** | `SEC-01`: Loại bỏ `leadNotifications` ngay trong hàm SQL `get_public_page` & áp dụng lên DB production | ✅ **Đã vá (14/12/2026)** |
-| **P1 — Trong tuần này** | `SEC-02` (chặn SVG + kiểm tra magic bytes), `SEC-03` (sửa `getClientIp` chống spoof `X-Forwarded-For`), `SEC-04` (DNS lookup + `redirect: "error"` + timeout cho Webhook) | ✅ **Đã vá (14/12/2026)** |
-| **P2 — Sprint tiếp theo** | `SEC-07` (vá regex `font-family` & entity decoding trong `rich-text.ts`) + HSTS (`vercel.json`) | ✅ **Đã vá một phần (14/12/2026)** |
-| **P2 — Còn lại** | `SEC-05` (giới hạn vùng VN & cache `/api/directions`), `SEC-06` (bật CSP Report-Only) | ⏳ Chờ triển khai |
-| **P3 — Cải tiến dài hạn** | `SEC-08` (tối ưu `proxy.ts` + MFA Super Admin), `SEC-09` (`getUser()` cho tác vụ đặc quyền) | ⏳ Chờ triển khai |
+| **P0 — Nghiêm trọng** | `SEC-01`: Loại bỏ `leadNotifications` ngay trong hàm SQL `get_public_page` & áp dụng lên DB production | ✅ **Đã vá (14/12/2026)** |
+| **P1 — Cao** | `SEC-02` (chặn SVG + kiểm tra magic bytes), `SEC-03` (chống spoof `X-Forwarded-For`), `SEC-04` (DNS lookup + `redirect: "error"` + timeout cho Webhook) | ✅ **Đã vá (14/12/2026)** |
+| **P2 — Trung bình** | `SEC-05` (giới hạn vùng VN, max 150km & làm tròn tọa độ `/api/directions`), `SEC-06` (bật `HSTS` & `CSP-Report-Only`), `SEC-07` (vá regex `font-family` & entity decoding trong `rich-text.ts`) | ✅ **Đã vá (14/12/2026)** |
+| **P3 — Cải tiến** | `SEC-08` (bỏ `updateSession` thừa trên public API trong `proxy.ts`), `SEC-09` (xác thực `getUser()` cho tác vụ đặc quyền Super Admin & ẩn thông tin hạ tầng ở `/api/health`) | ✅ **Đã vá (14/12/2026)** |

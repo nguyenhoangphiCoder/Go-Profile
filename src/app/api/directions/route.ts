@@ -90,16 +90,42 @@ function formatVietnameseStep(step: OsrmStep): string {
   return `${action}${onto}`;
 }
 
+const VN_LAT_MIN = 8.0;
+const VN_LAT_MAX = 24.0;
+const VN_LNG_MIN = 102.0;
+const VN_LNG_MAX = 110.5;
+const MAX_ROUTE_DISTANCE_METERS = 150_000; // 150 km
+
+function roundCoord(n: number): number {
+  return Math.round(n * 10000) / 10000;
+}
+
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
-  const fromLat = parseCoord(searchParams.get("fromLat"), -90, 90);
-  const fromLng = parseCoord(searchParams.get("fromLng"), -180, 180);
-  const toLat = parseCoord(searchParams.get("toLat"), -90, 90);
-  const toLng = parseCoord(searchParams.get("toLng"), -180, 180);
+  const rawFromLat = parseCoord(searchParams.get("fromLat"), VN_LAT_MIN, VN_LAT_MAX);
+  const rawFromLng = parseCoord(searchParams.get("fromLng"), VN_LNG_MIN, VN_LNG_MAX);
+  const rawToLat = parseCoord(searchParams.get("toLat"), VN_LAT_MIN, VN_LAT_MAX);
+  const rawToLng = parseCoord(searchParams.get("toLng"), VN_LNG_MIN, VN_LNG_MAX);
   const profileParam = searchParams.get("profile") === "walking" ? "walking" : "driving";
 
-  if (fromLat === null || fromLng === null || toLat === null || toLng === null) {
-    return NextResponse.json({ error: "Toạ độ điểm đi hoặc điểm đến không hợp lệ." }, { status: 400 });
+  if (rawFromLat === null || rawFromLng === null || rawToLat === null || rawToLng === null) {
+    return NextResponse.json(
+      { error: "Toạ độ điểm đi hoặc điểm đến nằm ngoài phạm vi hỗ trợ tại Việt Nam." },
+      { status: 400 }
+    );
+  }
+
+  // SEC-05: Làm tròn 4 chữ số thập phân (~11m) để tăng tỷ lệ cache hit & chặn lạm dụng khoảng cách quá lớn
+  const fromLat = roundCoord(rawFromLat);
+  const fromLng = roundCoord(rawFromLng);
+  const toLat = roundCoord(rawToLat);
+  const toLng = roundCoord(rawToLng);
+
+  if (haversineMeters(fromLat, fromLng, toLat, toLng) > MAX_ROUTE_DISTANCE_METERS) {
+    return NextResponse.json(
+      { error: "Khoảng cách tìm đường vượt quá giới hạn 150 km." },
+      { status: 400 }
+    );
   }
 
   const osrmProfile = profileParam === "walking" ? "foot" : "driving";

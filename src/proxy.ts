@@ -2,7 +2,10 @@ import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/session";
 import { gatePublicSlug } from "@/lib/public-slug-gate";
 
+const PUBLIC_API_PATHS = new Set(["/api/health", "/api/directions", "/api/leads"]);
+
 function needsAuthSession(pathname: string): boolean {
+  if (PUBLIC_API_PATHS.has(pathname)) return false;
   return (
     pathname === "/admin" ||
     pathname.startsWith("/admin/") ||

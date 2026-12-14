@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createSupabaseAdminClient } from "@/lib/supabase/privileged";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { logPlatformAudit } from "./audit";
 import { getWorkspaceContext } from "./context";
 import {
@@ -23,7 +24,15 @@ const LAST_OWNER = /ít nhất một chủ sở hữu/;
 
 async function requirePlatformAdmin() {
   const ctx = await getWorkspaceContext();
-  return ctx?.isPlatformAdmin ? ctx : null;
+  if (!ctx?.isPlatformAdmin) return null;
+  // SEC-09: Xác thực trực tiếp phiên với Supabase Auth server cho mọi tác vụ đặc quyền Super Admin
+  const supabase = await createSupabaseServerClient();
+  const {
+    data: { user },
+    error,
+  } = await supabase.auth.getUser();
+  if (error || !user || user.id !== ctx.user.userId) return null;
+  return ctx;
 }
 
 export async function createPlatformUserAction(input: CreatePlatformUserInput): Promise<Result> {
