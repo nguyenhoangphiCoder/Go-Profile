@@ -285,3 +285,57 @@ select:hover {
 .gp-editor-focus-flash {
   animation: gp-editor-focus-pulse 1.2s ease-out 1;
 }
+
+/* Hiệu ứng Loading Page logo Gờ Café trên nền trắng */
+@keyframes gp-logo-breath {
+  0%,
+  100% {
+    transform: scale(0.96);
+    box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.22);
+  }
+  50% {
+    transform: scale(1.05);
+    box-shadow: 0 20px 42px -8px rgba(0, 0, 0, 0.32);
+  }
+}
+
+@keyframes gp-logo-ripple {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.28;
+  }
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+
+@keyframes gp-logo-sheen {
+  0% {
+    transform: translateX(-140%) skewX(-24deg);
+  }
+  55%,
+  100% {
+    transform: translateX(220%) skewX(-24deg);
+  }
+}
+
+.gp-logo-breath {
+  animation: gp-logo-breath 2s ease-in-out infinite;
+}
+
+.gp-logo-ripple {
+  animation: gp-logo-ripple 2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.gp-logo-sheen {
+  animation: gp-logo-sheen 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gp-logo-breath,
+  .gp-logo-ripple,
+  .gp-logo-sheen {
+    animation: none;
+  }
+}
