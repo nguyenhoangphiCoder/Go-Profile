@@ -29,9 +29,9 @@ type GateResult = { kind: "found" } | { kind: "missing" } | { kind: "alias"; can
 
 // Bộ nhớ đệm ngắn hạn theo từng instance: trang có thật giữ 60 giây, trang không tồn tại
 // chỉ 10 giây để trang vừa xuất bản không bị báo 404 lâu.
-const FOUND_TTL_MS = 60_000;
+const FOUND_TTL_MS = 300_000;
 const MISSING_TTL_MS = 10_000;
-const HOST_TTL_MS = 60_000;
+const HOST_TTL_MS = 300_000;
 const MAX_CACHE_ENTRIES = 500;
 const cache = new Map<string, { result: GateResult; expires: number }>();
 const hostCache = new Map<string, { workspaceId: string | null; expires: number }>();

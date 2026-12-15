@@ -1,6 +1,6 @@
 import type { HeroSectionBlockPayload } from "@/features/pages/types";
 import { isSafeColor } from "@/config/theme-tokens";
-import { resolveMediaUrl } from "../media";
+import { getOptimizedMediaUrl } from "../media";
 import type { BlockRenderProps } from "../types";
 
 function isSafeHref(url?: string | null): boolean {
@@ -16,7 +16,7 @@ function isSafeHref(url?: string | null): boolean {
 export function HeroSectionBlock({ block, ctx }: BlockRenderProps) {
   const p = block.payload as HeroSectionBlockPayload;
   const layout = p.layout || "split";
-  const imgSrc = resolveMediaUrl(p.imageUrl);
+  const imgSrc = getOptimizedMediaUrl(p.imageUrl, 1200, 75);
   const videoSrc =
     p.videoUrl && /^https?:\/\//i.test(p.videoUrl.trim()) ? p.videoUrl.trim() : undefined;
   const overlayOpacity =
@@ -145,6 +145,7 @@ export function HeroSectionBlock({ block, ctx }: BlockRenderProps) {
             muted
             loop
             playsInline
+            preload="metadata"
             className={`absolute inset-0 w-full h-full object-cover ${focalClass}`}
           />
         ) : imgSrc ? (
@@ -152,6 +153,8 @@ export function HeroSectionBlock({ block, ctx }: BlockRenderProps) {
           <img
             src={imgSrc}
             alt={title}
+            fetchPriority="high"
+            decoding="async"
             className={`absolute inset-0 w-full h-full object-cover ${focalClass}`}
           />
         ) : null}

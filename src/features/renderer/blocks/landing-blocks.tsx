@@ -12,7 +12,7 @@ import type {
 } from "@/features/pages/types";
 import { sanitizeRichTextHtml } from "@/lib/rich-text";
 import { isSafeColor } from "@/config/theme-tokens";
-import { resolveMediaUrl } from "../media";
+import { getOptimizedMediaUrl } from "../media";
 import { RoasteryEditorialView } from "./roastery-editorial";
 import { RecruitmentBoardView, type RecruitmentBoardPayload } from "./recruitment-board";
 import {
@@ -131,7 +131,7 @@ export function StatsStripBlock({ block }: BlockRenderProps) {
 /** 3. Khối 2 cột Ảnh – Chữ (Split Content) */
 export function SplitContentBlock({ block, ctx }: BlockRenderProps) {
   const p = block.payload as SplitContentBlockPayload;
-  const imgSrc = resolveMediaUrl(p.imageUrl);
+  const imgSrc = getOptimizedMediaUrl(p.imageUrl, 1080, 75);
   const imageRight = p.imagePosition === "right";
   const isPublic = ctx.mode === "public";
   const safeHtml = p.content ? sanitizeRichTextHtml(p.content) : "";
@@ -454,7 +454,7 @@ export function ProductGridBlock({ block, ctx }: BlockRenderProps) {
   if (items.length === 0) return null;
 
   if (p.layout === "menu-board") {
-    const bgSrc = resolveMediaUrl(p.backgroundImageUrl);
+    const bgSrc = getOptimizedMediaUrl(p.backgroundImageUrl, 1200, 75);
     const col1Label = p.col1Label?.trim() || "Size M";
     const col2Label = p.col2Label?.trim() || "Size L";
     const catImages = p.categoryImages || {};
@@ -551,7 +551,7 @@ export function ProductGridBlock({ block, ctx }: BlockRenderProps) {
                   : items.filter((it) => (it.category || "").trim() === cat);
               if (catItems.length === 0) return null;
               const catThumb = showCategoryThumbnails
-                ? resolveMediaUrl(catImages[cat] || catItems[0]?.imageUrl)
+                ? getOptimizedMediaUrl(catImages[cat] || catItems[0]?.imageUrl, 384, 75)
                 : "";
 
               return (
@@ -722,7 +722,7 @@ export function ProductGridBlock({ block, ctx }: BlockRenderProps) {
 
       <div className="grid grid-cols-1 @min-[36rem]:grid-cols-2 @min-[60rem]:grid-cols-3 gap-5">
         {visibleItems.map((item, idx) => {
-          const imgSrc = resolveMediaUrl(item.imageUrl);
+          const imgSrc = getOptimizedMediaUrl(item.imageUrl, 640, 75);
           return (
             <div
               key={idx}
