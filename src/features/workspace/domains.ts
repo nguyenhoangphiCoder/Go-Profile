@@ -1,6 +1,11 @@
 import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
 import { createSupabaseAdminClient } from "@/lib/supabase/privileged";
+import { PUBLIC_PAGES_TAG } from "@/features/public/queries";
 import { getDomainLookupCandidates } from "./domain-utils";
+
+/** Tag cache cho ánh xạ tên miền -> workspace (xóa ngay khi SuperAdmin đổi cấu hình domain). */
+export const WORKSPACE_DOMAINS_TAG = "workspace-domains";
 
 export interface WorkspaceDomainItem {
   id: string;
@@ -85,14 +90,14 @@ export interface ResolvedTenantHost {
   homePageSlug: string | null;
 }
 
-/**
- * Tra cứu thông tin Tenant (workspaceId + homePageSlug) theo HTTP Host header.
- * Trả về null nếu tên miền không nằm trong bảng workspace_domains hoặc workspace đã lưu trữ.
- */
-export async function resolveTenantByHost(
-  rawHost: string | null | undefined
+async function lookupTenantByCandidatesCached(
+  candidatesKey: string
 ): Promise<ResolvedTenantHost | null> {
-  const candidates = getDomainLookupCandidates(rawHost);
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(WORKSPACE_DOMAINS_TAG, PUBLIC_PAGES_TAG, `tenant-host:${candidatesKey}`);
+
+  const candidates = candidatesKey.split("|").filter(Boolean);
   if (candidates.length === 0) return null;
 
   try {
@@ -175,6 +180,18 @@ export async function resolveTenantByHost(
     console.error("[domains] Lỗi tra cứu tenant theo host:", err);
     return null;
   }
+}
+
+/**
+ * Tra cứu thông tin Tenant (workspaceId + homePageSlug) theo HTTP Host header.
+ * Được cache nhiều phút bằng `"use cache"` để tránh tốn 1-3 truy vấn Supabase mỗi request.
+ */
+export async function resolveTenantByHost(
+  rawHost: string | null | undefined
+): Promise<ResolvedTenantHost | null> {
+  const candidates = getDomainLookupCandidates(rawHost);
+  if (candidates.length === 0) return null;
+  return lookupTenantByCandidatesCached(candidates.join("|"));
 }
 
 /**

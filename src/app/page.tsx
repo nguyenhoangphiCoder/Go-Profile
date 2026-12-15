@@ -1,10 +1,11 @@
 import { cache } from "react";
+import { cacheLife, cacheTag } from "next/cache";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createSupabaseAdminClient } from "@/lib/supabase/privileged";
 import { resolveRequestOrigin } from "@/lib/site-origin";
-import { fetchPublicPage } from "@/features/public/queries";
+import { fetchPublicPage, PUBLIC_PAGES_TAG } from "@/features/public/queries";
 import { resolvePageOgImage } from "@/features/public/og-fallback";
 import { fetchPublicBranches } from "@/features/branches/queries";
 import { PublicPageView } from "@/features/public/components/public-page-view";
@@ -13,6 +14,9 @@ import { resolveTenantByHost } from "@/features/workspace/domains";
 export const instant = false;
 
 async function resolveDefaultHomeSlug(): Promise<string | null> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(PUBLIC_PAGES_TAG);
   try {
     const service = createSupabaseAdminClient();
     const { data } = await service

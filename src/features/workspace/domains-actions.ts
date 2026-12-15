@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { WORKSPACE_DOMAINS_TAG } from "./domains";
 import { z } from "zod";
 import { createSupabaseAdminClient } from "@/lib/supabase/privileged";
 import { logPlatformAudit } from "./audit";
@@ -85,6 +86,7 @@ export async function upsertWorkspaceDomainAction(
       },
     });
 
+    revalidateTag(WORKSPACE_DOMAINS_TAG, "max");
     revalidatePath("/admin/system");
     revalidatePath("/");
     return { success: true, id: data.id, message: `Đã cập nhật tên miền ${normalized}.` };
@@ -122,6 +124,7 @@ export async function upsertWorkspaceDomainAction(
     },
   });
 
+  revalidateTag(WORKSPACE_DOMAINS_TAG, "max");
   revalidatePath("/admin/system");
   revalidatePath("/");
   return { success: true, id: data.id, message: `Đã thêm tên miền ${normalized}.` };
@@ -156,6 +159,7 @@ export async function toggleWorkspaceDomainAction(
     metadata: { domain: data.domain, isActive },
   });
 
+  revalidateTag(WORKSPACE_DOMAINS_TAG, "max");
   revalidatePath("/admin/system");
   revalidatePath("/");
   return {
@@ -190,6 +194,7 @@ export async function deleteWorkspaceDomainAction(domainId: string): Promise<Res
     metadata: { domain: data.domain },
   });
 
+  revalidateTag(WORKSPACE_DOMAINS_TAG, "max");
   revalidatePath("/admin/system");
   revalidatePath("/");
   return { success: true, message: `Đã xóa tên miền ${data.domain}.` };

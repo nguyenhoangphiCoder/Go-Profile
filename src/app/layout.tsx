@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import {
   Be_Vietnam_Pro,
@@ -19,10 +20,20 @@ import {
   Space_Grotesk,
 } from "next/font/google";
 import { resolveSiteOrigin } from "@/lib/site-origin";
+import { clientEnv } from "@/lib/env.client";
+import { NavigationProgress } from "@/components/public/navigation-progress";
 import "./globals.css";
 
+const SUPABASE_ORIGIN = (() => {
+  try {
+    return new URL(clientEnv.NEXT_PUBLIC_SUPABASE_URL).origin;
+  } catch {
+    return null;
+  }
+})();
+
 const beVietnamPro = Be_Vietnam_Pro({
-  weight: ["300", "400", "500", "600", "700", "800"],
+  weight: ["400", "500", "600", "700"],
   subsets: ["latin", "vietnamese"],
   variable: "--font-be-vietnam-pro",
   display: "swap",
@@ -32,6 +43,7 @@ const inter = Inter({
   subsets: ["latin", "vietnamese"],
   variable: "--font-inter",
   display: "swap",
+  preload: false,
 });
 
 const lexendDeca = Lexend_Deca({
@@ -39,6 +51,7 @@ const lexendDeca = Lexend_Deca({
   subsets: ["latin", "vietnamese"],
   variable: "--font-lexend-deca",
   display: "swap",
+  preload: false,
 });
 
 // Font tuỳ chọn cho trang công khai: không preload để không làm chậm các trang không dùng tới.
@@ -181,7 +194,16 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="vi" className={`${FONT_VARIABLES} h-full antialiased`}>
+      {SUPABASE_ORIGIN ? (
+        <head>
+          <link rel="preconnect" href={SUPABASE_ORIGIN} crossOrigin="anonymous" />
+          <link rel="dns-prefetch" href={SUPABASE_ORIGIN} />
+        </head>
+      ) : null}
       <body className="min-h-full flex flex-col font-sans bg-background text-foreground">
+        <Suspense fallback={null}>
+          <NavigationProgress />
+        </Suspense>
         {children}
       </body>
     </html>
