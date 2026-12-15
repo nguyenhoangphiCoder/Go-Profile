@@ -13,28 +13,46 @@ export interface PublishedPageEntry {
 
 /**
  * Danh sách trang đang xuất bản (slug chính hiện tại) cho sitemap.xml.
- * Dùng service role vì bảng pages / page_slugs chỉ cho quản trị viên đọc qua RLS;
- * chỉ trả về slug + thời điểm cập nhật, không có dữ liệu nội bộ.
+ * - Khi truyền `workspaceId`: chỉ liệt kê các trang thuộc đúng website (workspace) đó.
+ * - Khi không truyền (fallback dev/preview): liệt kê tất cả workspace đang hoạt động.
  */
-export async function getPublishedPages(): Promise<PublishedPageEntry[]> {
+export async function getPublishedPages(
+  workspaceId?: string | null
+): Promise<PublishedPageEntry[]> {
   "use cache";
+  const scopedWorkspaceId = workspaceId?.trim() || null;
   cacheLife("hours");
-  cacheTag(PUBLIC_SITEMAP_TAG);
+  cacheTag(
+    PUBLIC_SITEMAP_TAG,
+    scopedWorkspaceId ? `${PUBLIC_SITEMAP_TAG}:${scopedWorkspaceId}` : PUBLIC_SITEMAP_TAG
+  );
 
   const db = createSupabaseAdminClient();
 
-  // Trang của workspace đã lưu trữ không còn hiển thị công khai (migration 20261117000002)
-  const { data: activeWorkspaces } = await db
-    .from("workspaces")
-    .select("id")
-    .is("archived_at", null);
-  const activeWorkspaceIds = (activeWorkspaces ?? []).map((w) => w.id);
-  if (activeWorkspaceIds.length === 0) return [];
+  let targetWorkspaceIds: string[];
+  if (scopedWorkspaceId) {
+    const { data: ws } = await db
+      .from("workspaces")
+      .select("id")
+      .eq("id", scopedWorkspaceId)
+      .is("archived_at", null)
+      .maybeSingle();
+    if (!ws) return [];
+    targetWorkspaceIds = [ws.id];
+  } else {
+    // Trang của workspace đã lưu trữ không còn hiển thị công khai (migration 20261117000002)
+    const { data: activeWorkspaces } = await db
+      .from("workspaces")
+      .select("id")
+      .is("archived_at", null);
+    targetWorkspaceIds = (activeWorkspaces ?? []).map((w) => w.id);
+    if (targetWorkspaceIds.length === 0) return [];
+  }
 
   const { data: pages, error } = await db
     .from("pages")
     .select("id, updated_at, page_kind")
-    .in("workspace_id", activeWorkspaceIds)
+    .in("workspace_id", targetWorkspaceIds)
     .eq("status", "published")
     .is("archived_at", null)
     .not("published_revision_id", "is", null);

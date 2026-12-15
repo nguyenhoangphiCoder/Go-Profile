@@ -207,18 +207,21 @@ export type Database = {
       };
       page_slugs: {
         Row: {
+          workspace_id: string;
           slug: string;
           page_id: string;
           is_current: boolean;
           created_at: string;
         };
         Insert: {
+          workspace_id?: string;
           slug: string;
           page_id: string;
           is_current?: boolean;
           created_at?: string;
         };
         Update: {
+          workspace_id?: string;
           slug?: string;
           page_id?: string;
           is_current?: boolean;
@@ -230,6 +233,13 @@ export type Database = {
             columns: ["page_id"];
             isOneToOne: false;
             referencedRelation: "pages";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "fk_page_slugs_workspace";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
             referencedColumns: ["id"];
           },
         ];
@@ -1138,6 +1148,13 @@ export type Database = {
       get_public_page: {
         Args: {
           p_slug: string;
+          p_workspace_id?: string | null;
+        };
+        Returns: Json;
+      };
+      resolve_public_host: {
+        Args: {
+          p_host: string;
         };
         Returns: Json;
       };

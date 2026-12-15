@@ -79,13 +79,19 @@ export async function getPlatformDomainsOverview(): Promise<{
   return { domains, pages };
 }
 
+export interface ResolvedTenantHost {
+  workspaceId: string;
+  domain: string;
+  homePageSlug: string | null;
+}
+
 /**
- * Tra cứu slug trang chủ công khai theo Host header của request.
- * Trả về null nếu tên miền không nằm trong bảng workspace_domains (sẽ dùng fallback mặc định).
+ * Tra cứu thông tin Tenant (workspaceId + homePageSlug) theo HTTP Host header.
+ * Trả về null nếu tên miền không nằm trong bảng workspace_domains hoặc workspace đã lưu trữ.
  */
-export async function resolveTenantHomeSlugByHost(
+export async function resolveTenantByHost(
   rawHost: string | null | undefined
-): Promise<string | null> {
+): Promise<ResolvedTenantHost | null> {
   const candidates = getDomainLookupCandidates(rawHost);
   if (candidates.length === 0) return null;
 
@@ -93,15 +99,18 @@ export async function resolveTenantHomeSlugByHost(
     const db = createSupabaseAdminClient();
     const { data: rows } = await db
       .from("workspace_domains")
-      .select("workspace_id, domain, home_page_id")
+      .select("workspace_id, domain, home_page_id, workspaces!inner(archived_at)")
       .in("domain", candidates)
-      .eq("is_active", true);
+      .eq("is_active", true)
+      .is("workspaces.archived_at", null);
 
     if (!rows || rows.length === 0) return null;
 
     // Ưu tiên khớp chính xác ứng viên đầu tiên
     const matched =
       candidates.map((c) => rows.find((r) => r.domain === c)).find(Boolean) ?? rows[0];
+
+    let homePageSlug: string | null = null;
 
     // 1. Nếu đã gán cụ thể home_page_id -> lấy current slug của trang đó
     if (matched.home_page_id) {
@@ -111,50 +120,70 @@ export async function resolveTenantHomeSlugByHost(
         .eq("page_id", matched.home_page_id)
         .eq("is_current", true)
         .maybeSingle();
-      if (slugRow?.slug) return slugRow.slug;
+      if (slugRow?.slug) homePageSlug = slugRow.slug;
     }
 
     // 2. Fallback sang homePageSlug trong Site Shell mặc định của workspace đó
-    const { data: shells } = await db
-      .from("site_shells")
-      .select("header_config")
-      .eq("workspace_id", matched.workspace_id)
-      .order("is_default", { ascending: false })
-      .order("updated_at", { ascending: false })
-      .limit(5);
+    if (!homePageSlug) {
+      const { data: shells } = await db
+        .from("site_shells")
+        .select("header_config")
+        .eq("workspace_id", matched.workspace_id)
+        .order("is_default", { ascending: false })
+        .order("updated_at", { ascending: false })
+        .limit(5);
 
-    for (const sh of shells ?? []) {
-      const cfg = (sh.header_config || {}) as { homePageSlug?: string };
-      const slug = cfg.homePageSlug?.trim().toLowerCase();
-      if (slug && /^[a-z0-9-]+$/.test(slug)) {
-        return slug;
+      for (const sh of shells ?? []) {
+        const cfg = (sh.header_config || {}) as { homePageSlug?: string };
+        const slug = cfg.homePageSlug?.trim().toLowerCase();
+        if (slug && /^[a-z0-9-]+$/.test(slug)) {
+          homePageSlug = slug;
+          break;
+        }
       }
     }
 
     // 3. Fallback cuối: trang published đầu tiên của workspace đó
-    const { data: pubPage } = await db
-      .from("pages")
-      .select("id")
-      .eq("workspace_id", matched.workspace_id)
-      .eq("status", "published")
-      .is("archived_at", null)
-      .order("updated_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-
-    if (pubPage?.id) {
-      const { data: slugRow } = await db
-        .from("page_slugs")
-        .select("slug")
-        .eq("page_id", pubPage.id)
-        .eq("is_current", true)
+    if (!homePageSlug) {
+      const { data: pubPage } = await db
+        .from("pages")
+        .select("id")
+        .eq("workspace_id", matched.workspace_id)
+        .eq("status", "published")
+        .is("archived_at", null)
+        .order("updated_at", { ascending: false })
+        .limit(1)
         .maybeSingle();
-      if (slugRow?.slug) return slugRow.slug;
+
+      if (pubPage?.id) {
+        const { data: slugRow } = await db
+          .from("page_slugs")
+          .select("slug")
+          .eq("page_id", pubPage.id)
+          .eq("is_current", true)
+          .maybeSingle();
+        if (slugRow?.slug) homePageSlug = slugRow.slug;
+      }
     }
 
-    return null;
+    return {
+      workspaceId: matched.workspace_id,
+      domain: matched.domain,
+      homePageSlug,
+    };
   } catch (err) {
     console.error("[domains] Lỗi tra cứu tenant theo host:", err);
     return null;
   }
+}
+
+/**
+ * Tra cứu slug trang chủ công khai theo Host header của request.
+ * Trả về null nếu tên miền không nằm trong bảng workspace_domains (sẽ dùng fallback mặc định).
+ */
+export async function resolveTenantHomeSlugByHost(
+  rawHost: string | null | undefined
+): Promise<string | null> {
+  const tenant = await resolveTenantByHost(rawHost);
+  return tenant?.homePageSlug ?? null;
 }

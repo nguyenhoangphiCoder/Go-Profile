@@ -1,7 +1,8 @@
 import { clientEnv } from "@/lib/env.client";
+import { normalizeDomainHost } from "@/features/workspace/domain-utils";
 
 /**
- * Xác định URL gốc công khai của website cho sitemap.xml, robots.txt và metadataBase.
+ * Xác định URL gốc công khai mặc định của hệ thống (fallback khi không có request host).
  * - Ưu tiên `NEXT_PUBLIC_SITE_URL` nếu khác localhost.
  * - Trên Vercel production, tự fallback sang `VERCEL_PROJECT_PRODUCTION_URL` / `VERCEL_URL`
  *   nếu biến `NEXT_PUBLIC_SITE_URL` chưa được cấu hình, tránh rò `http://localhost:3000`.
@@ -29,4 +30,28 @@ export function resolveSiteOrigin(): string {
   }
 
   return configured || "http://localhost:3000";
+}
+
+/**
+ * Xác định URL gốc theo đúng tên miền (Host header) của request hiện tại — bắt buộc cho
+ * chế độ Đa Website (Multi-Domain) để canonical, og:url, sitemap.xml và robots.txt luôn
+ * mang đúng tên miền của website đang được truy cập.
+ */
+export function resolveRequestOrigin(
+  headersLike?: Pick<Headers, "get"> | null
+): string {
+  if (!headersLike) return resolveSiteOrigin();
+
+  const rawHost = headersLike.get("x-forwarded-host") || headersLike.get("host");
+  const normalizedDomain = normalizeDomainHost(rawHost);
+  if (normalizedDomain) {
+    const rawProto = (headersLike.get("x-forwarded-proto") || "https")
+      .split(",")[0]
+      ?.trim()
+      .toLowerCase();
+    const proto = rawProto === "http" ? "http" : "https";
+    return `${proto}://${normalizedDomain}`;
+  }
+
+  return resolveSiteOrigin();
 }

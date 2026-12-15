@@ -84,8 +84,8 @@ beforeEach(() => {
 });
 
 describe("robots.txt", () => {
-  it("chặn khu vực quản trị, đường ghi nhận click và trang test; trỏ tới sitemap", () => {
-    const r = robots();
+  it("chặn khu vực quản trị, đường ghi nhận click và trang test; trỏ tới sitemap", async () => {
+    const r = await robots();
     const rule = Array.isArray(r.rules) ? r.rules[0] : r.rules;
     expect(rule.disallow).toEqual(
       expect.arrayContaining(["/admin", "/login", "/r/", "/api/", "/e2e-fixtures/"])

@@ -1,12 +1,20 @@
 import type { MetadataRoute } from "next";
-import { resolveSiteOrigin } from "@/lib/site-origin";
+import { headers } from "next/headers";
+import { resolveRequestOrigin } from "@/lib/site-origin";
 
 /**
- * robots.txt: cho phép bot đọc trang công khai, chặn khu vực quản trị, đường chuyển hướng
- * ghi nhận click (/r/ — tránh bot làm sai số liệu click) và trang dữ liệu test.
+ * robots.txt: sinh động theo Host để mỗi website trong hệ thống Đa Website trỏ đúng
+ * về `Sitemap: https://<domain>/sitemap.xml` của chính mình.
  */
-export default function robots(): MetadataRoute.Robots {
-  const base = resolveSiteOrigin();
+export default async function robots(): Promise<MetadataRoute.Robots> {
+  let base = resolveRequestOrigin(null);
+  try {
+    const hdrs = await headers();
+    base = resolveRequestOrigin(hdrs);
+  } catch {
+    // Fallback an toàn nếu headers() không khả dụng
+  }
+
   return {
     rules: {
       userAgent: "*",

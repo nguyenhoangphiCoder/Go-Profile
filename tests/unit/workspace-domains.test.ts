@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getDomainLookupCandidates, normalizeDomainHost } from "@/features/workspace/domain-utils";
+import { resolveRequestOrigin } from "@/lib/site-origin";
 
 describe("Multi-Tenant Custom Domain Host Normalization (MT-3)", () => {
   it("chuẩn hóa tên miền đầy đủ protocol, port, path, chữ hoa và dấu chấm cuối", () => {
@@ -24,5 +25,12 @@ describe("Multi-Tenant Custom Domain Host Normalization (MT-3)", () => {
       "go-cafe.com",
     ]);
     expect(getDomainLookupCandidates("localhost:3000")).toEqual([]);
+  });
+
+  it("resolveRequestOrigin sinh đúng origin theo từng tên miền đang truy cập", () => {
+    const hdrsA = new Headers({ "x-forwarded-host": "brand-a.com", "x-forwarded-proto": "https" });
+    const hdrsB = new Headers({ host: "Shop.Brand-B.VN:443" });
+    expect(resolveRequestOrigin(hdrsA)).toBe("https://brand-a.com");
+    expect(resolveRequestOrigin(hdrsB)).toBe("https://shop.brand-b.vn");
   });
 });

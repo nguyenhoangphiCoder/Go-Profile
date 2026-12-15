@@ -1,14 +1,35 @@
 import type { MetadataRoute } from "next";
-import { resolveSiteOrigin } from "@/lib/site-origin";
+import { headers } from "next/headers";
+import { resolveRequestOrigin } from "@/lib/site-origin";
 import { getPublishedPages } from "@/features/public/sitemap-data";
+import { resolveTenantByHost } from "@/features/workspace/domains";
 
-/** sitemap.xml: các trang công khai đang xuất bản (slug chính, không gồm alias). */
+/**
+ * sitemap.xml: sinh riêng theo từng tên miền (Host) trong chế độ Đa Website.
+ * Mỗi tên miền chỉ liệt kê các trang đang xuất bản thuộc đúng Workspace của mình.
+ */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const base = resolveSiteOrigin();
-  const pages = await getPublishedPages();
+  let base = resolveRequestOrigin(null);
+  let workspaceId: string | null = null;
+  let homeSlug: string | null = null;
+
+  try {
+    const hdrs = await headers();
+    base = resolveRequestOrigin(hdrs);
+    const host = hdrs.get("x-forwarded-host") || hdrs.get("host");
+    const tenant = await resolveTenantByHost(host);
+    if (tenant) {
+      workspaceId = tenant.workspaceId;
+      homeSlug = tenant.homePageSlug;
+    }
+  } catch {
+    // Fallback an toàn nếu headers() không khả dụng
+  }
+
+  const pages = await getPublishedPages(workspaceId);
 
   return pages.map((page) => {
-    const isHome = page.slug === "trang-chu";
+    const isHome = homeSlug ? page.slug === homeSlug : page.slug === "trang-chu";
     const isLanding = page.pageKind === "landing";
     return {
       url: isHome ? `${base}/` : `${base}/${encodeURIComponent(page.slug)}`,

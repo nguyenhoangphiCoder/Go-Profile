@@ -22,21 +22,33 @@ export function getPublicAnonClient() {
 }
 
 /**
- * Tải dữ liệu trang công khai theo slug với Next.js Cache Components (`"use cache"`).
+ * Tải dữ liệu trang công khai theo slug (và tùy chọn workspaceId cho chế độ Đa Website)
+ * với Next.js Cache Components (`"use cache"`).
  * - Được cache ở server theo tag `public-pages` (và tự làm mới sau vài phút).
  * - Khi Admin bấm Xuất bản / Ẩn trang / Đổi slug / Lưu trữ -> gọi revalidateTag(PUBLIC_PAGES_TAG, "max").
  */
-export async function fetchPublicPage(slug: string): Promise<PublicPageDTO> {
+export async function fetchPublicPage(
+  slug: string,
+  workspaceId?: string | null
+): Promise<PublicPageDTO> {
   "use cache";
   const normalized = slug.trim().toLowerCase();
+  const scopedWorkspaceId = workspaceId?.trim() || null;
   cacheLife("minutes");
-  cacheTag(PUBLIC_PAGES_TAG, `public-page:${normalized}`);
+  cacheTag(
+    PUBLIC_PAGES_TAG,
+    scopedWorkspaceId
+      ? `public-page:${scopedWorkspaceId}:${normalized}`
+      : `public-page:${normalized}`
+  );
 
   const supabase = getPublicAnonClient();
 
-  const { data, error } = await supabase.rpc("get_public_page", {
-    p_slug: normalized,
-  });
+  const rpcArgs = scopedWorkspaceId
+    ? { p_slug: normalized, p_workspace_id: scopedWorkspaceId }
+    : { p_slug: normalized };
+
+  const { data, error } = await supabase.rpc("get_public_page", rpcArgs);
 
   if (error || !data) {
     if (error) {

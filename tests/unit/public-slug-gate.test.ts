@@ -93,4 +93,45 @@ describe("gatePublicSlug", () => {
     expect(await gatePublicSlug(req("/admin"))).toBeNull();
     expect(rpc).not.toHaveBeenCalled();
   });
+
+  it("đa website: cô lập slug và cache theo workspace của từng tên miền", async () => {
+    rpc.mockImplementation(async (fn: string, args: Record<string, string>) => {
+      if (fn === "resolve_public_host") {
+        if (args.p_host === "brand-a.com") {
+          return { data: { matched: true, workspace_id: "ws-a" }, error: null };
+        }
+        if (args.p_host === "brand-b.com") {
+          return { data: { matched: true, workspace_id: "ws-b" }, error: null };
+        }
+        return { data: { matched: false }, error: null };
+      }
+      if (fn === "get_public_page") {
+        // Brand A có /menu, Brand B không có /menu
+        if (args.p_slug === "menu" && args.p_workspace_id === "ws-a") {
+          return { data: { found: true }, error: null };
+        }
+        return { data: { found: false, reason: "NOT_FOUND" }, error: null };
+      }
+      return { data: null, error: null };
+    });
+
+    const reqA = new NextRequest(new URL("/menu", "https://brand-a.com"), {
+      headers: { host: "brand-a.com" },
+    });
+    const reqB = new NextRequest(new URL("/menu", "https://brand-b.com"), {
+      headers: { host: "brand-b.com" },
+    });
+
+    expect(await gatePublicSlug(reqA)).toBeNull();
+    const resB = (await gatePublicSlug(reqB))!;
+    expect(resB.status).toBe(404);
+    expect(rpc).toHaveBeenCalledWith("get_public_page", {
+      p_slug: "menu",
+      p_workspace_id: "ws-a",
+    });
+    expect(rpc).toHaveBeenCalledWith("get_public_page", {
+      p_slug: "menu",
+      p_workspace_id: "ws-b",
+    });
+  });
 });
