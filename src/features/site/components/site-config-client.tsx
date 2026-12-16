@@ -262,6 +262,9 @@ export function SiteConfigClient({ initialData }: SiteConfigClientProps) {
   const [tiktokPixelId, setTiktokPixelId] = useState(
     initialData.settings.headerConfig.tracking?.tiktokPixelId || ""
   );
+  const [leadNotifyEmails, setLeadNotifyEmails] = useState(
+    initialData.settings.headerConfig.leadNotifications?.notifyEmails || "info@go-cafe.com"
+  );
   const [telegramBotToken, setTelegramBotToken] = useState(
     initialData.settings.headerConfig.leadNotifications?.telegramBotToken || ""
   );
@@ -710,6 +713,7 @@ export function SiteConfigClient({ initialData }: SiteConfigClientProps) {
             tiktokPixelId,
           },
           leadNotifications: {
+            notifyEmails: leadNotifyEmails,
             telegramBotToken,
             telegramChatId,
             webhookUrl: leadWebhookUrl,
@@ -3510,9 +3514,27 @@ export function SiteConfigClient({ initialData }: SiteConfigClientProps) {
 
                   <div className="pt-3 border-t border-border/60 space-y-3">
                     <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block">
-                      Thông báo Khách hàng mới (Telegram / Webhook)
+                      Thông báo Khách hàng mới (Email / Telegram / Webhook)
                     </span>
                     <div className="space-y-2.5">
+                      <div>
+                        <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                          Email nhận thông báo Liên hệ (mặc định info@go-cafe.com)
+                        </label>
+                        <input
+                          type="text"
+                          value={leadNotifyEmails}
+                          disabled={!canEdit}
+                          onChange={(e) => setLeadNotifyEmails(e.target.value)}
+                          placeholder="info@go-cafe.com"
+                          className="w-full px-3 py-2 text-xs font-mono rounded-xl border border-input bg-background"
+                        />
+                        <p className="text-[10px] text-muted-foreground mt-1">
+                          Có thể nhập nhiều email cách nhau bằng dấu phẩy (tối đa 5 email). Cần gắn{" "}
+                          <code>SMTP_USER</code> &amp; <code>SMTP_PASS</code> (App Password Google
+                          Workspace) trên Vercel để kích hoạt gửi thư.
+                        </p>
+                      </div>
                       <div>
                         <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
                           Telegram Bot Token

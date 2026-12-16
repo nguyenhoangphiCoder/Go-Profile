@@ -125,6 +125,23 @@ export const siteFooterStyleSchema = z
 
 export const siteLeadNotificationsSchema = z
   .object({
+    notifyEmails: z
+      .string()
+      .trim()
+      .max(300)
+      .refine((v) => {
+        if (!v) return true;
+        const emails = v
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean);
+        return (
+          emails.length <= 5 &&
+          emails.every((e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))
+        );
+      }, "Danh sách email không hợp lệ (tối đa 5 email, cách nhau bằng dấu phẩy)")
+      .optional()
+      .default("info@go-cafe.com"),
     telegramBotToken: z.string().trim().max(120).optional().default(""),
     telegramChatId: z.string().trim().max(60).optional().default(""),
     webhookUrl: z
@@ -136,7 +153,12 @@ export const siteLeadNotificationsSchema = z
       .default(""),
   })
   .optional()
-  .default({ telegramBotToken: "", telegramChatId: "", webhookUrl: "" });
+  .default({
+    notifyEmails: "info@go-cafe.com",
+    telegramBotToken: "",
+    telegramChatId: "",
+    webhookUrl: "",
+  });
 
 export const siteHeaderConfigSchema = z.object({
   sticky: z.boolean().optional().default(true),

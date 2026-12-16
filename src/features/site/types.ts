@@ -17,6 +17,8 @@ export interface SiteTrackingConfig {
 }
 
 export interface SiteLeadNotificationsConfig {
+  /** Danh sách email nhận thông báo Lead (cách nhau bằng dấu phẩy, mặc định info@go-cafe.com). */
+  notifyEmails?: string;
   telegramBotToken?: string;
   telegramChatId?: string;
   webhookUrl?: string;

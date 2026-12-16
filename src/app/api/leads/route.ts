@@ -3,6 +3,7 @@ import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
 import { after, NextRequest, NextResponse } from "next/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/privileged";
+import { sendLeadNotificationEmail } from "@/lib/email-mailer";
 import { submitLeadSchema } from "@/features/leads/schemas";
 import { normalizeWorkspaceFeatures } from "@/features/workspace/types";
 
@@ -125,11 +126,15 @@ async function notifyTenantLeadChannels(
     utmSource?: string;
   },
   tenantConfig?: {
+    notifyEmails?: string;
     telegramBotToken?: string;
     telegramChatId?: string;
     webhookUrl?: string;
   }
 ) {
+  // 1. Gửi email thông báo qua Google Workspace SMTP (mặc định về info@go-cafe.com)
+  await sendLeadNotificationEmail(payload, tenantConfig?.notifyEmails);
+
   const token = tenantConfig?.telegramBotToken?.trim() || process.env.LEADS_TELEGRAM_BOT_TOKEN;
   const chatId = tenantConfig?.telegramChatId?.trim() || process.env.LEADS_TELEGRAM_CHAT_ID;
 
@@ -298,6 +303,7 @@ export async function POST(req: NextRequest) {
   const leadNotifications = (
     (defaultShell?.header_config || {}) as {
       leadNotifications?: {
+        notifyEmails?: string;
         telegramBotToken?: string;
         telegramChatId?: string;
         webhookUrl?: string;
