@@ -47,6 +47,17 @@ export interface FranchiseSectionVisibility {
   services?: boolean;
 }
 
+export interface FranchiseAchievementCircle {
+  before?: string;
+  highlight: string;
+  after?: string;
+}
+
+export interface FranchiseFeeCircle {
+  label: string;
+  value: string;
+}
+
 export interface FranchiseEditorialContent {
   accentColor?: string;
   visibility?: FranchiseSectionVisibility;
@@ -79,6 +90,8 @@ export interface FranchiseEditorialContent {
   visionQuote?: string;
   visionBadge?: string;
   achievementsTitle?: string;
+  achievementsUseImage?: boolean;
+  achievementCircles?: FranchiseAchievementCircle[];
   challengesHeading1?: string;
   challengesHeading2?: string;
   challenges?: FranchiseChallengeItem[];
@@ -92,6 +105,8 @@ export interface FranchiseEditorialContent {
   stepsHeadingLine2?: string;
   steps?: FranchiseStepItem[];
   feesTitle?: string;
+  feesUseImage?: boolean;
+  feeCircles?: FranchiseFeeCircle[];
   servicesTitle?: string;
   supportServices?: FranchiseServiceGroup[];
 }
@@ -273,6 +288,29 @@ export const DEFAULT_FRANCHISE_CONTENT: Required<FranchiseEditorialContent> = {
   visionBadge:
     "Nhượng quyền, chuyển giao kiến thức để cùng tạo nên một cộng đồng kinh doanh cafe bền vững.",
   achievementsTitle: "THÀNH QUẢ",
+  achievementsUseImage: false,
+  achievementCircles: [
+    {
+      before: "Hãng online bán chạy\nnhất Việt Nam 2022,",
+      highlight: "top 1/2/3",
+      after: "trên Shopee với 99%\nkhách hàng hài lòng",
+    },
+    {
+      before: "",
+      highlight: "34",
+      after: "chi nhánh tại\ntrung tâm HCM,\n100% được sở hữu và\nvận hành bởi Gờ cafe",
+    },
+    {
+      before: "",
+      highlight: "10",
+      after: "năm kinh doanh\nvới hàng triệu\nkhách hàng",
+    },
+    {
+      before: "Toàn bộ các cửa hàng\nđạt đánh giá trung bình",
+      highlight: "4.6/5",
+      after: "trên Google\nbởi hàng ngàn\nkhách hàng",
+    },
+  ],
   challengesHeading1: "NHỮNG KHÓ KHĂN",
   challengesHeading2: "KHI KHỞI NGHIỆP CAFE",
   challenges: CHALLENGES,
@@ -311,6 +349,12 @@ export const DEFAULT_FRANCHISE_CONTENT: Required<FranchiseEditorialContent> = {
     { num: "6", title: "Hỗ trợ vận hành", sub: "" },
   ],
   feesTitle: "CÁC MỨC PHÍ",
+  feesUseImage: false,
+  feeCircles: [
+    { label: "Đầu tư ban đầu", value: "400-600 triệu" },
+    { label: "Lợi nhuận mỗi tháng", value: "20-70 triệu" },
+    { label: "Kỳ vọng lãi", value: "2,5 đến 9 lần" },
+  ],
   servicesTitle: "DỊCH VỤ HỖ TRỢ",
   supportServices: SUPPORT_SERVICES,
 };
@@ -328,6 +372,10 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
   const accent = isSafeColor(c.accentColor) ? c.accentColor : "#C19646";
   const tocGroups = c.tocGroups?.length ? c.tocGroups : DEFAULT_FRANCHISE_CONTENT.tocGroups;
   const challenges = c.challenges?.length ? c.challenges : DEFAULT_FRANCHISE_CONTENT.challenges;
+  const achievementCircles = c.achievementCircles?.length
+    ? c.achievementCircles
+    : DEFAULT_FRANCHISE_CONTENT.achievementCircles;
+  const feeCircles = c.feeCircles?.length ? c.feeCircles : DEFAULT_FRANCHISE_CONTENT.feeCircles;
   const benefits = c.supportBenefits?.length
     ? c.supportBenefits
     : DEFAULT_FRANCHISE_CONTENT.supportBenefits;
@@ -715,7 +763,7 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
               {c.achievementsTitle}
             </h2>
 
-            {achievementsGraphic && (
+            {c.achievementsUseImage && achievementsGraphic ? (
               <div className="flex justify-center">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -723,6 +771,40 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
                   alt={c.achievementsTitle}
                   className="w-full max-w-[660px] h-auto object-contain"
                 />
+              </div>
+            ) : (
+              <div className="flex justify-center pt-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 place-items-center max-w-[660px] w-full">
+                  {achievementCircles.map((item, idx) => (
+                    <div
+                      key={idx}
+                      data-edit-item={`achievement-${idx}`}
+                      className="w-[260px] h-[260px] sm:w-[320px] sm:h-[320px] rounded-full flex flex-col items-center justify-center text-center px-8 py-6 -my-3 sm:-m-4 transition-transform hover:scale-[1.02]"
+                      style={{
+                        border: `1px solid color-mix(in srgb, ${accent} 58%, transparent)`,
+                      }}
+                    >
+                      {item.before?.trim() && (
+                        <p className="text-[13px] sm:text-[14px] leading-[1.55] text-white/90 whitespace-pre-line">
+                          {item.before}
+                        </p>
+                      )}
+                      {item.highlight?.trim() && (
+                        <p
+                          className="text-[32px] sm:text-[40px] italic font-normal leading-[1.15] my-1.5"
+                          style={{ fontFamily: SERIF, color: accent }}
+                        >
+                          {item.highlight}
+                        </p>
+                      )}
+                      {item.after?.trim() && (
+                        <p className="text-[13px] sm:text-[14px] leading-[1.55] text-white/90 whitespace-pre-line">
+                          {item.after}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
           </div>
@@ -1055,7 +1137,7 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
               {c.feesTitle}
             </h2>
 
-            {feesVennGraphic && (
+            {c.feesUseImage && feesVennGraphic ? (
               <div className="flex justify-center">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -1063,6 +1145,52 @@ export function FranchiseEditorialView({ payload }: { payload: FranchiseEditoria
                   alt={c.feesTitle}
                   className="w-full max-w-[540px] h-auto object-contain"
                 />
+              </div>
+            ) : (
+              <div className="flex flex-col items-center pt-2">
+                {feeCircles[0] && (
+                  <div
+                    data-edit-item="fee-0"
+                    className="w-[240px] h-[240px] sm:w-[276px] sm:h-[276px] rounded-full flex flex-col items-center justify-center text-center px-6 transition-transform hover:scale-[1.02]"
+                    style={{
+                      border: `1px solid color-mix(in srgb, ${accent} 58%, transparent)`,
+                    }}
+                  >
+                    <p className="text-[13px] sm:text-[14px] text-white/90 mb-1.5">
+                      {feeCircles[0].label}
+                    </p>
+                    <p
+                      className="text-[24px] sm:text-[28px] italic font-normal leading-tight"
+                      style={{ fontFamily: SERIF, color: accent }}
+                    >
+                      {feeCircles[0].value}
+                    </p>
+                  </div>
+                )}
+                {feeCircles.length > 1 && (
+                  <div className="flex flex-col sm:flex-row items-center justify-center -mt-6 sm:-mt-16">
+                    {feeCircles.slice(1).map((fc, idx) => (
+                      <div
+                        key={idx}
+                        data-edit-item={`fee-${idx + 1}`}
+                        className="w-[240px] h-[240px] sm:w-[276px] sm:h-[276px] rounded-full flex flex-col items-center justify-center text-center px-6 -my-3 sm:my-0 sm:-mx-4 transition-transform hover:scale-[1.02]"
+                        style={{
+                          border: `1px solid color-mix(in srgb, ${accent} 58%, transparent)`,
+                        }}
+                      >
+                        <p className="text-[13px] sm:text-[14px] text-white/90 mb-1.5">
+                          {fc.label}
+                        </p>
+                        <p
+                          className="text-[24px] sm:text-[28px] italic font-normal leading-tight"
+                          style={{ fontFamily: SERIF, color: accent }}
+                        >
+                          {fc.value}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
           </div>

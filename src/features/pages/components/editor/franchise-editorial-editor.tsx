@@ -583,6 +583,85 @@ export function FranchiseEditorialEditor({
             />
           </div>
 
+          <div className="p-3 rounded-xl border border-amber-500/30 bg-amber-500/[0.04] space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold text-foreground">
+                4 vòng tròn Thành quả (sửa chữ &amp; số trực tiếp)
+              </span>
+              <label className="inline-flex items-center gap-1.5 text-[11px] font-medium cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={Boolean(c.achievementsUseImage)}
+                  onChange={(e) => updateContent({ achievementsUseImage: e.target.checked })}
+                />
+                Dùng ảnh PNG cũ
+              </label>
+            </div>
+            {!c.achievementsUseImage && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {c.achievementCircles.map((item, idx) => (
+                  <div
+                    key={idx}
+                    className="p-2.5 rounded-xl border border-border/70 bg-background/90 space-y-1.5"
+                  >
+                    <div className="text-[11px] font-bold text-amber-700 dark:text-amber-400">
+                      Vòng tròn #{idx + 1}
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-semibold text-muted-foreground mb-0.5">
+                        Dòng chữ phía trên (tuỳ chọn)
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={item.before || ""}
+                        onChange={(e) => {
+                          const next = c.achievementCircles.map((it, i) =>
+                            i === idx ? { ...it, before: e.target.value } : it
+                          );
+                          updateContent({ achievementCircles: next });
+                        }}
+                        className={textareaCls}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-semibold text-muted-foreground mb-0.5">
+                        Số / chữ nổi bật màu vàng
+                      </label>
+                      <input
+                        type="text"
+                        value={item.highlight || ""}
+                        onChange={(e) => {
+                          const next = c.achievementCircles.map((it, i) =>
+                            i === idx ? { ...it, highlight: e.target.value } : it
+                          );
+                          updateContent({ achievementCircles: next });
+                        }}
+                        placeholder="VD: 34, 10, top 1/2/3, 4.6/5"
+                        className={`${inputCls} font-semibold`}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-semibold text-muted-foreground mb-0.5">
+                        Dòng chữ phía dưới
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={item.after || ""}
+                        onChange={(e) => {
+                          const next = c.achievementCircles.map((it, i) =>
+                            i === idx ? { ...it, after: e.target.value } : it
+                          );
+                          updateContent({ achievementCircles: next });
+                        }}
+                        className={textareaCls}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
           <hr className="border-border/60" />
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -867,6 +946,70 @@ export function FranchiseEditorialEditor({
                 className={inputCls}
               />
             </div>
+          </div>
+
+          <div className="p-3 rounded-xl border border-amber-500/30 bg-amber-500/[0.04] space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold text-foreground">
+                3 vòng tròn Các mức phí (sửa nhãn &amp; số liệu trực tiếp)
+              </span>
+              <label className="inline-flex items-center gap-1.5 text-[11px] font-medium cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={Boolean(c.feesUseImage)}
+                  onChange={(e) => updateContent({ feesUseImage: e.target.checked })}
+                />
+                Dùng ảnh PNG cũ
+              </label>
+            </div>
+            {!c.feesUseImage && (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                {c.feeCircles.map((fc, idx) => (
+                  <div
+                    key={idx}
+                    className="p-2.5 rounded-xl border border-border/70 bg-background/90 space-y-1.5"
+                  >
+                    <div className="text-[11px] font-bold text-amber-700 dark:text-amber-400">
+                      Vòng #{idx + 1}
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-semibold text-muted-foreground mb-0.5">
+                        Nhãn mô tả
+                      </label>
+                      <input
+                        type="text"
+                        value={fc.label || ""}
+                        onChange={(e) => {
+                          const next = c.feeCircles.map((it, i) =>
+                            i === idx ? { ...it, label: e.target.value } : it
+                          );
+                          updateContent({ feeCircles: next });
+                        }}
+                        placeholder="VD: Đầu tư ban đầu"
+                        className={inputCls}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-semibold text-muted-foreground mb-0.5">
+                        Số liệu màu vàng
+                      </label>
+                      <input
+                        type="text"
+                        value={fc.value || ""}
+                        onChange={(e) => {
+                          const next = c.feeCircles.map((it, i) =>
+                            i === idx ? { ...it, value: e.target.value } : it
+                          );
+                          updateContent({ feeCircles: next });
+                        }}
+                        placeholder="VD: 400-600 triệu"
+                        className={`${inputCls} font-semibold`}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="space-y-3">
