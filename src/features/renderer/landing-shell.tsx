@@ -563,10 +563,10 @@ export function LandingShell({
     navHeight === "compact"
       ? "h-14"
       : navHeight === "xtall"
-        ? "h-[100px]"
+        ? "h-14 @min-[48rem]:h-[100px]"
         : navHeight === "tall"
-          ? "h-20"
-          : "h-16";
+          ? "h-14 @min-[48rem]:h-20"
+          : "h-14 @min-[48rem]:h-16";
   const gapClass = navGap === "compact" ? "gap-0.5" : navGap === "wide" ? "gap-3" : "gap-1.5";
   const weightClass =
     navWeight === "700" ? "font-bold" : navWeight === "600" ? "font-semibold" : "font-medium";
@@ -647,7 +647,7 @@ export function LandingShell({
           src={logoSrc}
           alt={siteName}
           style={{ height: `${logoHeight}px` }}
-          className="w-auto max-w-[200px] object-contain"
+          className="w-auto max-h-[44px] @min-[48rem]:max-h-none max-w-[200px] object-contain"
         />
       )}
       {(!logoSrc || !headerConfig.hideSiteName) && (
