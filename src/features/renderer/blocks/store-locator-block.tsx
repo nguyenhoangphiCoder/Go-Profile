@@ -210,6 +210,8 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [onlyAc, setOnlyAc] = useState(false);
   const [onlyCarParking, setOnlyCarParking] = useState(false);
+  const [districtMenuOpen, setDistrictMenuOpen] = useState(false);
+  const districtDropdownRef = useRef<HTMLDivElement>(null);
   const [mobileView, setMobileView] = useState<"map" | "list">("map");
   const [stickyTabTop, setStickyTabTop] = useState(0);
 
@@ -230,6 +232,25 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
     window.addEventListener("resize", measureHeader);
     return () => window.removeEventListener("resize", measureHeader);
   }, []);
+
+  // Đóng dropdown chọn khu vực khi bấm ra ngoài hoặc nhấn Escape
+  useEffect(() => {
+    if (!districtMenuOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (districtDropdownRef.current && !districtDropdownRef.current.contains(e.target as Node)) {
+        setDistrictMenuOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setDistrictMenuOpen(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [districtMenuOpen]);
   const [userPos, setUserPos] = useState<{ lat: number; lng: number } | null>(null);
   const [locating, setLocating] = useState(false);
   const [locateError, setLocateError] = useState<string | null>(null);
@@ -244,18 +265,37 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
 
   const cardRefs = useRef<Map<string, HTMLDivElement>>(new Map());
 
+  // Gom nhóm khu vực không phân biệt hoa/thường (vd "phường Chánh Hưng" + "Phường Chánh Hưng" -> gộp 1)
   const districts = useMemo(() => {
-    const set = new Set<string>();
+    const map = new Map<string, { key: string; label: string; count: number }>();
     for (const b of allBranches) {
-      if (b.district?.trim()) set.add(b.district.trim());
+      const raw = b.district?.trim();
+      if (!raw) continue;
+      const key = raw.toLowerCase();
+      const existing = map.get(key);
+      if (existing) {
+        existing.count += 1;
+        // Ưu tiên nhãn viết hoa chữ cái đầu (VD: "Phường ..." thay vì "phường ...")
+        if (raw[0] === raw[0]?.toUpperCase() && existing.label[0] !== existing.label[0]?.toUpperCase()) {
+          existing.label = raw;
+        }
+      } else {
+        map.set(key, { key, label: raw, count: 1 });
+      }
     }
-    return Array.from(set).sort((a, b) => a.localeCompare(b, "vi"));
+    return Array.from(map.values()).sort((a, b) => a.label.localeCompare(b.label, "vi"));
   }, [allBranches]);
+
+  const selectedDistrictLabel = useMemo(() => {
+    if (district === "all") return `${allDistrictsLabel} (${allBranches.length} chi nhánh)`;
+    const found = districts.find((d) => d.key === district);
+    return found ? `${found.label} (${found.count})` : district;
+  }, [allBranches.length, allDistrictsLabel, district, districts]);
 
   const baseFiltered = useMemo(() => {
     const q = normalizeViSearch(search);
     return allBranches.filter((b) => {
-      if (district !== "all" && b.district.trim() !== district) return false;
+      if (district !== "all" && (b.district?.trim().toLowerCase() || "") !== district) return false;
       if (!q) return true;
       const hay = normalizeViSearch(
         `${b.name} ${b.address} ${b.district} ${b.city} ${b.phone || ""}`
@@ -728,25 +768,64 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
         {showDistrictFilter &&
           districts.length > 0 &&
           (isClassic ? (
-            <div className="flex items-center gap-2">
-              <select
-                value={district}
-                onChange={(e) => setDistrict(e.target.value)}
+            <div ref={districtDropdownRef} className="relative">
+              <button
+                type="button"
+                aria-haspopup="listbox"
+                aria-expanded={districtMenuOpen}
                 aria-label="Lọc theo khu vực"
-                className="w-full h-8 @min-[48rem]:h-9 px-2.5 @min-[48rem]:px-3 text-[11px] @min-[48rem]:text-xs border border-zinc-300 bg-white text-[#111111] rounded-none focus:outline-hidden focus:border-[#000000] cursor-pointer"
+                onClick={() => setDistrictMenuOpen((o) => !o)}
+                className="w-full h-8 @min-[48rem]:h-9 px-2.5 @min-[48rem]:px-3 text-[11px] @min-[48rem]:text-xs border border-zinc-300 bg-white text-[#111111] rounded-none flex items-center justify-between gap-2 hover:border-[#000000] focus:outline-hidden focus:border-[#000000] cursor-pointer"
               >
-                <option value="all">
-                  {allDistrictsLabel} ({allBranches.length} chi nhánh)
-                </option>
-                {districts.map((d) => {
-                  const count = allBranches.filter((b) => b.district.trim() === d).length;
-                  return (
-                    <option key={d} value={d}>
-                      {d} ({count})
-                    </option>
-                  );
-                })}
-              </select>
+                <span className="truncate">{selectedDistrictLabel}</span>
+                {districtMenuOpen ? (
+                  <ChevronUp className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
+                ) : (
+                  <ChevronDown className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
+                )}
+              </button>
+              {districtMenuOpen && (
+                <div
+                  role="listbox"
+                  className="absolute left-0 right-0 top-full mt-1 z-40 max-h-60 overflow-y-auto bg-white border border-zinc-300 shadow-lg divide-y divide-zinc-100"
+                >
+                  <button
+                    type="button"
+                    role="option"
+                    aria-selected={district === "all"}
+                    onClick={() => {
+                      setDistrict("all");
+                      setDistrictMenuOpen(false);
+                    }}
+                    className={`w-full text-left px-3 py-2 text-xs transition-colors cursor-pointer ${
+                      district === "all"
+                        ? "bg-[#111111] text-white font-semibold"
+                        : "text-zinc-800 hover:bg-zinc-100"
+                    }`}
+                  >
+                    {allDistrictsLabel} ({allBranches.length} chi nhánh)
+                  </button>
+                  {districts.map((d) => (
+                    <button
+                      key={d.key}
+                      type="button"
+                      role="option"
+                      aria-selected={district === d.key}
+                      onClick={() => {
+                        setDistrict(d.key);
+                        setDistrictMenuOpen(false);
+                      }}
+                      className={`w-full text-left px-3 py-2 text-xs transition-colors cursor-pointer ${
+                        district === d.key
+                          ? "bg-[#111111] text-white font-semibold"
+                          : "text-zinc-800 hover:bg-zinc-100"
+                      }`}
+                    >
+                      {d.label} ({d.count})
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           ) : (
             <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -763,16 +842,16 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
               </button>
               {districts.map((d) => (
                 <button
-                  key={d}
+                  key={d.key}
                   type="button"
-                  onClick={() => setDistrict(d)}
+                  onClick={() => setDistrict(d.key)}
                   className={`shrink-0 px-2.5 py-1 text-[11px] font-semibold border transition-colors cursor-pointer rounded-full ${
-                    district === d
+                    district === d.key
                       ? "bg-[#111111] text-white border-[#111111]"
                       : "bg-white text-zinc-700 border-zinc-200 hover:border-zinc-400"
                   }`}
                 >
-                  {d}
+                  {d.label}
                 </button>
               ))}
             </div>
