@@ -195,6 +195,14 @@ export type SiteFloatingStyle = "icon" | "pill" | "bottom-bar" | "speed-dial";
 export type SiteFloatingSize = "sm" | "md" | "lg";
 export type SiteFloatingVisibility = "all" | "mobile-only" | "desktop-only";
 
+export interface SiteFloatingPageOverride {
+  pageSlug: string;
+  phone?: string;
+  zaloUrl?: string;
+  callLabel?: string;
+  zaloLabel?: string;
+}
+
 export interface SiteFloatingContactConfig {
   enabled?: boolean;
   position?: "right" | "left";
@@ -218,6 +226,8 @@ export interface SiteFloatingContactConfig {
   zaloBgColor?: string;
   zaloTextColor?: string;
   customButtons?: SiteFloatingCustomButton[];
+  /** Ghi đè SĐT / Zalo riêng cho từng trang cụ thể (theo slug, VD: xuong-rang-ca-phe -> số Sale). */
+  pageOverrides?: SiteFloatingPageOverride[];
 }
 
 export interface SiteSettingsData {

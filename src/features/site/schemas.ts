@@ -295,6 +295,28 @@ export const siteFloatingCustomButtonSchema = z.object({
   textColor: optColorSchema,
 });
 
+export const siteFloatingPageOverrideSchema = z.object({
+  pageSlug: z
+    .string()
+    .trim()
+    .min(1, "Chọn trang áp dụng")
+    .max(80)
+    .transform((v) => v.toLowerCase().replace(/^\/+/, "")),
+  phone: z.string().trim().max(30).optional().default(""),
+  zaloUrl: z
+    .string()
+    .trim()
+    .max(300)
+    .refine(
+      (v) => v === "" || /^https?:\/\//i.test(v) || /^[0-9+\s.-]{8,20}$/.test(v),
+      "Nhập số Zalo hoặc đường dẫn https://zalo.me/..."
+    )
+    .optional()
+    .default(""),
+  callLabel: z.string().trim().max(24).optional().default(""),
+  zaloLabel: z.string().trim().max(24).optional().default(""),
+});
+
 export const siteFloatingContactSchema = z.object({
   enabled: z.boolean().optional().default(false),
   position: z.enum(["right", "left"]).optional().default("right"),
@@ -327,6 +349,7 @@ export const siteFloatingContactSchema = z.object({
   zaloBgColor: optColorSchema,
   zaloTextColor: optColorSchema,
   customButtons: z.array(siteFloatingCustomButtonSchema).max(6).optional().default([]),
+  pageOverrides: z.array(siteFloatingPageOverrideSchema).max(30).optional().default([]),
 });
 
 export const createSiteShellSchema = z.object({

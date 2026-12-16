@@ -52,6 +52,7 @@ import type {
   SiteDropdownRadius,
   SiteFloatingButtonIcon,
   SiteFloatingCustomButton,
+  SiteFloatingPageOverride,
   SiteFloatingSize,
   SiteFloatingStyle,
   SiteFloatingVisibility,
@@ -520,6 +521,9 @@ export function SiteConfigClient({ initialData }: SiteConfigClientProps) {
   const [customFloatingButtons, setCustomFloatingButtons] = useState<SiteFloatingCustomButton[]>(
     initialData.settings.floatingContact.customButtons || []
   );
+  const [floatingPageOverrides, setFloatingPageOverrides] = useState<SiteFloatingPageOverride[]>(
+    initialData.settings.floatingContact.pageOverrides || []
+  );
   const [showFloatingAdvanced, setShowFloatingAdvanced] = useState(false);
   const [jsonModalOpen, setJsonModalOpen] = useState(false);
   const [jsonImportText, setJsonImportText] = useState("");
@@ -735,6 +739,15 @@ export function SiteConfigClient({ initialData }: SiteConfigClientProps) {
           zaloBgColor: floatingZaloBg,
           zaloTextColor: floatingZaloText,
           customButtons: customFloatingButtons.filter((b) => b.label.trim() && b.href.trim()),
+          pageOverrides: floatingPageOverrides
+            .filter((ov) => ov.pageSlug.trim() && (ov.phone?.trim() || ov.zaloUrl?.trim()))
+            .map((ov) => ({
+              pageSlug: ov.pageSlug.trim().toLowerCase().replace(/^\/+/, ""),
+              phone: ov.phone?.trim() || "",
+              zaloUrl: ov.zaloUrl?.trim() || "",
+              callLabel: ov.callLabel?.trim() || "",
+              zaloLabel: ov.zaloLabel?.trim() || "",
+            })),
         },
       });
       if (res.success) {
@@ -1047,6 +1060,7 @@ export function SiteConfigClient({ initialData }: SiteConfigClientProps) {
           zaloBgColor: floatingZaloBg,
           zaloTextColor: floatingZaloText,
           customButtons: customFloatingButtons,
+          pageOverrides: floatingPageOverrides,
         },
       },
       nav_items: initialData.navItems
@@ -1159,6 +1173,7 @@ export function SiteConfigClient({ initialData }: SiteConfigClientProps) {
       floatingZaloBg,
       floatingZaloText,
       customFloatingButtons,
+      floatingPageOverrides,
       initialData.navItems,
     ]
   );
@@ -2790,6 +2805,145 @@ export function SiteConfigClient({ initialData }: SiteConfigClientProps) {
                           />
                         </div>
                       </div>
+
+                      {/* Ghi đè SĐT / Zalo riêng theo từng trang */}
+                      {(showCall || showZalo) && (
+                        <div className="p-3 rounded-xl border border-amber-500/30 bg-amber-500/[0.04] space-y-2.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <div>
+                              <div className="text-[11px] font-bold text-foreground">
+                                Số điện thoại / Zalo riêng theo từng trang
+                              </div>
+                              <p className="text-[10px] text-muted-foreground">
+                                VD: Xưởng rang dùng số Sale, Đặt bàn dùng số Quản lý. Trang không có
+                                trong danh sách sẽ dùng số mặc định phía trên.
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              disabled={!canEdit || floatingPageOverrides.length >= 30}
+                              onClick={() => {
+                                const used = new Set(
+                                  floatingPageOverrides.map((o) =>
+                                    o.pageSlug.trim().toLowerCase()
+                                  )
+                                );
+                                const nextPage = initialData.availablePages.find(
+                                  (pg) => !used.has(pg.primarySlug.toLowerCase())
+                                );
+                                setFloatingPageOverrides((prev) => [
+                                  ...prev,
+                                  {
+                                    pageSlug: nextPage?.primarySlug || "",
+                                    phone: "",
+                                    zaloUrl: "",
+                                    callLabel: "",
+                                    zaloLabel: "",
+                                  },
+                                ]);
+                              }}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-foreground text-background hover:opacity-90 disabled:opacity-40 cursor-pointer shrink-0"
+                            >
+                              <Plus className="w-3 h-3" />
+                              Thêm trang
+                            </button>
+                          </div>
+
+                          {floatingPageOverrides.length > 0 && (
+                            <div className="space-y-2">
+                              {floatingPageOverrides.map((ov, idx) => (
+                                <div
+                                  key={idx}
+                                  className="p-2.5 rounded-xl border border-border/70 bg-background/90 space-y-2"
+                                >
+                                  <div className="flex items-center gap-2">
+                                    <select
+                                      value={ov.pageSlug}
+                                      disabled={!canEdit}
+                                      onChange={(e) =>
+                                        setFloatingPageOverrides((prev) =>
+                                          prev.map((item, i) =>
+                                            i === idx ? { ...item, pageSlug: e.target.value } : item
+                                          )
+                                        )
+                                      }
+                                      className="flex-1 min-w-0 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-input bg-background"
+                                    >
+                                      <option value="">-- Chọn trang áp dụng --</option>
+                                      {initialData.availablePages.map((pg) => (
+                                        <option key={pg.id} value={pg.primarySlug}>
+                                          {pg.internalName} (/{pg.primarySlug})
+                                        </option>
+                                      ))}
+                                      {ov.pageSlug &&
+                                        !initialData.availablePages.some(
+                                          (pg) => pg.primarySlug === ov.pageSlug
+                                        ) && (
+                                          <option value={ov.pageSlug}>/{ov.pageSlug}</option>
+                                        )}
+                                    </select>
+                                    <button
+                                      type="button"
+                                      disabled={!canEdit}
+                                      onClick={() =>
+                                        setFloatingPageOverrides((prev) =>
+                                          prev.filter((_, i) => i !== idx)
+                                        )
+                                      }
+                                      title="Xoá dòng này"
+                                      className="p-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 cursor-pointer"
+                                    >
+                                      <Trash2 className="w-3.5 h-3.5" />
+                                    </button>
+                                  </div>
+                                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                    <div>
+                                      <label className="block text-[10px] font-semibold text-muted-foreground mb-0.5">
+                                        SĐT gọi riêng
+                                      </label>
+                                      <input
+                                        type="text"
+                                        value={ov.phone || ""}
+                                        disabled={!canEdit}
+                                        onChange={(e) =>
+                                          setFloatingPageOverrides((prev) =>
+                                            prev.map((item, i) =>
+                                              i === idx ? { ...item, phone: e.target.value } : item
+                                            )
+                                          )
+                                        }
+                                        placeholder="VD: 0909123456"
+                                        className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-input bg-background"
+                                      />
+                                    </div>
+                                    <div>
+                                      <label className="block text-[10px] font-semibold text-muted-foreground mb-0.5">
+                                        Zalo riêng (để trống = dùng SĐT bên trái)
+                                      </label>
+                                      <input
+                                        type="text"
+                                        value={ov.zaloUrl || ""}
+                                        disabled={!canEdit}
+                                        onChange={(e) =>
+                                          setFloatingPageOverrides((prev) =>
+                                            prev.map((item, i) =>
+                                              i === idx
+                                                ? { ...item, zaloUrl: e.target.value }
+                                                : item
+                                            )
+                                          )
+                                        }
+                                        placeholder="SĐT hoặc https://zalo.me/..."
+                                        className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-input bg-background"
+                                      />
+                                    </div>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      )}
 
                       {/* Ảnh / Icon riêng cho nút Gọi & Zalo (hiện trực tiếp để dễ thấy) */}
                       {(showCall || showZalo) && (

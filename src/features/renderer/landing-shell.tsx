@@ -330,7 +330,30 @@ export function LandingShell({
   const footerColumns = (
     Array.isArray(settings.footer_columns) ? settings.footer_columns : []
   ) as SiteFooterColumn[];
-  const floating = (settings.floating_contact || {}) as SiteFloatingContactConfig;
+  const rawFloating = (settings.floating_contact || {}) as SiteFloatingContactConfig;
+  const normalizedCurrentSlug = (currentSlug || headerConfig.homePageSlug || "")
+    .trim()
+    .toLowerCase()
+    .replace(/^\/+/, "");
+  const matchedPageOverride = normalizedCurrentSlug
+    ? (rawFloating.pageOverrides || []).find(
+        (ov) =>
+          ov?.pageSlug?.trim().toLowerCase().replace(/^\/+/, "") === normalizedCurrentSlug
+      )
+    : undefined;
+  const floating: SiteFloatingContactConfig = matchedPageOverride
+    ? {
+        ...rawFloating,
+        phone: matchedPageOverride.phone?.trim() || rawFloating.phone,
+        zaloUrl: matchedPageOverride.zaloUrl?.trim()
+          ? matchedPageOverride.zaloUrl.trim()
+          : matchedPageOverride.phone?.trim()
+            ? ""
+            : rawFloating.zaloUrl,
+        callLabel: matchedPageOverride.callLabel?.trim() || rawFloating.callLabel,
+        zaloLabel: matchedPageOverride.zaloLabel?.trim() || rawFloating.zaloLabel,
+      }
+    : rawFloating;
 
   const logoSrc = resolveMediaUrl(settings.logo_url || undefined);
   const siteName = settings.site_name?.trim() || "GỜ CAFÉ";
