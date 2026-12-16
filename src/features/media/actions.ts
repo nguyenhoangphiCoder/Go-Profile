@@ -35,14 +35,21 @@ export async function uploadMediaAction(
       };
     }
 
-    const fileBuffer = Buffer.from(await file.arrayBuffer());
-    const verifiedMime = detectImageMimeFromBytes(fileBuffer);
+    const rawBytes = new Uint8Array(await file.arrayBuffer());
+    const verifiedMime = detectImageMimeFromBytes(rawBytes);
     if (!verifiedMime) {
+      const hexHead = Array.from(rawBytes.slice(0, 12))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join(" ");
+      console.warn(
+        `[media] Invalid image magic bytes: name=${file.name}, type=${file.type}, size=${file.size}, bytes=${rawBytes.length}, hex=${hexHead}`
+      );
       return {
         success: false,
-        error: "Nội dung tệp không phải là ảnh hợp lệ (chỉ chấp nhận JPEG, PNG, WebP, GIF).",
+        error: `Nội dung tệp không phải là ảnh hợp lệ (chỉ chấp nhận JPEG, PNG, WebP, GIF). [${rawBytes.length}B: ${hexHead || "empty"}]`,
       };
     }
+    const fileBuffer = Buffer.from(rawBytes);
 
     const adminClient = createSupabaseAdminClient();
 

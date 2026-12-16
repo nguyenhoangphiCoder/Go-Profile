@@ -44,11 +44,24 @@ export async function compressImageToWebp(
       const blob = await new Promise<Blob | null>((resolve) =>
         canvas.toBlob((b) => resolve(b), "image/webp", quality)
       );
-      if (!blob || blob.size >= file.size) return file;
+      if (!blob || blob.size < 16 || blob.size >= file.size) return file;
 
-      const baseName = file.name.replace(/\.[^.]+$/, "") || "image";
-      return new File([blob], `${baseName}.webp`, {
-        type: "image/webp",
+      const actualType =
+        blob.type === "image/webp" || blob.type === "image/png" || blob.type === "image/jpeg"
+          ? blob.type
+          : "image/webp";
+      const ext = actualType === "image/png" ? "png" : actualType === "image/jpeg" ? "jpg" : "webp";
+      const cleanBase =
+        file.name
+          .replace(/\.[^.]+$/, "")
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/đ/gi, "d")
+          .replace(/[^a-zA-Z0-9_-]+/g, "_")
+          .replace(/^_+|_+$/g, "")
+          .slice(0, 60) || "image";
+      return new File([blob], `${cleanBase}.${ext}`, {
+        type: actualType,
         lastModified: Date.now(),
       });
     } finally {
