@@ -7,7 +7,7 @@ export function BrandPageLoading() {
     <div
       role="status"
       aria-live="polite"
-      aria-label="Đang tải Gờ Café..."
+      aria-label="Đang tải Gờ Càfê..."
       className="min-h-screen w-full bg-white text-neutral-900 flex flex-col items-center justify-center px-6 select-none"
     >
       {/* Thanh tiến trình mảnh phía trên */}
@@ -28,7 +28,7 @@ export function BrandPageLoading() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/logo-gocafe.png"
-            alt="Gờ Café"
+            alt="Gờ Càfê"
             width={160}
             height={160}
             fetchPriority="high"
@@ -43,7 +43,7 @@ export function BrandPageLoading() {
       </div>
 
       <p className="mt-8 text-xs font-semibold uppercase tracking-[0.38em] text-neutral-500">
-        Gờ Café
+        Gờ Càfê
       </p>
     </div>
   );
