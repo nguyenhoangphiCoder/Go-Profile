@@ -8,6 +8,7 @@ import {
   Inter,
   Josefin_Sans,
   Lexend_Deca,
+  Libre_Baskerville,
   Lobster,
   Lora,
   Merriweather,
@@ -146,6 +147,15 @@ const merriweather = Merriweather({
   preload: false,
 });
 
+const libreBaskerville = Libre_Baskerville({
+  weight: ["400", "700"],
+  style: ["normal", "italic"],
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-libre-baskerville",
+  display: "swap",
+  preload: false,
+});
+
 const greatVibes = Great_Vibes({
   weight: "400",
   subsets: ["latin", "vietnamese"],
@@ -174,6 +184,7 @@ const FONT_VARIABLES = [
   cormorantGaramond.variable,
   lora.variable,
   merriweather.variable,
+  libreBaskerville.variable,
   dancingScript.variable,
   greatVibes.variable,
   pacifico.variable,

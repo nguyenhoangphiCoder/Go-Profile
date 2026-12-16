@@ -33,6 +33,7 @@ export const FONT_IDS = [
   "cormorant-garamond",
   "lora",
   "merriweather",
+  "libre-baskerville-bold-italic",
   "dancing-script",
   "great-vibes",
   "pacifico",
@@ -60,6 +61,7 @@ export const FONT_LABELS: Record<FontId, string> = {
   "cormorant-garamond": "Cormorant Garamond (Có chân cổ điển)",
   lora: "Lora (Có chân mềm mại)",
   merriweather: "Merriweather (Có chân đậm nét)",
+  "libre-baskerville-bold-italic": "Libre Baskerville Bold Italic (Cổ điển sang trọng)",
   "dancing-script": "Dancing Script (Viết tay có đuôi)",
   "great-vibes": "Great Vibes (Thư pháp có đuôi)",
   pacifico: "Pacifico (Cọ nét bay bổng)",
@@ -80,6 +82,7 @@ export const FONT_STACKS: Record<FontId, string> = {
   "cormorant-garamond": "var(--font-cormorant-garamond), Georgia, serif",
   lora: "var(--font-lora), Georgia, serif",
   merriweather: "var(--font-merriweather), Georgia, serif",
+  "libre-baskerville-bold-italic": "var(--font-libre-baskerville), Georgia, serif",
   "dancing-script": "var(--font-dancing-script), cursive",
   "great-vibes": "var(--font-great-vibes), cursive",
   pacifico: "var(--font-pacifico), cursive",
@@ -554,7 +557,14 @@ export function themeToCssVars(t: ThemeTokens): CSSProperties {
     "--gp-shadow": SHADOW_CSS[t.shape.shadow],
     "--gp-font-body": FONT_STACKS[t.typography.bodyFont],
     "--gp-font-heading": FONT_STACKS[t.typography.headingFont],
-    "--gp-heading-weight": String(t.typography.headingWeight),
+    "--gp-font-body-style":
+      t.typography.bodyFont === "libre-baskerville-bold-italic" ? "italic" : "normal",
+    "--gp-font-heading-style":
+      t.typography.headingFont === "libre-baskerville-bold-italic" ? "italic" : "normal",
+    "--gp-heading-weight":
+      t.typography.headingFont === "libre-baskerville-bold-italic"
+        ? String(Math.max(700, t.typography.headingWeight))
+        : String(t.typography.headingWeight),
     "--gp-page-base-size": `${t.typography.baseSize}px`,
     "--gp-base-size": `${t.typography.baseSize}px`,
     // Luôn giữ đúng chữ HOA / thường người dùng nhập ở tab Nội dung

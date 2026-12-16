@@ -147,6 +147,7 @@ select:hover {
 .gp-rich-text h4 {
   color: var(--gp-heading-color, inherit);
   font-family: var(--gp-font-heading, inherit);
+  font-style: var(--gp-font-heading-style, normal);
   font-weight: 700;
   line-height: 1.4;
   margin-top: 1.65em;

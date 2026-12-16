@@ -98,6 +98,7 @@ export function PageRenderer({
     color: "var(--gp-text)",
     letterSpacing: isLanding ? "normal" : "0.5px",
     fontFamily: "var(--gp-font-body)",
+    fontStyle: "var(--gp-font-body-style, normal)",
   };
 
   const hasFrostedLayer = variant === "standard" && tokens.background.effect !== "none";
