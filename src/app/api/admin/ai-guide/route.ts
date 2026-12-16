@@ -3,7 +3,11 @@ import { getWorkspaceContext } from "@/features/workspace/context";
 import { aiGuideRequestSchema, type AiGuideResponse } from "@/features/ai-assistant/schemas";
 import { buildSystemInstruction, extractQuickLinks } from "@/features/ai-assistant/knowledge-base";
 
-const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
+const DEFAULT_GEMINI_MODELS = [
+  "gemini-3.5-flash-lite",
+  "gemini-2.5-flash-lite",
+  "gemini-2.5-flash",
+] as const;
 const RATE_LIMIT_MAX_REQUESTS = 30;
 const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000; // 1 giờ
 
@@ -119,7 +123,8 @@ export async function POST(request: Request) {
   }
 
   const { messages, pathname } = parsed.data;
-  const model = process.env.GEMINI_MODEL?.trim() || DEFAULT_GEMINI_MODEL;
+  const configuredModel = process.env.GEMINI_MODEL?.trim();
+  const candidateModels = configuredModel ? [configuredModel] : [...DEFAULT_GEMINI_MODELS];
   const systemInstruction = buildSystemInstruction({
     pathname,
     workspaceName: ctx.workspace?.name ?? "Gờ Càfê",
@@ -132,71 +137,88 @@ export async function POST(request: Request) {
   }));
 
   try {
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-    const res = await fetch(endpoint, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        system_instruction: {
-          parts: [{ text: systemInstruction }],
-        },
-        contents,
-        generationConfig: {
-          temperature: 0.45,
-          maxOutputTokens: 1200,
-        },
-      }),
-      signal: AbortSignal.timeout(25_000),
-    });
+    let lastErrorStatus = 502;
+    let lastErrorMessage = "Trợ lý AI tạm thời không phản hồi. Vui lòng thử lại.";
 
-    const data = (await res.json().catch(() => null)) as GeminiResponsePayload | null;
-
-    if (!res.ok) {
-      if (res.status === 429) {
-        return NextResponse.json(
-          { error: "Trợ lý AI đang đạt giới hạn lượt gọi tạm thời. Vui lòng thử lại sau 1 phút." },
-          { status: 429 }
-        );
-      }
-      if (res.status === 400 || res.status === 401 || res.status === 403) {
-        return NextResponse.json(
-          {
-            error:
-              "Không thể kết nối Gemini API (API Key chưa hợp lệ hoặc chưa bật quyền). Vui lòng kiểm tra lại GEMINI_API_KEY trên Vercel.",
+    for (const model of candidateModels) {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          system_instruction: {
+            parts: [{ text: systemInstruction }],
           },
+          contents,
+          generationConfig: {
+            temperature: 0.45,
+            maxOutputTokens: 1200,
+          },
+        }),
+        signal: AbortSignal.timeout(25_000),
+      });
+
+      const data = (await res.json().catch(() => null)) as GeminiResponsePayload | null;
+
+      if (!res.ok) {
+        const apiMsg = data?.error?.message || "";
+        const isModelUnavailable =
+          res.status === 404 ||
+          /no longer available|not found|not supported/i.test(apiMsg);
+
+        if (isModelUnavailable && candidateModels.length > 1) {
+          lastErrorStatus = 502;
+          lastErrorMessage = apiMsg || lastErrorMessage;
+          continue;
+        }
+
+        if (res.status === 429) {
+          return NextResponse.json(
+            { error: "Trợ lý AI đang đạt giới hạn lượt gọi tạm thời. Vui lòng thử lại sau 1 phút." },
+            { status: 429 }
+          );
+        }
+        if (res.status === 400 || res.status === 401 || res.status === 403) {
+          return NextResponse.json(
+            {
+              error:
+                "Không thể kết nối Gemini API (API Key chưa hợp lệ hoặc chưa bật quyền). Vui lòng kiểm tra lại GEMINI_API_KEY trên Vercel.",
+            },
+            { status: 502 }
+          );
+        }
+        lastErrorStatus = 502;
+        lastErrorMessage = apiMsg || lastErrorMessage;
+        break;
+      }
+
+      const rawText = (data?.candidates?.[0]?.content?.parts ?? [])
+        .map((p) => p.text ?? "")
+        .join("")
+        .trim();
+
+      if (!rawText) {
+        return NextResponse.json(
+          { error: "Trợ lý AI chưa tạo được câu trả lời. Bạn hãy thử diễn đạt lại câu hỏi nhé." },
           { status: 502 }
         );
       }
-      return NextResponse.json(
-        { error: data?.error?.message || "Trợ lý AI tạm thời không phản hồi. Vui lòng thử lại." },
-        { status: 502 }
-      );
+
+      const { reply, quickLinks } = extractQuickLinks(rawText);
+
+      const payload: AiGuideResponse = {
+        reply,
+        quickLinks,
+        configured: true,
+        model,
+      };
+
+      return NextResponse.json(payload, { status: 200 });
     }
 
-    const rawText = (data?.candidates?.[0]?.content?.parts ?? [])
-      .map((p) => p.text ?? "")
-      .join("")
-      .trim();
-
-    if (!rawText) {
-      return NextResponse.json(
-        { error: "Trợ lý AI chưa tạo được câu trả lời. Bạn hãy thử diễn đạt lại câu hỏi nhé." },
-        { status: 502 }
-      );
-    }
-
-    const { reply, quickLinks } = extractQuickLinks(rawText);
-
-    const payload: AiGuideResponse = {
-      reply,
-      quickLinks,
-      configured: true,
-      model,
-    };
-
-    return NextResponse.json(payload, { status: 200 });
+    return NextResponse.json({ error: lastErrorMessage }, { status: lastErrorStatus });
   } catch (err) {
     const isTimeout = err instanceof Error && err.name === "TimeoutError";
     return NextResponse.json(
