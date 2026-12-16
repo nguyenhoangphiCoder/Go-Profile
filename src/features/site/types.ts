@@ -45,6 +45,9 @@ export type SiteAnnouncementMode = "static" | "marquee";
 
 export type SiteFooterLayout = "columns" | "centered";
 export type SiteFooterPadding = "compact" | "default" | "spacious";
+export type SiteSocialDisplayStyle = "icon" | "icon-text" | "text";
+export type SiteSocialColorMode = "brand" | "monochrome";
+export type SiteSocialPlacement = "column" | "bottom";
 
 export interface SiteFooterStyle {
   layout?: SiteFooterLayout;
@@ -61,6 +64,13 @@ export interface SiteFooterStyle {
   copyrightBgColor?: string;
   copyrightTextColor?: string;
   copyrightCentered?: boolean;
+  socialDisplayStyle?: SiteSocialDisplayStyle;
+  socialColorMode?: SiteSocialColorMode;
+  socialPlacement?: SiteSocialPlacement;
+  /** Chỉ số cột Footer đặt cụm MXH (0 = cột 1, 1 = cột 2 LIÊN KẾT, 2 = cột 3, 3 = cột 4). */
+  socialColumnIndex?: number;
+  /** Tiêu đề nhỏ tuỳ chọn phía trên cụm icon MXH (để trống nếu chỉ muốn hiện hàng icon). */
+  socialHeading?: string;
 }
 
 export interface SiteHeaderConfig {

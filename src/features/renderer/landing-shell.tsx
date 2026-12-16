@@ -55,6 +55,64 @@ function isExternalHref(href: string): boolean {
   return /^https?:\/\//i.test(href);
 }
 
+type SocialPlatformKey = "facebook" | "tiktok" | "instagram" | "shopee" | "youtube";
+
+const SOCIAL_BRAND_META: Record<
+  SocialPlatformKey,
+  { label: string; bg: string; darkBg?: string; fg: string }
+> = {
+  facebook: { label: "Facebook", bg: "#1877F2", fg: "#FFFFFF" },
+  tiktok: { label: "TikTok", bg: "#111111", darkBg: "#262626", fg: "#FFFFFF" },
+  instagram: {
+    label: "Instagram",
+    bg: "linear-gradient(135deg,#F58529 0%,#DD2A7B 55%,#8134AF 100%)",
+    fg: "#FFFFFF",
+  },
+  shopee: { label: "Shopee", bg: "#EE4D2D", fg: "#FFFFFF" },
+  youtube: { label: "YouTube", bg: "#FF0000", fg: "#FFFFFF" },
+};
+
+function SocialPlatformIcon({
+  platform,
+  className = "w-4 h-4",
+}: {
+  platform: SocialPlatformKey;
+  className?: string;
+}) {
+  switch (platform) {
+    case "facebook":
+      return (
+        <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+          <path d="M13.5 22v-8.2h2.8l.4-3.2h-3.2V8.6c0-.9.3-1.6 1.6-1.6h1.7V4.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.2v2.4H7.5v3.2h2.7V22h3.3z" />
+        </svg>
+      );
+    case "tiktok":
+      return (
+        <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+          <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z" />
+        </svg>
+      );
+    case "instagram":
+      return (
+        <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+          <path d="M12 2.2c3.2 0 3.6 0 4.9.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1.1.4 2.2.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.9c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1.1.4-2.2.4-1.3.1-1.6.1-4.9.1s-3.6 0-4.9-.1c-1.2-.1-1.8-.2-2.2-.4a3.9 3.9 0 0 1-1.4-.9 3.9 3.9 0 0 1-.9-1.4c-.2-.4-.4-1.1-.4-2.2-.1-1.3-.1-1.6-.1-4.9s0-3.6.1-4.9c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1.1-.4 2.2-.4 1.3-.1 1.6-.1 4.9-.1zm0-2.2C8.7 0 8.3 0 7 .1 5.7.1 4.8.3 4.1.6c-.8.3-1.5.7-2.1 1.4C1.3 2.6.9 3.3.6 4.1.3 4.8.1 5.7.1 7 0 8.3 0 8.7 0 12s0 3.7.1 5c.1 1.3.3 2.2.6 2.9.3.8.7 1.5 1.4 2.1.7.7 1.3 1.1 2.1 1.4.7.3 1.6.5 2.9.6 1.3.1 1.7.1 5 .1s3.7 0 5-.1c1.3-.1 2.2-.3 2.9-.6.8-.3 1.5-.7 2.1-1.4.7-.7 1.1-1.3 1.4-2.1.3-.7.5-1.6.6-2.9.1-1.3.1-1.7.1-5s0-3.7-.1-5c-.1-1.3-.3-2.2-.6-2.9a5.8 5.8 0 0 0-1.4-2.1A5.8 5.8 0 0 0 19.9.6c-.7-.3-1.6-.5-2.9-.6C15.7 0 15.3 0 12 0zm0 5.8a6.2 6.2 0 1 0 0 12.4 6.2 6.2 0 0 0 0-12.4zm0 10.2a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm7.8-10.4a1.4 1.4 0 1 1-2.8 0 1.4 1.4 0 0 1 2.8 0z" />
+        </svg>
+      );
+    case "shopee":
+      return (
+        <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+          <path d="M16.5 7.5h-1.2a3.3 3.3 0 0 0-6.6 0H7.5A2.5 2.5 0 0 0 5 10v9.5A2.5 2.5 0 0 0 7.5 22h9a2.5 2.5 0 0 0 2.5-2.5V10a2.5 2.5 0 0 0-2.5-2.5zM12 5.7c1 0 1.8.8 1.8 1.8h-3.6c0-1 .8-1.8 1.8-1.8zm.2 12.6c-1.5 0-2.7-.6-3.3-1.4l.9-1c.5.6 1.4 1.1 2.4 1.1 1 0 1.6-.5 1.6-1.1 0-.7-.6-1-1.8-1.3-1.6-.4-2.7-1-2.7-2.4 0-1.3 1.1-2.3 2.8-2.3 1.2 0 2.2.4 2.9 1.1l-.8 1c-.6-.5-1.3-.8-2.1-.8-.9 0-1.4.4-1.4 1 0 .6.6.9 1.8 1.2 1.7.4 2.7 1 2.7 2.4 0 1.5-1.2 2.5-3 2.5z" />
+        </svg>
+      );
+    case "youtube":
+      return (
+        <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+          <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z" />
+        </svg>
+      );
+  }
+}
+
 /** Form liên hệ 2 cột gọn trong Footer (phong cách go-cafe.com), gửi trực tiếp về /api/leads. */
 function FooterContactForm({
   pageSlug,
@@ -1214,15 +1272,124 @@ export function LandingShell({
                   : "";
 
           const socials = headerConfig.socialLinks || {};
-          const socialList = [
-            { label: "Facebook", href: socials.facebook },
-            { label: "TikTok", href: socials.tiktok },
-            { label: "Instagram", href: socials.instagram },
-            { label: "Shopee", href: socials.shopee },
-            { label: "YouTube", href: socials.youtube },
-          ].filter((s): s is { label: string; href: string } =>
-            Boolean(s.href && /^https?:\/\//i.test(s.href.trim()))
+          const rawSocials: { key: SocialPlatformKey; label: string; href?: string }[] = [
+            { key: "facebook", label: "Facebook", href: socials.facebook },
+            { key: "tiktok", label: "TikTok", href: socials.tiktok },
+            { key: "instagram", label: "Instagram", href: socials.instagram },
+            { key: "shopee", label: "Shopee", href: socials.shopee },
+            { key: "youtube", label: "YouTube", href: socials.youtube },
+          ];
+          const socialList = rawSocials.filter(
+            (s): s is { key: SocialPlatformKey; label: string; href: string } =>
+              Boolean(s.href && /^https?:\/\//i.test(s.href.trim()))
           );
+
+          const isDarkFooter = (() => {
+            const m = (fBg || "").match(/^#([0-9a-f]{6})$/i);
+            if (!m) return false;
+            const n = Number.parseInt(m[1], 16);
+            const lum =
+              (0.299 * ((n >> 16) & 255) +
+                0.587 * ((n >> 8) & 255) +
+                0.114 * (n & 255)) /
+              255;
+            return lum < 0.45;
+          })();
+
+          const socialDisplayStyle = fs.socialDisplayStyle || "icon";
+          const socialColorMode = fs.socialColorMode || "brand";
+          const socialPlacement = fs.socialPlacement || "column";
+          const socialColumnIndex =
+            cols.length > 0
+              ? Math.min(Math.max(0, fs.socialColumnIndex ?? 1), cols.length - 1)
+              : 0;
+          const socialHeading = fs.socialHeading?.trim() || "";
+          const showSocialsInColumn =
+            socialList.length > 0 &&
+            socialPlacement === "column" &&
+            fLayout === "columns" &&
+            cols.length > 0;
+          const showSocialsInBottom = socialList.length > 0 && !showSocialsInColumn;
+          const hasRightFloating =
+            Boolean(floating.enabled) && (floating.position || "right") === "right";
+
+          const renderSocialLinks = (align: "start" | "center" = "start") => {
+            if (socialList.length === 0) return null;
+            return (
+              <div
+                className={`flex flex-wrap items-center gap-2.5 ${
+                  align === "center" ? "justify-center" : "justify-start"
+                }`}
+              >
+                {socialList.map((s) => {
+                  const brand = SOCIAL_BRAND_META[s.key];
+                  const useBrand = socialColorMode === "brand";
+                  const brandBg = isDarkFooter && brand.darkBg ? brand.darkBg : brand.bg;
+
+                  if (socialDisplayStyle === "text") {
+                    return (
+                      <a
+                        key={s.key}
+                        href={s.href}
+                        onClick={preventInPreview}
+                        target={isPreview ? undefined : "_blank"}
+                        rel="noopener noreferrer"
+                        style={{ borderColor: fBorder, color: fText }}
+                        className="px-2.5 py-1 rounded-full border text-[11px] font-semibold transition-opacity hover:opacity-80"
+                      >
+                        {s.label}
+                      </a>
+                    );
+                  }
+
+                  if (socialDisplayStyle === "icon-text") {
+                    return (
+                      <a
+                        key={s.key}
+                        href={s.href}
+                        onClick={preventInPreview}
+                        target={isPreview ? undefined : "_blank"}
+                        rel="noopener noreferrer"
+                        aria-label={s.label}
+                        title={s.label}
+                        style={
+                          useBrand
+                            ? { background: brandBg, color: brand.fg, borderColor: "transparent" }
+                            : { borderColor: fBorder, color: fText }
+                        }
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-[11px] font-semibold transition-transform hover:scale-[1.03] hover:opacity-90"
+                      >
+                        <SocialPlatformIcon platform={s.key} className="w-3.5 h-3.5 shrink-0" />
+                        <span>{s.label}</span>
+                      </a>
+                    );
+                  }
+
+                  return (
+                    <a
+                      key={s.key}
+                      href={s.href}
+                      onClick={preventInPreview}
+                      target={isPreview ? undefined : "_blank"}
+                      rel="noopener noreferrer"
+                      aria-label={s.label}
+                      title={s.label}
+                      style={
+                        useBrand
+                          ? { background: brandBg, color: brand.fg }
+                          : { borderColor: fBorder, color: fText }
+                      }
+                      className={`inline-flex h-9 w-9 items-center justify-center rounded-full transition-transform hover:scale-105 hover:opacity-90 shadow-xs ${
+                        useBrand ? "ring-1 ring-black/5" : "border"
+                      }`}
+                    >
+                      <SocialPlatformIcon platform={s.key} className="w-4 h-4" />
+                    </a>
+                  );
+                })}
+              </div>
+            );
+          };
 
           return (
             <footer
@@ -1398,6 +1565,19 @@ export function LandingShell({
                               )}
                             </>
                           )}
+                          {showSocialsInColumn && idx === socialColumnIndex && (
+                            <div className="pt-3 space-y-2">
+                              {socialHeading && (
+                                <p
+                                  className="text-[11px] font-semibold uppercase tracking-[0.12em]"
+                                  style={{ color: fMuted }}
+                                >
+                                  {socialHeading}
+                                </p>
+                              )}
+                              {renderSocialLinks("start")}
+                            </div>
+                          )}
                         </div>
                       ))}
                     </div>
@@ -1407,7 +1587,9 @@ export function LandingShell({
                   <div
                     onClick={(e) => interactive && selectSection(e, "legal")}
                     title={interactive ? "Bấm để sửa Bản quyền & Liên kết pháp lý" : undefined}
-                    className={`pt-6 border-t flex flex-col @min-[40rem]:flex-row items-center justify-between gap-3 text-xs rounded-lg ${sectionRing("legal")}`}
+                    className={`pt-6 border-t flex flex-col @min-[40rem]:flex-row items-center justify-between gap-3 text-xs rounded-lg ${
+                      hasRightFloating ? "@min-[40rem]:pr-16" : ""
+                    } ${sectionRing("legal")}`}
                     style={{ borderColor: fBorder, color: fMuted }}
                   >
                     <div className="flex flex-wrap items-center justify-center @min-[40rem]:justify-start gap-x-4 gap-y-1">
@@ -1440,26 +1622,12 @@ export function LandingShell({
                           )
                         )}
                     </div>
-                    {socialList.length === 0 ? (
+                    {showSocialsInBottom ? (
+                      renderSocialLinks("center")
+                    ) : (
                       <span className="tracking-wider uppercase text-[11px] font-medium">
                         {siteName}
                       </span>
-                    ) : (
-                      <div className="flex flex-wrap items-center justify-center gap-2">
-                        {socialList.map((s) => (
-                          <a
-                            key={s.label}
-                            href={s.href}
-                            onClick={preventInPreview}
-                            target={isPreview ? undefined : "_blank"}
-                            rel="noopener noreferrer"
-                            style={{ borderColor: fBorder, color: fText }}
-                            className="px-2.5 py-1 rounded-full border text-[11px] font-semibold transition-opacity hover:opacity-80"
-                          >
-                            {s.label}
-                          </a>
-                        ))}
-                      </div>
                     )}
                   </div>
                 )}

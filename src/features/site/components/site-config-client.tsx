@@ -59,6 +59,9 @@ import type {
   SiteFooterLayout,
   SiteFooterLink,
   SiteFooterPadding,
+  SiteSocialColorMode,
+  SiteSocialDisplayStyle,
+  SiteSocialPlacement,
   SiteHeaderConfig,
   SiteMobileDrawerSide,
   SiteNavActiveStyle,
@@ -433,6 +436,21 @@ export function SiteConfigClient({ initialData }: SiteConfigClientProps) {
   const [footerFontSize, setFooterFontSize] = useState<number>(
     initialData.settings.headerConfig.footerStyle?.fontSize ?? 14
   );
+  const [socialDisplayStyle, setSocialDisplayStyle] = useState<SiteSocialDisplayStyle>(
+    initialData.settings.headerConfig.footerStyle?.socialDisplayStyle || "icon"
+  );
+  const [socialColorMode, setSocialColorMode] = useState<SiteSocialColorMode>(
+    initialData.settings.headerConfig.footerStyle?.socialColorMode || "brand"
+  );
+  const [socialPlacement, setSocialPlacement] = useState<SiteSocialPlacement>(
+    initialData.settings.headerConfig.footerStyle?.socialPlacement || "column"
+  );
+  const [socialColumnIndex, setSocialColumnIndex] = useState<number>(
+    initialData.settings.headerConfig.footerStyle?.socialColumnIndex ?? 1
+  );
+  const [socialHeading, setSocialHeading] = useState<string>(
+    initialData.settings.headerConfig.footerStyle?.socialHeading || ""
+  );
   const [copyrightText, setCopyrightText] = useState(initialData.settings.copyrightText || "");
   const [faviconUrl, setFaviconUrl] = useState(initialData.settings.headerConfig.faviconUrl || "");
   const [legalLinks, setLegalLinks] = useState<SiteFooterLink[]>(
@@ -669,6 +687,11 @@ export function SiteConfigClient({ initialData }: SiteConfigClientProps) {
             accentColor: footerAccentColor,
             font: footerFont,
             fontSize: footerFontSize,
+            socialDisplayStyle,
+            socialColorMode,
+            socialPlacement,
+            socialColumnIndex,
+            socialHeading,
           },
           socialLinks: {
             facebook: socialFacebook,
@@ -993,6 +1016,11 @@ export function SiteConfigClient({ initialData }: SiteConfigClientProps) {
             accentColor: footerAccentColor,
             font: footerFont,
             fontSize: footerFontSize,
+            socialDisplayStyle,
+            socialColorMode,
+            socialPlacement,
+            socialColumnIndex,
+            socialHeading,
           },
         },
         footer_columns: footerColumns,
@@ -1103,6 +1131,11 @@ export function SiteConfigClient({ initialData }: SiteConfigClientProps) {
       footerAccentColor,
       footerFont,
       footerFontSize,
+      socialDisplayStyle,
+      socialColorMode,
+      socialPlacement,
+      socialColumnIndex,
+      socialHeading,
       footerColumns,
       floatingEnabled,
       floatingPosition,
@@ -4184,15 +4217,97 @@ export function SiteConfigClient({ initialData }: SiteConfigClientProps) {
                   ))}
                 </div>
 
-                <div className="p-4 rounded-2xl border border-border/80 bg-card space-y-3">
+                <div className="p-4 rounded-2xl border border-border/80 bg-card space-y-3.5">
                   <div>
                     <h3 className="text-xs font-bold text-foreground">
                       Mạng xã hội hiển thị ở chân trang (tuỳ chọn)
                     </h3>
                     <p className="text-[11px] text-muted-foreground mt-0.5">
-                      Dán đường dẫn đầy đủ (<code>https://...</code>) cho các kênh muốn hiển thị ở
-                      góc phải cuối Footer.
+                      Dán đường dẫn đầy đủ (<code>https://...</code>) và chọn hiển thị dạng icon
+                      logo gọn gàng ngay dưới cột Liên kết hoặc ở thanh bản quyền.
                     </p>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-3 rounded-xl bg-muted/40 border border-border/60">
+                    <div>
+                      <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                        Kiểu hiển thị
+                      </label>
+                      <select
+                        value={socialDisplayStyle}
+                        disabled={!canEdit}
+                        onChange={(e) =>
+                          setSocialDisplayStyle(e.target.value as SiteSocialDisplayStyle)
+                        }
+                        className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-input bg-background"
+                      >
+                        <option value="icon">Chỉ Icon logo (gọn nhất)</option>
+                        <option value="icon-text">Icon logo + Chữ</option>
+                        <option value="text">Chỉ chữ (kiểu cũ)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                        Màu sắc icon
+                      </label>
+                      <select
+                        value={socialColorMode}
+                        disabled={!canEdit || socialDisplayStyle === "text"}
+                        onChange={(e) => setSocialColorMode(e.target.value as SiteSocialColorMode)}
+                        className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-input bg-background disabled:opacity-50"
+                      >
+                        <option value="brand">Màu gốc thương hiệu</option>
+                        <option value="monochrome">Đơn sắc theo màu Footer</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                        Vị trí hiển thị
+                      </label>
+                      <select
+                        value={socialPlacement}
+                        disabled={!canEdit}
+                        onChange={(e) => setSocialPlacement(e.target.value as SiteSocialPlacement)}
+                        className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-input bg-background"
+                      >
+                        <option value="column">Nằm dưới 1 cột Footer</option>
+                        <option value="bottom">Thanh bản quyền dưới cùng</option>
+                      </select>
+                    </div>
+                    {socialPlacement === "column" && (
+                      <div>
+                        <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                          Đặt dưới cột nào
+                        </label>
+                        <select
+                          value={String(socialColumnIndex)}
+                          disabled={!canEdit}
+                          onChange={(e) => setSocialColumnIndex(Number(e.target.value))}
+                          className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-input bg-background"
+                        >
+                          {footerColumns.slice(0, 4).map((col, idx) => (
+                            <option key={idx} value={String(idx)}>
+                              Cột {idx + 1}: {col.title || `Cột ${idx + 1}`}
+                            </option>
+                          ))}
+                          {footerColumns.length === 0 && <option value="0">Cột 1</option>}
+                        </select>
+                      </div>
+                    )}
+                    {socialPlacement === "column" && (
+                      <div className="sm:col-span-2">
+                        <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                          Nhãn nhỏ phía trên icon (để trống nếu chỉ hiện icon)
+                        </label>
+                        <input
+                          type="text"
+                          value={socialHeading}
+                          disabled={!canEdit}
+                          onChange={(e) => setSocialHeading(e.target.value)}
+                          placeholder="VD: Kết nối với chúng tôi"
+                          className="w-full px-3 py-1.5 text-xs rounded-lg border border-input bg-background"
+                        />
+                      </div>
+                    )}
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     {(

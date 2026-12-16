@@ -97,6 +97,11 @@ export const siteFooterStyleSchema = z
     copyrightBgColor: optColorSchema,
     copyrightTextColor: optColorSchema,
     copyrightCentered: z.boolean().optional(),
+    socialDisplayStyle: z.enum(["icon", "icon-text", "text"]).optional().default("icon"),
+    socialColorMode: z.enum(["brand", "monochrome"]).optional().default("brand"),
+    socialPlacement: z.enum(["column", "bottom"]).optional().default("column"),
+    socialColumnIndex: z.number().int().min(0).max(3).optional().default(1),
+    socialHeading: z.string().trim().max(80).optional().default(""),
   })
   .optional()
   .default({
@@ -111,6 +116,11 @@ export const siteFooterStyleSchema = z
     headingColor: "",
     copyrightBgColor: "",
     copyrightTextColor: "",
+    socialDisplayStyle: "icon",
+    socialColorMode: "brand",
+    socialPlacement: "column",
+    socialColumnIndex: 1,
+    socialHeading: "",
   });
 
 export const siteLeadNotificationsSchema = z
