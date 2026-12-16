@@ -209,6 +209,25 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
   const [district, setDistrict] = useState("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [mobileView, setMobileView] = useState<"map" | "list">("map");
+  const [stickyTabTop, setStickyTabTop] = useState(0);
+
+  // Tự đo chiều cao Header nếu đang ở chế độ sticky để thanh tab Mobile dính khít ngay bên dưới
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const measureHeader = () => {
+      const header = document.querySelector("header");
+      if (!header) {
+        setStickyTabTop(0);
+        return;
+      }
+      const style = window.getComputedStyle(header);
+      const isStickyHeader = style.position === "sticky" || style.position === "fixed";
+      setStickyTabTop(isStickyHeader ? Math.round(header.getBoundingClientRect().height) : 0);
+    };
+    measureHeader();
+    window.addEventListener("resize", measureHeader);
+    return () => window.removeEventListener("resize", measureHeader);
+  }, []);
   const [userPos, setUserPos] = useState<{ lat: number; lng: number } | null>(null);
   const [locating, setLocating] = useState(false);
   const [locateError, setLocateError] = useState<string | null>(null);
@@ -986,36 +1005,41 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
         id={p.anchorId || undefined}
         className="py-4 @min-[48rem]:py-8 space-y-5 scroll-mt-24"
       >
-        <div className="flex @min-[56rem]:hidden items-center gap-1.5 p-1 border border-zinc-200 bg-zinc-100/80">
-          <button
-            type="button"
-            onClick={() => setMobileView("map")}
-            className={`flex-1 inline-flex items-center justify-center gap-1.5 py-2 text-xs font-semibold transition-colors cursor-pointer ${
-              mobileView === "map" ? "bg-[#111111] text-white" : "text-zinc-600"
-            }`}
-          >
-            <MapIcon className="w-3.5 h-3.5" />
-            <span>
-              {mobileMapTabLabel} ({filtered.length})
-            </span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setMobileView("list")}
-            className={`flex-1 inline-flex items-center justify-center gap-1.5 py-2 text-xs font-semibold transition-colors cursor-pointer ${
-              mobileView === "list" ? "bg-[#111111] text-white" : "text-zinc-600"
-            }`}
-          >
-            <List className="w-3.5 h-3.5" />
-            <span>
-              {mobileListTabLabel} ({filtered.length})
-            </span>
-          </button>
+        <div
+          className="sticky z-30 @min-[56rem]:hidden bg-white/95 backdrop-blur-sm py-2 -mx-1 px-1"
+          style={{ top: `${stickyTabTop}px` }}
+        >
+          <div className="flex items-center gap-1.5 p-1 border border-zinc-200 bg-zinc-100/90 shadow-xs">
+            <button
+              type="button"
+              onClick={() => setMobileView("map")}
+              className={`flex-1 inline-flex items-center justify-center gap-1.5 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                mobileView === "map" ? "bg-[#111111] text-white" : "text-zinc-600"
+              }`}
+            >
+              <MapIcon className="w-3.5 h-3.5" />
+              <span>
+                {mobileMapTabLabel} ({filtered.length})
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobileView("list")}
+              className={`flex-1 inline-flex items-center justify-center gap-1.5 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                mobileView === "list" ? "bg-[#111111] text-white" : "text-zinc-600"
+              }`}
+            >
+              <List className="w-3.5 h-3.5" />
+              <span>
+                {mobileListTabLabel} ({filtered.length})
+              </span>
+            </button>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 @min-[56rem]:grid-cols-12 gap-6 @min-[56rem]:gap-8 items-start">
           <div
-            className={`${mapColClass} ${mapRight ? "@min-[56rem]:order-2" : "@min-[56rem]:order-1"} relative border border-[#e3e3e3] bg-white overflow-hidden ${
+            className={`${mapColClass} ${mapRight ? "@min-[56rem]:order-2" : "@min-[56rem]:order-1"} relative isolate z-0 border border-[#e3e3e3] bg-white overflow-hidden ${
               mobileView === "map" ? "block" : "hidden @min-[56rem]:block"
             }`}
             style={{ height: `${heightPx}px` }}
@@ -1078,31 +1102,36 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
         </div>
       )}
 
-      <div className="flex @min-[56rem]:hidden items-center gap-1.5 p-1 rounded-xl border border-zinc-200 bg-zinc-100/80">
-        <button
-          type="button"
-          onClick={() => setMobileView("map")}
-          className={`flex-1 inline-flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-            mobileView === "map" ? "bg-[#111111] text-white shadow-2xs" : "text-zinc-600"
-          }`}
-        >
-          <MapIcon className="w-3.5 h-3.5" />
-          <span>
-            {mobileMapTabLabel} ({filtered.length})
-          </span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setMobileView("list")}
-          className={`flex-1 inline-flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-            mobileView === "list" ? "bg-[#111111] text-white shadow-2xs" : "text-zinc-600"
-          }`}
-        >
-          <List className="w-3.5 h-3.5" />
-          <span>
-            {mobileListTabLabel} ({filtered.length})
-          </span>
-        </button>
+      <div
+        className="sticky z-30 @min-[56rem]:hidden bg-white/95 backdrop-blur-sm py-2 -mx-1 px-1"
+        style={{ top: `${stickyTabTop}px` }}
+      >
+        <div className="flex items-center gap-1.5 p-1 rounded-xl border border-zinc-200 bg-zinc-100/90 shadow-xs">
+          <button
+            type="button"
+            onClick={() => setMobileView("map")}
+            className={`flex-1 inline-flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+              mobileView === "map" ? "bg-[#111111] text-white shadow-2xs" : "text-zinc-600"
+            }`}
+          >
+            <MapIcon className="w-3.5 h-3.5" />
+            <span>
+              {mobileMapTabLabel} ({filtered.length})
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileView("list")}
+            className={`flex-1 inline-flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+              mobileView === "list" ? "bg-[#111111] text-white shadow-2xs" : "text-zinc-600"
+            }`}
+          >
+            <List className="w-3.5 h-3.5" />
+            <span>
+              {mobileListTabLabel} ({filtered.length})
+            </span>
+          </button>
+        </div>
       </div>
 
       <div
@@ -1110,7 +1139,7 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
         style={{ borderColor: "var(--gp-surface-border)", backgroundColor: "#FFFFFF" }}
       >
         <div
-          className={`${mapColClass} ${mapRight ? "@min-[56rem]:order-2" : "@min-[56rem]:order-1"} relative ${
+          className={`${mapColClass} ${mapRight ? "@min-[56rem]:order-2" : "@min-[56rem]:order-1"} relative isolate z-0 ${
             mobileView === "map" ? "block" : "hidden @min-[56rem]:block"
           }`}
           style={{ height: `${heightPx}px` }}
