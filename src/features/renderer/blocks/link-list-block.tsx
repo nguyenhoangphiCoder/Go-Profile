@@ -310,7 +310,7 @@ export function LinkListBlock({ block, ctx }: BlockRenderProps) {
                 fontSize: "var(--gp-body-size, var(--gp-base-size, 14px))",
                 textTransform: "var(--gp-text-case)" as CSSProperties["textTransform"],
               }}
-              className={`font-bold tracking-[0.8px] ${linkTextAlign} leading-snug whitespace-pre-line group-hover:text-[#1FBBFF] transition-colors duration-150 ${
+              className={`font-bold tracking-[0.8px] ${linkTextAlign} leading-snug whitespace-pre-line group-hover:text-[var(--gp-btn-hover-text,var(--gp-accent))] transition-colors duration-150 ${
                 iconUrl
                   ? linkAlign === "left"
                     ? "pl-14 @min-[40rem]:pl-16 pr-2"

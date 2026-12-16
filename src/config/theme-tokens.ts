@@ -167,6 +167,7 @@ const colorsSchema = z
     surface: colorSchema,
     surfaceText: colorSchema,
     surfaceBorder: colorSchema,
+    buttonHoverText: colorSchema.optional(),
   })
   .strict();
 
@@ -552,6 +553,7 @@ export function themeToCssVars(t: ThemeTokens): CSSProperties {
     "--gp-surface": t.colors.surface,
     "--gp-surface-text": t.colors.surfaceText,
     "--gp-surface-border": t.colors.surfaceBorder,
+    "--gp-btn-hover-text": t.colors.buttonHoverText || t.colors.accent,
     "--gp-radius": RADIUS_CSS[t.shape.radius],
     "--gp-border-w": `${t.shape.borderWidth}px`,
     "--gp-shadow": SHADOW_CSS[t.shape.shadow],

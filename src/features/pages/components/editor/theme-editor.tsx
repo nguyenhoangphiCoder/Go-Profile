@@ -755,6 +755,12 @@ export function ThemeEditor({ themeConfig, onChange, imageUrls = [] }: ThemeEdit
                 onChange={(c) => update("colors", { surfaceText: c })}
               />
               <ColorField
+                label="Màu chữ nút khi rê chuột"
+                description="Mặc định dùng theo màu nhấn"
+                value={tokens.colors.buttonHoverText || tokens.colors.accent}
+                onChange={(c) => update("colors", { buttonHoverText: c })}
+              />
+              <ColorField
                 label="Màu viền nút"
                 value={tokens.colors.surfaceBorder}
                 onChange={(c) => update("colors", { surfaceBorder: c })}
