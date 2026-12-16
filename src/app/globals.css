@@ -153,6 +153,15 @@ select:hover {
   margin-top: 1.65em;
   margin-bottom: 0.45em;
 }
+
+/* Mọi tiêu đề dùng --gp-font-heading hoặc phần tử dùng Libre Baskerville Bold Italic tự ăn đậm + nghiêng */
+[style*="--gp-font-heading"] {
+  font-style: var(--gp-font-heading-style, normal);
+}
+[style*="--font-libre-baskerville"] {
+  font-style: italic;
+  font-weight: 700;
+}
 .gp-rich-text h2 {
   font-size: 1.35em;
 }

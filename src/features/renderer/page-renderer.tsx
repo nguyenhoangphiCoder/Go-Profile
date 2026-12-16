@@ -99,6 +99,7 @@ export function PageRenderer({
     letterSpacing: isLanding ? "normal" : "0.5px",
     fontFamily: "var(--gp-font-body)",
     fontStyle: "var(--gp-font-body-style, normal)",
+    ...(tokens.typography.bodyFont === "libre-baskerville-bold-italic" ? { fontWeight: 700 } : {}),
   };
 
   const hasFrostedLayer = variant === "standard" && tokens.background.effect !== "none";

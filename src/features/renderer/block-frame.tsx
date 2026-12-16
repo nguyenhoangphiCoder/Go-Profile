@@ -238,11 +238,17 @@ export function BlockFrame({
     const stack = FONT_STACKS[style.titleFont];
     (css as Record<string, string>)["--gp-font-heading"] = stack;
     (css as Record<string, string>)["--gp-title-font"] = stack;
+    (css as Record<string, string>)["--gp-font-heading-style"] =
+      style.titleFont === "libre-baskerville-bold-italic" ? "italic" : "normal";
   }
   if (style.bodyFont) {
     const stack = FONT_STACKS[style.bodyFont];
     (css as Record<string, string>)["--gp-font-body"] = stack;
     css.fontFamily = stack;
+    if (style.bodyFont === "libre-baskerville-bold-italic") {
+      css.fontStyle = "italic";
+      css.fontWeight = 700;
+    }
   }
   if (style.titleColor) {
     (css as Record<string, string>)["--gp-heading-color"] = style.titleColor;
