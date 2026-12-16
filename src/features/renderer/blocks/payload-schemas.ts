@@ -390,6 +390,14 @@ export const BLOCK_PAYLOAD_SCHEMAS: Record<BlockType, z.ZodType<Record<string, u
       )
       .max(100)
       .nullish(),
+    floatingOrderEnabled: z.boolean().nullish(),
+    floatingOrderLabel: optText(60),
+    floatingOrderUrl: optUrl,
+    floatingOrderStyle: z.enum(["pill", "circle"]).nullish(),
+    floatingOrderPosition: z.enum(["bottom-left", "bottom-right"]).nullish(),
+    floatingOrderBgColor: optColor,
+    floatingOrderTextColor: optColor,
+    floatingOrderIconUrl: optUrl,
   }),
   store_locator: styled({
     anchorId: optId,

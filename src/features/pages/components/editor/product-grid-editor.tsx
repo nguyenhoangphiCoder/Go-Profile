@@ -907,6 +907,141 @@ export function ProductGridEditor({
             </div>
           )}
 
+          {/* Cấu hình Nút nổi Giao tận nơi (Web Order) */}
+          <div
+            data-editor-section="floating-order"
+            className="p-3 rounded-xl border border-amber-500/30 bg-amber-500/[0.04] space-y-2.5"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <div className="text-[11px] font-bold text-foreground">
+                  Nút nổi Giao tận nơi (Web Order)
+                </div>
+                <p className="text-[10px] text-muted-foreground">
+                  Chạy theo màn hình khi khách xem Menu, bấm mở thẳng trang đặt món.
+                </p>
+              </div>
+              <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold cursor-pointer shrink-0">
+                <input
+                  type="checkbox"
+                  checked={Boolean(p.floatingOrderEnabled)}
+                  onChange={(e) =>
+                    updatePayload({
+                      floatingOrderEnabled: e.target.checked,
+                      floatingOrderLabel: p.floatingOrderLabel || "Giao tận nơi",
+                      floatingOrderUrl:
+                        p.floatingOrderUrl ||
+                        "https://order.ipos.vn/?pos_parent=GIOCF&source=DEFAULT",
+                    })
+                  }
+                />
+                Bật nút
+              </label>
+            </div>
+
+            {p.floatingOrderEnabled && (
+              <div className="space-y-2.5 pt-2 border-t border-border/60">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                      Chữ hiển thị trên nút
+                    </label>
+                    <input
+                      type="text"
+                      value={p.floatingOrderLabel ?? "Giao tận nơi"}
+                      onChange={(e) => updatePayload({ floatingOrderLabel: e.target.value })}
+                      placeholder="VD: Giao tận nơi"
+                      className={compactInput}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                      Kiểu hiển thị
+                    </label>
+                    <select
+                      value={p.floatingOrderStyle || "pill"}
+                      onChange={(e) =>
+                        updatePayload({
+                          floatingOrderStyle: e.target.value as "pill" | "circle",
+                        })
+                      }
+                      className={compactInput}
+                    >
+                      <option value="pill">Viên thuốc (Icon + Chữ)</option>
+                      <option value="circle">Nút tròn (Chỉ Icon)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                    Link Web Order
+                  </label>
+                  <input
+                    type="url"
+                    value={p.floatingOrderUrl || ""}
+                    onChange={(e) => updatePayload({ floatingOrderUrl: e.target.value })}
+                    placeholder="https://order.ipos.vn/?pos_parent=GIOCF&source=DEFAULT"
+                    className={`${compactInput} font-mono text-[11px]`}
+                  />
+                </div>
+
+                <div className="grid grid-cols-3 gap-2">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                      Vị trí
+                    </label>
+                    <select
+                      value={p.floatingOrderPosition || "bottom-left"}
+                      onChange={(e) =>
+                        updatePayload({
+                          floatingOrderPosition: e.target.value as "bottom-left" | "bottom-right",
+                        })
+                      }
+                      className={compactInput}
+                    >
+                      <option value="bottom-left">Góc dưới trái</option>
+                      <option value="bottom-right">Góc dưới phải</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                      Màu nền
+                    </label>
+                    <input
+                      type="color"
+                      value={p.floatingOrderBgColor || "#eaa137"}
+                      onChange={(e) => updatePayload({ floatingOrderBgColor: e.target.value })}
+                      className="h-8 w-full rounded-lg border border-input bg-background px-1 cursor-pointer"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                      Màu chữ/icon
+                    </label>
+                    <input
+                      type="color"
+                      value={p.floatingOrderTextColor || "#111111"}
+                      onChange={(e) => updatePayload({ floatingOrderTextColor: e.target.value })}
+                      className="h-8 w-full rounded-lg border border-input bg-background px-1 cursor-pointer"
+                    />
+                  </div>
+                </div>
+
+                <MediaPickerField
+                  label="Ảnh icon giao hàng tuỳ chọn (để trống dùng icon xe giao hàng mặc định)"
+                  mediaUrl={p.floatingOrderIconUrl || null}
+                  aspectHint="circle"
+                  availableMedia={availableMedia}
+                  onMediaAdded={onMediaAdded}
+                  onChange={(_mId, mUrl) =>
+                    updatePayload({ floatingOrderIconUrl: mUrl || "" })
+                  }
+                />
+              </div>
+            )}
+          </div>
+
           <div className="pt-2 border-t border-border/50">
             <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
               Mã neo mục lục (Anchor ID — tuỳ chọn)

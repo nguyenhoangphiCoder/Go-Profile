@@ -340,6 +340,15 @@ export interface ProductGridBlockPayload {
   categoryImages?: Record<string, string>;
   categories?: string[];
   items?: ProductGridItem[];
+  /** Nút nổi "Giao tận nơi" chạy theo màn hình trên trang Menu, trỏ tới Web Order. */
+  floatingOrderEnabled?: boolean;
+  floatingOrderLabel?: string;
+  floatingOrderUrl?: string;
+  floatingOrderStyle?: "pill" | "circle";
+  floatingOrderPosition?: "bottom-left" | "bottom-right";
+  floatingOrderBgColor?: string;
+  floatingOrderTextColor?: string;
+  floatingOrderIconUrl?: string;
 }
 
 /** Style riêng của từng khối, lưu trong `payload.blockStyle` (mọi giá trị đều thuộc whitelist). */

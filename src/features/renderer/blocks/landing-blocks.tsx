@@ -429,6 +429,100 @@ export function PricingTableBlock({ block, ctx }: BlockRenderProps) {
   );
 }
 
+/** SVG icon xe máy giao hàng (giao tận nơi) sắc nét, nhẹ 0KB. */
+function DeliveryScooterIcon({ className = "w-5 h-5" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <circle cx="5.5" cy="17.5" r="2.5" />
+      <circle cx="18.5" cy="17.5" r="2.5" />
+      <path d="M8 17.5h7.5L14 10h3.5l2 5" />
+      <path d="M12 10H6.5L5 14h9" />
+      <path d="M5 9.5h4.5V7H5z" />
+      <path d="M15.5 7h2.5l1 3" />
+    </svg>
+  );
+}
+
+/** Nút nổi "Giao tận nơi" chạy theo màn hình trên trang Menu, đổ về Web Order của Gờ. */
+function FloatingDeliveryOrderButton({
+  payload,
+  isPublic,
+}: {
+  payload: ProductGridBlockPayload;
+  isPublic: boolean;
+}) {
+  if (!payload.floatingOrderEnabled) return null;
+  const href = payload.floatingOrderUrl?.trim() || "";
+  if (!isSafeHref(href)) return null;
+
+  const label = payload.floatingOrderLabel?.trim() || "Giao tận nơi";
+  const style = payload.floatingOrderStyle || "pill";
+  const position = payload.floatingOrderPosition || "bottom-left";
+  const bg = isSafeColor(payload.floatingOrderBgColor) ? payload.floatingOrderBgColor! : "#eaa137";
+  const fg = isSafeColor(payload.floatingOrderTextColor) ? payload.floatingOrderTextColor! : "#111111";
+  const iconSrc = payload.floatingOrderIconUrl?.trim()
+    ? getOptimizedMediaUrl(payload.floatingOrderIconUrl, 256, 80)
+    : "";
+
+  const posClass = isPublic
+    ? position === "bottom-right"
+      ? "fixed bottom-40 right-5 z-40"
+      : "fixed bottom-5 left-5 z-40"
+    : position === "bottom-right"
+      ? "sticky bottom-4 ml-auto mr-4 z-20 w-fit"
+      : "sticky bottom-4 ml-4 z-20 w-fit";
+
+  return (
+    <div data-edit-section="floating-order" className={posClass}>
+      <a
+        href={isPublic ? href : undefined}
+        onClick={isPublic ? undefined : (e) => e.preventDefault()}
+        target={isPublic ? "_blank" : undefined}
+        rel={isPublic ? "noopener noreferrer" : undefined}
+        aria-label={label}
+        title={label}
+        style={{ backgroundColor: bg, color: fg }}
+        className={`group relative inline-flex items-center justify-center font-bold shadow-[0_10px_28px_-6px_rgba(0,0,0,0.42)] ring-2 ring-white/80 transition-transform duration-200 hover:scale-105 active:scale-95 ${
+          style === "circle"
+            ? "h-14 w-14 rounded-full"
+            : "gap-2.5 rounded-full px-4 py-3 sm:px-5 text-xs sm:text-sm tracking-wide"
+        }`}
+      >
+        <span
+          aria-hidden="true"
+          style={{ backgroundColor: bg }}
+          className="pointer-events-none absolute inset-0 -z-10 rounded-full opacity-35 animate-ping [animation-duration:2.6s]"
+        />
+        {iconSrc ? (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img
+            src={iconSrc}
+            alt=""
+            className={`${style === "circle" ? "h-8 w-8" : "h-6 w-6"} rounded-full object-cover shrink-0`}
+          />
+        ) : (
+          <DeliveryScooterIcon className={style === "circle" ? "h-6 w-6" : "h-5 w-5 shrink-0"} />
+        )}
+        {style === "pill" && (
+          <>
+            <span className="whitespace-nowrap">{label}</span>
+            <ArrowUpRight className="h-4 w-4 shrink-0 opacity-80 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </>
+        )}
+      </a>
+    </div>
+  );
+}
+
 /** 6. Lưới sản phẩm / Menu có lọc nhóm (Product Grid & Menu Board) */
 function renderMenuPrice(raw?: string) {
   const txt = (raw || "").trim();
@@ -637,6 +731,7 @@ export function ProductGridBlock({ block, ctx }: BlockRenderProps) {
             })}
           </div>
         </div>
+        <FloatingDeliveryOrderButton payload={p} isPublic={isPublic} />
       </section>
     );
   }
@@ -809,6 +904,7 @@ export function ProductGridBlock({ block, ctx }: BlockRenderProps) {
           );
         })}
       </div>
+      <FloatingDeliveryOrderButton payload={p} isPublic={isPublic} />
     </section>
   );
 }
