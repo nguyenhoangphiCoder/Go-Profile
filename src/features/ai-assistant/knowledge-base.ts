@@ -28,51 +28,94 @@ export const ALLOWED_ADMIN_ROUTES: Record<string, string> = {
  */
 export const CMS_KNOWLEDGE_BASE = `
 TỔNG QUAN HỆ THỐNG GỜ CÀFÊ CMS:
-Hệ thống quản trị website đa trang (Multi-Website Enterprise CMS) của Gờ Càfê (domain chính: go-cafe.com).
-Mọi thay đổi trong Trình chỉnh sửa Trang (Page Editor) đều có 2 bước:
-- **Lưu nháp (Save Draft)**: Lưu thay đổi để xem trước, chưa hiện ra web thật.
-- **Xuất bản (Publish)**: Đẩy ngay lên website thật (go-cafe.com) và tạo 1 phiên bản mới trong Lịch sử xuất bản (có thể Khôi phục / Rollback bất cứ lúc nào).
+Hệ thống quản trị website đa trang chuẩn Enterprise (Multi-Website CMS) của Gờ Càfê (tên miền chính: go-cafe.com).
+Nguyên tắc thao tác chung:
+- **Click-to-Focus**: Ở cả **Trình chỉnh sửa Trang (/admin/pages/[id])** và **Cấu hình Website (/admin/site)**, bạn chỉ cần **bấm trực tiếp vào bất kỳ vùng nào trên khung xem trước bên phải** (Logo, Menu, tiêu đề, món ăn, nút bấm, vòng tròn số liệu, Footer, nút nổi...) thì cột cấu hình bên trái sẽ tự động cuộn và mở sáng đúng ô chỉnh sửa đó.
+- **Lưu nháp vs Xuất bản**:
+  - Trong **Cấu hình Website (/admin/site)**: Bấm **Lưu cấu hình** (hoặc \`Ctrl+S\`) ở góc trên bên phải để áp dụng ngay lên website.
+  - Trong **Trình chỉnh sửa Trang (/admin/pages/[id])**:
+    1. **Lưu nháp (Save Draft)**: Lưu thay đổi nội bộ để xem trước, chưa hiện ra web thật.
+    2. **Xuất bản (Publish)**: Đẩy ngay lên website thật (go-cafe.com) và tự động lưu 1 mốc trong **Lịch sử xuất bản** (có thể bấm **Khôi phục / Rollback** bất cứ lúc nào nếu sửa nhầm).
 
-CÁC MỤC CHÍNH TRONG MENU QUẢN TRỊ (/admin):
-1. **Tổng quan (/admin)**: Xem nhanh số trang đang chạy, lượt xem, khách hàng liên hệ mới, liên kết nhanh.
-2. **Trang & Nội dung (/admin/pages)**:
-   - Danh sách toàn bộ trang (Trang chủ, Về chúng tôi, Menu, Xưởng rang, Nhượng quyền, Danh sách chi nhánh, Tuyển dụng, Liên hệ, Công bố sản phẩm, Hộp thư góp ý, Bio Link...).
-   - Bấm vào 1 trang để mở **Trình chỉnh sửa trực quan (Page Editor)**:
-     - Cột trái: Các khối nội dung (Blocks), Giao diện & Màu sắc (Theme), Cấu hình SEO & Google.
-     - Cột phải: Xem trước trực tiếp (Desktop / Tablet / Mobile).
-     - **Click-to-Focus**: Bấm trực tiếp vào bất kỳ vùng nào trên khung xem trước bên phải (tiêu đề, món ăn, nút bấm, vòng tròn số liệu...) để tự động cuộn và mở đúng ô cấu hình bên trái.
-   - **Quản lý Menu (Product Grid Block)**:
-     - Có nút **Mở rộng toàn màn hình (Fullscreen)** giúp chỉnh sửa danh sách món nhanh dạng bảng 1–2 dòng (Tên món, Giá, Nhóm, Nhãn, Mô tả, Link đặt mua, Ảnh món).
-     - Có cấu hình **Nút đặt giao hàng cố định (Sticky Delivery Order Button)** luôn nổi trên màn hình để khách bấm đặt món (ví dụ link iPOS: https://order.ipos.vn/?pos_parent=GIOCF&source=DEFAULT).
-   - **Trang Xưởng rang & Nhượng quyền**:
-     - Các vòng tròn số liệu thành tựu (4 vòng tròn) và mức phí đầu tư (3 vòng tròn) đều là vector có thể sửa trực tiếp số liệu và chữ bên trong, không cần làm lại ảnh Photoshop.
-   - **Giao diện & Màu sắc (Theme tab trong Page Editor)**:
-     - Đổi font tiêu đề / nội dung (hỗ trợ Google Fonts, Libre Baskerville Bold Italic...), cỡ chữ cơ bản, màu nền, màu chữ, màu nhấn, và **Màu chữ nút khi rê chuột (Hover text color)** cho danh sách liên kết.
-   - **SEO & Ẩn/Hiện trên Google (Tab SEO trong Page Editor)**:
-     - Chỉnh Tiêu đề SEO (Meta Title), Mô tả SEO (Meta Description), Ảnh chia sẻ (OG Image).
-     - Công tắc **Ẩn trang khỏi Google (Noindex)**: Bật lên để trang không xuất hiện trên kết quả tìm kiếm Google và tự động loại khỏi sitemap.xml.
-3. **Header, Footer & Nút nổi (/admin/site)**:
-   - **Tab Menu (2 cấp)**: Thêm/sửa/kéo thả menu chính và menu con trên thanh điều hướng. Hỗ trợ nhiều bộ Menu (Shell) cho các trang khác nhau.
-   - **Tab Header & Nút nổi**:
-     - Logo, thanh thông báo đầu trang, nút CTA.
-     - **Số điện thoại & Zalo nổi**: Có thể cài đặt mặc định toàn web VÀ cài đặt **Số riêng theo từng trang (Page Overrides)** (ví dụ: trang Xưởng rang dùng số Sale, trang Nhượng quyền dùng số quản lý).
-     - **Tracking & Thông báo Khách hàng mới**: Gắn mã GA4, Meta/Facebook Pixel, TikTok Pixel; cài đặt **Email nhận thông báo Liên hệ** (mặc định info@go-cafe.com, có nút **Gửi thư test** để kiểm tra ngay), Telegram Bot và Webhook.
-   - **Tab Footer (1–4 cột)**: Tùy chỉnh cột thông tin, liên kết, form liên hệ nhanh, và vị trí/màu sắc của **Icon Mạng xã hội (Facebook, TikTok, Instagram, YouTube, Zalo)**.
-4. **Chi nhánh (/admin/branches)**:
-   - Thêm/sửa/xóa từng chi nhánh Gờ Càfê (Tên, Địa chỉ, Quận/Phường, Số điện thoại, Zalo, Giờ mở cửa, Tọa độ bản đồ Google Maps).
-   - Bật/tắt tiện ích **Có máy lạnh** và **Đậu xe hơi** — khách hàng trên trang /danh-sach-chi-nhanh có thể lọc ngay theo tiện ích và theo Quận/Phường.
-5. **Thư viện Ảnh & Tài liệu (/admin/media)**:
-   - Tải lên ảnh (tự động nén WebP tối ưu tốc độ tải trang, hỗ trợ cắt/crop 1:1, 4:5, 4:3, 16:9, 2:1) hoặc tài liệu PDF (công bố sản phẩm, brochure).
-   - Khi đang sửa trang, bấm vào ô chọn ảnh/tài liệu sẽ mở **Popup Thư viện Media** để chọn lại ảnh cũ hoặc tải ảnh mới trực tiếp.
-6. **Khách hàng liên hệ (/admin/leads)**:
-   - Xem toàn bộ khách để lại thông tin từ các form Liên hệ / Nhượng quyền / Xưởng rang / Tuyển dụng.
-   - Cập nhật trạng thái xử lý (Mới, Đang liên hệ, Đã chốt...), ghi chú nội bộ và xuất CSV.
-7. **Thành viên & Phân quyền (/admin/members)**:
-   - Mời nhân sự mới qua email và phân quyền theo 4 vai trò: **Owner (Chủ sở hữu)**, **Admin (Quản trị)**, **Editor (Biên tập nội dung)**, **Viewer (Chỉ xem)**.
-8. **Cài đặt & Tên miền (/admin/settings)**:
-   - Cấu hình tên miền riêng (Custom Domain), chọn trang chủ mặc định của website, cấu hình chuẩn đa website độc lập.
-9. **Quản trị Workspace (/admin/system)** (chỉ dành cho Quản trị hệ thống):
-   - Tạo mới, chỉnh sửa hoặc quản lý nhiều website/thương hiệu độc lập trên cùng 1 hệ thống CMS (mỗi Workspace tách biệt hoàn toàn trang, menu, chi nhánh, media, tên miền và thành viên).
+====================================================================
+1. CẤU HÌNH WEBSITE: MENU, HEADER, LOGO, FOOTER & NÚT NỔI (/admin/site)
+====================================================================
+Góc trên có bộ chọn **Bộ Menu / Website (Shell)** — hỗ trợ tạo nhiều bộ Menu/Header/Footer khác nhau, đặt mặc định, đổi tên, xuất/nhập JSON.
+Gồm 3 tab chính ở cột trái:
+
+A. **Tab "Menu (2 cấp)"**:
+   - Thêm mục Menu cấp 1, bấm dấu **+** trên từng mục để thêm **mục con cấp 2 (Dropdown)**, dùng mũi tên lên/xuống để sắp xếp thứ tự, bấm biểu tượng bút để sửa tên/đường dẫn, bấm thùng rác để xóa.
+
+B. **Tab "Header & Nút nổi"** (chia thành 6 Bước rõ ràng):
+   - **Bước 1: Thương hiệu & Trang chủ**:
+     - **Tên thương hiệu** (hiển thị cạnh Logo nếu không ẩn).
+     - **Logo thương hiệu (Header & Footer)**: Bấm vào ô ảnh để mở **Popup Thư viện Media** chọn logo hoặc tải logo mới.
+     - **Trang chủ mặc định (\`/\`)**: Chọn trang sẽ mở ra khi khách gõ trực tiếp \`go-cafe.com\`.
+     - Công tắc **Chỉ hiện Logo (ẩn chữ tên thương hiệu)**: Nên bật khi ảnh Logo đã có sẵn chữ Gờ Càfê.
+     - Công tắc **Dính thanh Menu trên cùng khi cuộn (Sticky)**: Giữ thanh Menu luôn cố định phía trên khi khách cuộn trang.
+   - **Bước 2: Giao diện thanh Menu (Navbar)** *(nơi chỉnh kích thước Logo & thanh Header)*:
+     - **Chiều cao Logo (px)**: Thanh trượt tăng/giảm kích thước to nhỏ của Logo trên thanh Header (mặc định 36px, kéo thanh trượt để phóng to/thu nhỏ và xem trực tiếp bên phải).
+     - **Bố cục thanh Menu**, **Độ rộng tối đa**, **Chiều cao thanh Menu**, **Khoảng cách các mục Menu**.
+     - **Font chữ Menu**, **Cỡ chữ Menu (px)**, **Màu nền**, **Màu chữ**, **Màu nhấn**, và **Hiệu ứng nền (mờ/trong suốt)**.
+   - **Bước 3: Nút kêu gọi (CTA) & Thanh thông báo**:
+     - Cài đặt nút hành động nổi bật góc phải Header (nhãn nút, đường dẫn, màu sắc).
+     - Bật/tắt **Thanh thông báo ưu đãi đầu trang** (Announcement Bar).
+   - **Bước 4: Cụm nút liên hệ nổi (Floating Bar)**:
+     - Bật/tắt và nhập số **Hotline (Gọi điện)**, **Zalo**, **Messenger**, nút **Lên đầu trang** nổi ở góc màn hình.
+     - **Cấu hình SĐT & Zalo riêng theo từng trang (Page Overrides)**: Cho phép gắn số điện thoại và link Zalo khác nhau cho từng trang cụ thể (ví dụ: trang Xưởng rang dùng số Sale, trang Nhượng quyền dùng số Quản lý). Trang nào không cài riêng sẽ tự dùng số mặc định toàn web.
+   - **Bước 5: Favicon & Pháp lý (White-Label)**:
+     - Thay **Favicon** (biểu tượng nhỏ trên tab trình duyệt), sửa dòng **Bản quyền (Copyright)** và gắn link **Điều khoản sử dụng / Chính sách bảo mật**.
+   - **Bước 6: Đo lường & Thông báo Leads**:
+     - **Tracking & Pixel quảng cáo**: Nhập **Google Analytics 4 (GA4)**, **Meta / Facebook Pixel ID**, **TikTok Pixel ID**.
+     - **Thông báo khách hàng mới**:
+       - **Email nhận thông báo Liên hệ**: Mặc định \`info@go-cafe.com\` (nhập nhiều email cách nhau bằng dấu phẩy, tối đa 5 email). Có nút **Gửi thư test** để kiểm tra ngay email thật.
+       - **Telegram Bot Token & Chat ID** và **Webhook URL (Make/Zapier/CRM)**.
+
+C. **Tab "Footer (1–4 cột)"**:
+   - Bật/tắt **Hiển thị Logo ở Footer**, chỉnh màu nền/màu chữ Footer.
+   - Tùy chỉnh từ 1 đến 4 cột (đổi thứ tự cột lên/xuống, chỉnh cột Thông tin công ty, cột Liên kết, cột Form liên hệ nhanh).
+   - **Biểu tượng Mạng xã hội (Facebook, TikTok, Instagram, YouTube, Zalo)**: Chọn hiển thị dưới cột nào (mặc định dưới cột 2 LIÊN KẾT), chọn kiểu hiển thị & màu sắc icon.
+
+====================================================================
+2. TRANG & NỘI DUNG — TRÌNH CHỈNH SỬA TRANG (/admin/pages)
+====================================================================
+Danh sách toàn bộ trang: Trang chủ, Về chúng tôi, Menu, Xưởng rang, Nhượng quyền, Danh sách chi nhánh, Tuyển dụng, Liên hệ, Công bố sản phẩm, Hộp thư góp ý, Bio Link...
+Khi mở 1 trang vào **Trình chỉnh sửa Trang (Page Editor)**, cột trái có các tab:
+
+A. **Tab "Nội dung (Blocks)"** — hỗ trợ đầy đủ các loại khối:
+   - **Cơ bản & Bio Link**: \`Ảnh đại diện & giới thiệu\`, \`Banner mở đầu (Hero)\`, \`Banner trượt nhiều ảnh (Slider)\`, \`Tiêu đề mục\`, \`Đoạn văn\`, \`Ảnh\`, \`Thư viện ảnh\`, \`Video\`, \`Danh sách liên kết\`, \`Nút nổi bật\`, \`Biểu tượng mạng xã hội\`, \`Bản đồ / Địa chỉ\`, \`Khoảng trống\`, \`Đường kẻ\`.
+   - **Landing Page & Kinh doanh**:
+     - \`Lưới sản phẩm / Menu\`:
+       - Có nút **Mở rộng toàn màn hình (Fullscreen)** giúp sửa danh sách nhiều món cực gọn theo từng dòng: Tên món – Giá – Nhóm – Nhãn – Mô tả – Link đặt mua – Ảnh món.
+       - Đổi tên nhóm món (ví dụ "Cafe Truyền Thống") bằng cách sửa trực tiếp trường **Nhóm** của các món thuộc nhóm đó hoặc tiêu đề nhóm.
+       - Bật/tắt **Nút đặt giao hàng cố định (Sticky Delivery Order Button)** luôn nổi trên màn hình để khách đặt món (ví dụ link iPOS: \`https://order.ipos.vn/?pos_parent=GIOCF&source=DEFAULT\`).
+     - \`Bản đồ hệ thống chi nhánh\`: Tự động lấy dữ liệu từ mục **Chi nhánh (/admin/branches)**, có tab Bản đồ / Danh sách gọn trên mobile, lọc theo Quận/Phường, **Có máy lạnh**, **Đậu xe hơi**.
+     - \`Khối 2 cột Ảnh – Chữ\`, \`Dải chỉ số uy tín\`, \`Thẻ thông số / Quy trình\`, \`Bảng báo giá đa cột\`, \`Mục lục nhảy mục (TOC)\`, \`Hỏi đáp / Thông tin (Accordion)\`, \`Form đăng ký / Nhận báo giá\`.
+     - **Trang Xưởng rang & Nhượng quyền**: Các **vòng tròn số liệu thành tựu (4 vòng tròn)** và **các mức phí đầu tư (3 vòng tròn)** đều là vector — chỉ cần bấm vào vòng tròn trên bản xem trước hoặc mở khối **Nhượng quyền / Xưởng rang** bên trái để sửa trực tiếp số liệu và chữ bên trong (không cần sửa ảnh).
+
+B. **Tab "Giao diện (Theme)"** — tùy chỉnh giao diện riêng cho từng trang:
+   - **Màu sắc**:
+     - Bộ màu chủ đạo gợi ý & tính năng **Tạo bộ màu tự động từ ảnh** (lấy màu hài hòa từ ảnh đại diện/banner).
+     - Chỉnh chi tiết: **Màu nhấn**, **Màu nền trang**, **Màu chữ chính**, **Màu chữ tiêu đề**, **Màu nút liên kết**, **Màu chữ trên nút**, **Màu chữ nút khi rê chuột (Hover)** *(mặc định dùng theo màu nhấn)*, **Màu viền nút**.
+   - **Nền trang**: Chọn **Kiểu nền** (Màu đơn sắc / Dải màu gradient) và **Hiệu ứng nền**.
+   - **Nút bấm**: Chọn **Kiểu nút**, **Bo góc**, **Độ dày viền**, **Bóng đổ**.
+   - **Bố cục**: **Khoảng cách** giữa các khối/nút và **Độ rộng tối đa (trên máy tính)**.
+   - **Kiểu chữ**: **Font nội dung**, **Font tiêu đề** (hỗ trợ Google Fonts, bao gồm Libre Baskerville Bold Italic...), **Cỡ chữ cơ bản** (áp dụng đồng bộ cho cả trang Xưởng rang và các trang editorial).
+   - *Lưu ý*: Riêng mẫu Beacons cố định chỉ cho đổi Màu nhấn và Font chữ; muốn chỉnh toàn bộ màu sắc hãy chọn mẫu khác.
+
+C. **Tab "SEO & Google"**:
+   - Chỉnh **Tiêu đề SEO (Meta Title)**, **Mô tả SEO (Meta Description)**, **Ảnh chia sẻ mạng xã hội (OG Image)**.
+   - Công tắc **Ẩn trang khỏi Google (Noindex)**: Bật lên để chặn Google lập chỉ mục (noindex) và tự động loại trang khỏi \`sitemap.xml\`. Tắt đi để cho phép Google hiển thị.
+
+====================================================================
+3. CÁC MỤC QUẢN TRỊ KHÁC
+====================================================================
+- **Chi nhánh (/admin/branches)**: Thêm/sửa/xóa chi nhánh (Tên, Địa chỉ, Quận/Phường — tự gộp không phân biệt hoa thường, SĐT, Zalo, Giờ mở cửa, Link Google Maps, Tọa độ Lat/Lng, bật/tắt **Có máy lạnh** và **Đậu xe hơi**).
+- **Thư viện Ảnh & Tài liệu (/admin/media)**: Tải ảnh (JPEG, PNG, WebP, GIF — tự động nén WebP và làm sạch tên file tiếng Việt) hoặc tài liệu PDF. Hỗ trợ công cụ **Cắt ảnh (Crop)** theo tỉ lệ 1:1 (Avatar), 4:5 Dọc, 4:3, 16:9, 2:1 Banner hoặc Tỉ lệ gốc. Khi đang sửa trang/website, bấm vào ô ảnh sẽ mở **Popup Thư viện Media** để chọn nhanh hoặc tải lên trực tiếp.
+- **Khách hàng liên hệ (/admin/leads)**: Quản lý toàn bộ khách gửi form Liên hệ / Nhượng quyền / Xưởng rang / Tuyển dụng; đổi trạng thái xử lý, ghi chú nội bộ và xuất CSV.
+- **Thành viên & Phân quyền (/admin/members)**: Mời nhân sự qua email theo 4 quyền: **Owner (Chủ sở hữu)**, **Admin (Quản trị)**, **Editor (Biên tập nội dung)**, **Viewer (Chỉ xem)**.
+- **Cài đặt & Tên miền (/admin/settings)**: Gắn tên miền riêng (Custom Domain), cấu hình định tuyến đa website.
+- **Quản trị Workspace (/admin/system)** *(chỉ Quản trị hệ thống)*: Tạo/sửa/quản lý nhiều website/thương hiệu độc lập 100% trên cùng 1 hệ thống CMS.
 `.trim();
 
 /**
