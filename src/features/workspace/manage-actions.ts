@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createSupabaseAdminClient } from "@/lib/supabase/privileged";
-import { clientEnv } from "@/lib/env.client";
+import { resolveSiteOrigin } from "@/lib/site-origin";
+import { sendWorkspaceInviteEmail } from "@/lib/email-mailer";
 import type { Database, Json } from "@/types/database.generated";
 import { logPlatformAudit } from "./audit";
 import { listAllAuthUsers } from "./auth-users-helper";
@@ -24,6 +25,7 @@ import {
   FORBIDDEN_ERROR,
   GO_CAFE_WORKSPACE_ID,
   PLAN_PRESETS,
+  ROLE_LABELS,
   type WorkspacePlan,
   type WorkspaceRole,
 } from "./types";
@@ -74,8 +76,68 @@ async function saveAndSendInvitation(
     return { success: false, error: "Không lưu được lời mời." };
   }
 
+  const siteOrigin = resolveSiteOrigin();
+  const redirectTo = `${siteOrigin}/auth/accept-invite`;
+  const hasCustomSmtp = Boolean(process.env.SMTP_USER?.trim() && process.env.SMTP_PASS?.trim());
+
+  if (hasCustomSmtp) {
+    const { data: wsRow } = await db
+      .from("workspaces")
+      .select("name")
+      .eq("id", workspaceId)
+      .maybeSingle();
+    const workspaceName = wsRow?.name || "Gờ Càfê";
+    const roleLabel = ROLE_LABELS[role] || role;
+
+    const { data: linkData, error: linkError } = await db.auth.admin.generateLink({
+      type: "invite",
+      email,
+      options: { redirectTo },
+    });
+
+    if (linkError) {
+      if (/already|registered|exists/i.test(linkError.message)) {
+        const mailRes = await sendWorkspaceInviteEmail({
+          toEmail: email,
+          workspaceName,
+          roleLabel,
+          inviteLink: `${siteOrigin}/login`,
+          isExistingUser: true,
+        });
+        return {
+          success: true,
+          message: mailRes.sent
+            ? `${email} đã có tài khoản — đã gửi email thông báo mời đăng nhập vào ${workspaceName}.`
+            : `${email} đã có tài khoản: họ sẽ tự vào workspace ở lần đăng nhập kế tiếp.`,
+        };
+      }
+      console.error("Sinh link mời lỗi:", linkError);
+      return {
+        success: true,
+        message: `Đã lưu lời mời nhưng chưa tạo được link mời (${linkError.message}).`,
+      };
+    }
+
+    const actionLink = linkData?.properties?.action_link;
+    if (actionLink) {
+      const mailRes = await sendWorkspaceInviteEmail({
+        toEmail: email,
+        workspaceName,
+        roleLabel,
+        inviteLink: actionLink,
+      });
+      if (mailRes.sent) {
+        return { success: true, message: `Đã gửi email mời tới ${email}.` };
+      }
+      return {
+        success: true,
+        message: `Đã lưu lời mời nhưng gửi email gặp lỗi (${mailRes.error || "SMTP"}).`,
+      };
+    }
+  }
+
   const { error: sendError } = await db.auth.admin.inviteUserByEmail(email, {
-    redirectTo: `${clientEnv.NEXT_PUBLIC_SITE_URL.replace(/\/+$/, "")}/auth/accept-invite`,
+    redirectTo,
   });
   if (sendError) {
     if (/already|registered|exists/i.test(sendError.message)) {
