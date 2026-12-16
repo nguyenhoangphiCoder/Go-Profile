@@ -208,6 +208,8 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
   const [search, setSearch] = useState("");
   const [district, setDistrict] = useState("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [onlyAc, setOnlyAc] = useState(false);
+  const [onlyCarParking, setOnlyCarParking] = useState(false);
   const [mobileView, setMobileView] = useState<"map" | "list">("map");
   const [stickyTabTop, setStickyTabTop] = useState(0);
 
@@ -250,15 +252,32 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
     return Array.from(set).sort((a, b) => a.localeCompare(b, "vi"));
   }, [allBranches]);
 
-  const filtered = useMemo(() => {
+  const baseFiltered = useMemo(() => {
     const q = normalizeViSearch(search);
-    const list = allBranches.filter((b) => {
+    return allBranches.filter((b) => {
       if (district !== "all" && b.district.trim() !== district) return false;
       if (!q) return true;
       const hay = normalizeViSearch(
         `${b.name} ${b.address} ${b.district} ${b.city} ${b.phone || ""}`
       );
       return hay.includes(q);
+    });
+  }, [allBranches, district, search]);
+
+  const acCount = useMemo(
+    () => baseFiltered.filter((b) => b.has_ac === true).length,
+    [baseFiltered]
+  );
+  const carParkingCount = useMemo(
+    () => baseFiltered.filter((b) => b.has_car_parking === true).length,
+    [baseFiltered]
+  );
+
+  const filtered = useMemo(() => {
+    const list = baseFiltered.filter((b) => {
+      if (onlyAc && b.has_ac !== true) return false;
+      if (onlyCarParking && b.has_car_parking !== true) return false;
+      return true;
     });
     if (!userPos) return list;
     return [...list].sort((a, b) => {
@@ -272,7 +291,7 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
           : Number.POSITIVE_INFINITY;
       return da - db;
     });
-  }, [allBranches, search, district, userPos]);
+  }, [baseFiltered, onlyAc, onlyCarParking, userPos]);
 
   const routeTargetBranch = useMemo(
     () => (routeTargetId ? allBranches.find((b) => b.id === routeTargetId) || null : null),
@@ -758,6 +777,53 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
               ))}
             </div>
           ))}
+
+        {/* Bộ lọc tiện ích quán: Có máy lạnh / Có đậu xe hơi */}
+        <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+          <button
+            type="button"
+            onClick={() => setOnlyAc((v) => !v)}
+            aria-pressed={onlyAc}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-semibold border transition-colors cursor-pointer ${
+              isClassic ? "rounded-none" : "rounded-full"
+            } ${
+              onlyAc
+                ? "bg-sky-700 text-white border-sky-700 shadow-2xs"
+                : "bg-white text-zinc-700 border-zinc-300 hover:border-sky-600 hover:text-sky-700"
+            }`}
+          >
+            <Snowflake className="w-3.5 h-3.5 shrink-0" />
+            <span>Có máy lạnh ({acCount})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setOnlyCarParking((v) => !v)}
+            aria-pressed={onlyCarParking}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-semibold border transition-colors cursor-pointer ${
+              isClassic ? "rounded-none" : "rounded-full"
+            } ${
+              onlyCarParking
+                ? "bg-emerald-700 text-white border-emerald-700 shadow-2xs"
+                : "bg-white text-zinc-700 border-zinc-300 hover:border-emerald-600 hover:text-emerald-700"
+            }`}
+          >
+            <Car className="w-3.5 h-3.5 shrink-0" />
+            <span>Đậu xe hơi ({carParkingCount})</span>
+          </button>
+          {(onlyAc || onlyCarParking) && (
+            <button
+              type="button"
+              onClick={() => {
+                setOnlyAc(false);
+                setOnlyCarParking(false);
+              }}
+              className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-zinc-500 hover:text-zinc-900 underline underline-offset-2 cursor-pointer"
+            >
+              <X className="w-3 h-3" />
+              Xoá lọc
+            </button>
+          )}
+        </div>
       </div>
     );
   };
@@ -781,6 +847,18 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
               ? "Thêm danh sách quán tại mục Hệ thống chi nhánh (/admin/branches)."
               : emptyResultHint}
           </p>
+          {(onlyAc || onlyCarParking) && (
+            <button
+              type="button"
+              onClick={() => {
+                setOnlyAc(false);
+                setOnlyCarParking(false);
+              }}
+              className="mt-2 inline-flex items-center gap-1 px-3 py-1.5 text-[11px] font-semibold bg-[#111111] text-white hover:opacity-90 cursor-pointer"
+            >
+              Bỏ bộ lọc tiện ích
+            </button>
+          )}
         </div>
       ) : (
         filtered.map((b) => {
