@@ -65,7 +65,8 @@ export function RoasteryEditorialView({ payload }: { payload: PricingTableBlockP
       id={payload.anchorId || undefined}
       className="w-full"
       style={{
-        fontFamily: "var(--font-montserrat), var(--font-be-vietnam-pro), sans-serif",
+        fontFamily: "var(--gp-font-body, var(--font-montserrat), var(--font-be-vietnam-pro), sans-serif)",
+        fontSize: "var(--gp-base-size, 15px)",
         backgroundColor: pageBgColor,
         ["--re-accent" as string]: accentColor,
       }}
@@ -82,7 +83,7 @@ export function RoasteryEditorialView({ payload }: { payload: PricingTableBlockP
           className="relative px-6 @min-[40rem]:px-14 @min-[56rem]:px-20 pt-12 @min-[48rem]:pt-16 pb-24 @min-[48rem]:pb-36 bg-cover bg-center"
           style={bg1 ? { backgroundImage: `url(${bg1})` } : undefined}
         >
-          <div className="relative z-10 space-y-6 text-[18px] @min-[40rem]:text-[22px] @min-[56rem]:text-[27px] leading-[1.58] font-light text-white">
+          <div className="relative z-10 space-y-5 text-[1.05em] @min-[40rem]:text-[1.15em] @min-[56rem]:text-[1.28em] leading-[1.6] font-light text-white">
             {introParagraphs.map((para, idx) => (
               <p key={idx}>{renderHighlightedText(para)}</p>
             ))}
@@ -126,7 +127,7 @@ export function RoasteryEditorialView({ payload }: { payload: PricingTableBlockP
                   return (
                     <div key={idx} className="flex flex-col items-center justify-center space-y-1.5">
                       {st.topLabel && (
-                        <div className="text-[22px] @min-[48rem]:text-[28px] font-bold uppercase tracking-[0.04em] text-[var(--re-accent)] leading-none">
+                        <div className="text-[1.25em] @min-[48rem]:text-[1.5em] font-bold uppercase tracking-[0.04em] text-[var(--re-accent)] leading-none">
                           {st.topLabel}
                         </div>
                       )}
@@ -140,7 +141,7 @@ export function RoasteryEditorialView({ payload }: { payload: PricingTableBlockP
                       )}
                       {st.highlight && (
                         <div
-                          className={`text-[19px] @min-[48rem]:text-[23px] font-bold uppercase leading-tight ${
+                          className={`text-[1.1em] @min-[48rem]:text-[1.3em] font-bold uppercase leading-tight ${
                             st.highlightGold === false ? "text-white" : "text-[var(--re-accent)]"
                           }`}
                         >
@@ -149,9 +150,9 @@ export function RoasteryEditorialView({ payload }: { payload: PricingTableBlockP
                       )}
                       {st.subLabel && (
                         <div
-                          className={`text-[14px] @min-[48rem]:text-[17px] font-bold uppercase leading-tight ${
+                          className={`text-[0.9em] @min-[48rem]:text-[1.05em] font-bold uppercase leading-tight ${
                             st.subLabelGold
-                              ? "text-[var(--re-accent)] text-[20px] @min-[48rem]:text-[24px]"
+                              ? "text-[var(--re-accent)] text-[1.15em] @min-[48rem]:text-[1.35em]"
                               : "text-white"
                           }`}
                         >
@@ -183,14 +184,14 @@ export function RoasteryEditorialView({ payload }: { payload: PricingTableBlockP
                   <div className="hidden @min-[36rem]:block flex-1 h-[2px] bg-white/90" />
                   <div className="text-center px-3">
                     <p
-                      className="text-[22px] @min-[48rem]:text-[28px] font-bold uppercase tracking-[0.06em] text-white leading-tight"
-                      style={{ fontFamily: "var(--font-josefin-sans), sans-serif" }}
+                      className="text-[1.25em] @min-[48rem]:text-[1.55em] font-bold uppercase tracking-[0.06em] text-white leading-tight"
+                      style={{ fontFamily: "var(--gp-font-heading, var(--font-josefin-sans), sans-serif)" }}
                     >
                       {ed.philosophyTitleLine1 || "CÀ PHÊ CỦA GỜ"}
                     </p>
                     <p
-                      className="text-[22px] @min-[48rem]:text-[28px] font-bold uppercase tracking-[0.06em] text-white leading-tight mt-0.5"
-                      style={{ fontFamily: "var(--font-josefin-sans), sans-serif" }}
+                      className="text-[1.25em] @min-[48rem]:text-[1.55em] font-bold uppercase tracking-[0.06em] text-white leading-tight mt-0.5"
+                      style={{ fontFamily: "var(--gp-font-heading, var(--font-josefin-sans), sans-serif)" }}
                     >
                       {ed.philosophyTitleLine2 || "ĐƯỢC TẠO THÀNH TỪ:"}
                     </p>
@@ -199,7 +200,7 @@ export function RoasteryEditorialView({ payload }: { payload: PricingTableBlockP
                 </div>
 
                 {/* Khung 3 cạnh trái - đáy - phải */}
-                <div className="border-x-2 border-b-2 border-white/90 pt-12 pb-10 px-6 @min-[48rem]:px-12 space-y-3.5 text-[15px] @min-[48rem]:text-[18px] leading-[1.7] font-light text-white">
+                <div className="border-x-2 border-b-2 border-white/90 pt-12 pb-10 px-6 @min-[48rem]:px-12 space-y-3.5 text-[0.95em] @min-[48rem]:text-[1.1em] leading-[1.7] font-light text-white">
                   {philosophyParagraphs.map((para, idx) => (
                     <p key={idx}>{renderHighlightedText(para)}</p>
                   ))}
@@ -211,24 +212,24 @@ export function RoasteryEditorialView({ payload }: { payload: PricingTableBlockP
             {showPricing && (
             <div id="bang-bao-gia" data-edit-section="pricing" className="scroll-mt-24">
               <div className="text-center mb-7">
-                <h2 className="text-[30px] @min-[48rem]:text-[40px] font-bold uppercase tracking-[0.04em] text-[var(--re-accent)]">
+                <h2 className="text-[1.65em] @min-[48rem]:text-[2.1em] font-bold uppercase tracking-[0.04em] text-[var(--re-accent)]">
                   {payload.title || "BẢNG BÁO GIÁ"}
                 </h2>
                 {payload.effectiveNote?.trim() && (
-                  <div className="inline-block mt-2.5 px-7 py-1.5 rounded-full bg-white text-[#111111] text-[13px] @min-[48rem]:text-[16px] font-bold italic">
+                  <div className="inline-block mt-2.5 px-7 py-1.5 rounded-full bg-white text-[#111111] text-[0.85em] @min-[48rem]:text-[1em] font-bold italic">
                     {payload.effectiveNote}
                   </div>
                 )}
               </div>
 
-              <p className="text-[11px] text-[var(--re-accent)] text-right mb-1.5 @min-[48rem]:hidden">
+              <p className="text-[0.75em] text-[var(--re-accent)] text-right mb-1.5 @min-[48rem]:hidden">
                 {ed.mobileSwipeHint || "Vuốt phải xem bảng giá →"}
               </p>
 
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse min-w-[680px] text-left">
                   <thead>
-                    <tr className="border-t border-b border-white/85 text-[var(--re-accent)] text-[15px] @min-[48rem]:text-[20px] font-bold uppercase">
+                    <tr className="border-t border-b border-white/85 text-[var(--re-accent)] text-[0.92em] @min-[48rem]:text-[1.15em] font-bold uppercase">
                       <th className="py-4 px-3 @min-[48rem]:px-5 border-r border-dashed border-white/60 w-[24%]">
                         {ed.colCoffeeLabel || "LOẠI CÀ PHÊ"}
                       </th>
@@ -254,22 +255,22 @@ export function RoasteryEditorialView({ payload }: { payload: PricingTableBlockP
                         className="border-b border-white/30 text-white hover:bg-white/5 transition-colors"
                       >
                         <td className="py-5 px-3 @min-[48rem]:px-5 align-middle border-r border-dashed border-white/60">
-                          <div className="text-[14px] @min-[48rem]:text-[16px] font-bold uppercase leading-snug text-white">
+                          <div className="text-[0.92em] @min-[48rem]:text-[1em] font-bold uppercase leading-snug text-white">
                             {row.name}
                           </div>
                           {row.subtitle?.trim() && (
-                            <div className="text-[11px] @min-[48rem]:text-[13px] font-bold uppercase leading-snug text-white/95 mt-0.5">
+                            <div className="text-[0.75em] @min-[48rem]:text-[0.85em] font-bold uppercase leading-snug text-white/95 mt-0.5">
                               ({row.subtitle.replace(/^\(|\)$/g, "")})
                             </div>
                           )}
                         </td>
-                        <td className="py-5 px-3 @min-[48rem]:px-5 align-middle border-r border-dashed border-white/60 text-[13px] @min-[48rem]:text-[15px] leading-[1.65] font-light text-white/95">
+                        <td className="py-5 px-3 @min-[48rem]:px-5 align-middle border-r border-dashed border-white/60 text-[0.88em] @min-[48rem]:text-[0.96em] leading-[1.65] font-light text-white/95">
                           {row.description}
                         </td>
                         {columns.map((_, cIdx) => (
                           <td
                             key={cIdx}
-                            className={`py-5 px-2 @min-[48rem]:px-4 text-center align-middle whitespace-nowrap text-[14px] @min-[48rem]:text-[17px] font-bold tabular-nums text-white ${
+                            className={`py-5 px-2 @min-[48rem]:px-4 text-center align-middle whitespace-nowrap text-[0.92em] @min-[48rem]:text-[1.05em] font-bold tabular-nums text-white ${
                               cIdx < columns.length - 1
                                 ? "border-r border-dashed border-white/60"
                                 : ""
@@ -329,12 +330,12 @@ export function RoasteryEditorialView({ payload }: { payload: PricingTableBlockP
             {/* CAM KẾT */}
             {showCommitments && (
             <div data-edit-section="commitments">
-              <h2 className="text-[30px] @min-[48rem]:text-[40px] font-bold uppercase tracking-[0.04em] text-[var(--re-accent)] mb-6">
+              <h2 className="text-[1.65em] @min-[48rem]:text-[2.1em] font-bold uppercase tracking-[0.04em] text-[var(--re-accent)] mb-6">
                 {ed.commitmentsTitle || "CAM KẾT"}
               </h2>
 
               {openCommitments.length > 0 && (
-                <ul className="space-y-3.5 text-[16px] @min-[40rem]:text-[20px] @min-[56rem]:text-[23px] leading-[1.6] font-light text-white">
+                <ul className="space-y-3.5 text-[1em] @min-[40rem]:text-[1.12em] @min-[56rem]:text-[1.22em] leading-[1.6] font-light text-white">
                   {openCommitments.map((item, idx) => (
                     <li key={idx}>– {renderHighlightedText(item)}</li>
                   ))}
@@ -342,7 +343,7 @@ export function RoasteryEditorialView({ payload }: { payload: PricingTableBlockP
               )}
 
               {boxedCommitments.length > 0 && (
-                <div className="mt-8 max-w-[760px] rounded-[25px] border border-white/65 bg-black/20 px-7 @min-[48rem]:px-10 py-7 space-y-3 text-[16px] @min-[40rem]:text-[19px] @min-[56rem]:text-[22px] leading-[1.6] font-light text-white">
+                <div className="mt-8 max-w-[760px] rounded-[25px] border border-white/65 bg-black/20 px-7 @min-[48rem]:px-10 py-7 space-y-3 text-[0.98em] @min-[40rem]:text-[1.08em] @min-[56rem]:text-[1.18em] leading-[1.6] font-light text-white">
                   {boxedCommitments.map((item, idx) => (
                     <p key={idx}>– {renderHighlightedText(item)}</p>
                   ))}
@@ -382,10 +383,10 @@ export function RoasteryEditorialView({ payload }: { payload: PricingTableBlockP
             {/* QUYỀN LỢI KHÁCH HÀNG */}
             {showBenefits && benefitLines.length > 0 && (
               <div data-edit-section="commitments" className="pt-6 @min-[48rem]:pl-[36%] space-y-3">
-                <h2 className="text-[24px] @min-[48rem]:text-[34px] font-bold uppercase tracking-[0.04em] text-[var(--re-accent)]">
+                <h2 className="text-[1.4em] @min-[48rem]:text-[1.85em] font-bold uppercase tracking-[0.04em] text-[var(--re-accent)]">
                   {ed.benefitsTitle || "QUYỀN LỢI KHÁCH HÀNG"}
                 </h2>
-                <div className="space-y-1.5 text-[15px] @min-[48rem]:text-[19px] leading-[1.7] font-light text-white">
+                <div className="space-y-1.5 text-[0.95em] @min-[48rem]:text-[1.1em] leading-[1.7] font-light text-white">
                   {benefitLines.map((line, idx) => (
                     <p key={idx}>{renderHighlightedText(line)}</p>
                   ))}
