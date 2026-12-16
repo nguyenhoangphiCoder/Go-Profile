@@ -41,15 +41,20 @@ function parseRecipientList(raw?: string | null): string[] {
 export async function sendLeadNotificationEmail(
   payload: LeadEmailPayload,
   notifyEmails?: string
-): Promise<boolean> {
+): Promise<{ sent: boolean; error?: string; recipients?: string[] }> {
   const smtpUser = process.env.SMTP_USER?.trim();
-  const smtpPass = process.env.SMTP_PASS?.trim();
+  const smtpPass = process.env.SMTP_PASS?.replace(/\s+/g, "").trim();
   if (!smtpUser || !smtpPass) {
-    return false;
+    return {
+      sent: false,
+      error: "Chưa cấu hình biến môi trường SMTP_USER hoặc SMTP_PASS trên server.",
+    };
   }
 
   const recipients = parseRecipientList(notifyEmails);
-  if (recipients.length === 0) return false;
+  if (recipients.length === 0) {
+    return { sent: false, error: "Chưa có địa chỉ email nhận hợp lệ." };
+  }
 
   const smtpHost = process.env.SMTP_HOST?.trim() || "smtp.gmail.com";
   const smtpPort = Number(process.env.SMTP_PORT || 465);
@@ -163,9 +168,10 @@ export async function sendLeadNotificationEmail(
       text,
       html,
     });
-    return true;
+    return { sent: true, recipients };
   } catch (err) {
-    console.error("Không gửi được email thông báo Lead:", err);
-    return false;
+    const msg = err instanceof Error ? err.message : String(err);
+    console.error("Không gửi được email thông báo Lead:", msg);
+    return { sent: false, error: msg };
   }
 }

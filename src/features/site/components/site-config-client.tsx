@@ -89,6 +89,7 @@ import {
   renameSiteShellAction,
   reorderNavItemsAction,
   saveSiteSettingsAction,
+  sendTestLeadEmailAction,
   setDefaultSiteShellAction,
   updateNavItemAction,
 } from "../actions";
@@ -265,6 +266,7 @@ export function SiteConfigClient({ initialData }: SiteConfigClientProps) {
   const [leadNotifyEmails, setLeadNotifyEmails] = useState(
     initialData.settings.headerConfig.leadNotifications?.notifyEmails || "info@go-cafe.com"
   );
+  const [testingEmail, setTestingEmail] = useState(false);
   const [telegramBotToken, setTelegramBotToken] = useState(
     initialData.settings.headerConfig.leadNotifications?.telegramBotToken || ""
   );
@@ -3521,14 +3523,36 @@ export function SiteConfigClient({ initialData }: SiteConfigClientProps) {
                         <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
                           Email nhận thông báo Liên hệ (mặc định info@go-cafe.com)
                         </label>
-                        <input
-                          type="text"
-                          value={leadNotifyEmails}
-                          disabled={!canEdit}
-                          onChange={(e) => setLeadNotifyEmails(e.target.value)}
-                          placeholder="info@go-cafe.com"
-                          className="w-full px-3 py-2 text-xs font-mono rounded-xl border border-input bg-background"
-                        />
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="text"
+                            value={leadNotifyEmails}
+                            disabled={!canEdit}
+                            onChange={(e) => setLeadNotifyEmails(e.target.value)}
+                            placeholder="info@go-cafe.com"
+                            className="flex-1 min-w-0 px-3 py-2 text-xs font-mono rounded-xl border border-input bg-background"
+                          />
+                          <button
+                            type="button"
+                            disabled={!canEdit || testingEmail}
+                            onClick={async () => {
+                              setTestingEmail(true);
+                              try {
+                                const res = await sendTestLeadEmailAction(leadNotifyEmails);
+                                if (res.success) {
+                                  toast.success(res.message || "Đã gửi email test thành công!");
+                                } else {
+                                  toast.error(res.error || "Không gửi được email test");
+                                }
+                              } finally {
+                                setTestingEmail(false);
+                              }
+                            }}
+                            className="shrink-0 px-3 py-2 rounded-xl border border-input bg-background hover:bg-muted text-xs font-semibold disabled:opacity-50 cursor-pointer"
+                          >
+                            {testingEmail ? "Đang gửi..." : "Gửi thư test"}
+                          </button>
+                        </div>
                         <p className="text-[10px] text-muted-foreground mt-1">
                           Có thể nhập nhiều email cách nhau bằng dấu phẩy (tối đa 5 email). Cần gắn{" "}
                           <code>SMTP_USER</code> &amp; <code>SMTP_PASS</code> (App Password Google

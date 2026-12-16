@@ -3,6 +3,7 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import { PUBLIC_PAGES_TAG } from "@/features/public/queries";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { sendLeadNotificationEmail } from "@/lib/email-mailer";
 import type { Json } from "@/types/database.generated";
 import { getWorkspaceForAction } from "@/features/workspace/context";
 import {
@@ -478,4 +479,30 @@ export async function createPageAndLinkNavAction(input: CreatePageForNavInput) {
 
   revalidatePath("/admin/pages");
   return { success: true, pageId, navItemId: navRes.id };
+}
+
+/** Gửi 1 email kiểm tra kết nối SMTP ngay từ màn hình Cấu hình Website (không lưu vào bảng leads). */
+export async function sendTestLeadEmailAction(notifyEmails?: string) {
+  const ctx = await getWorkspaceForAction("editor");
+  if (!ctx) return { success: false, error: FORBIDDEN_ERROR };
+
+  const res = await sendLeadNotificationEmail(
+    {
+      formName: "Kiểm tra gửi Email (Admin Test)",
+      fullName: ctx.user.email || "Quản trị viên Gờ Café",
+      phone: "0345750007",
+      email: ctx.user.email || undefined,
+      note: "Đây là email kiểm tra kết nối Google Workspace SMTP từ trang Cấu hình Website.",
+      pageSlug: "trang-chu",
+    },
+    notifyEmails
+  );
+
+  if (!res.sent) {
+    return { success: false, error: res.error || "Không gửi được email kiểm tra." };
+  }
+  return {
+    success: true,
+    message: `Đã gửi email test thành công tới ${(res.recipients || []).join(", ")}!`,
+  };
 }
