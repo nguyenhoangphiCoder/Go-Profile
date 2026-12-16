@@ -992,7 +992,7 @@ export function ProductGridEditor({
                       Vị trí
                     </label>
                     <select
-                      value={p.floatingOrderPosition || "bottom-left"}
+                      value={p.floatingOrderPosition || "bottom-right"}
                       onChange={(e) =>
                         updatePayload({
                           floatingOrderPosition: e.target.value as "bottom-left" | "bottom-right",

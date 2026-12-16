@@ -466,7 +466,7 @@ function FloatingDeliveryOrderButton({
 
   const label = payload.floatingOrderLabel?.trim() || "Giao tận nơi";
   const style = payload.floatingOrderStyle || "pill";
-  const position = payload.floatingOrderPosition || "bottom-left";
+  const position = payload.floatingOrderPosition || "bottom-right";
   const bg = isSafeColor(payload.floatingOrderBgColor) ? payload.floatingOrderBgColor! : "#eaa137";
   const fg = isSafeColor(payload.floatingOrderTextColor) ? payload.floatingOrderTextColor! : "#111111";
   const iconSrc = payload.floatingOrderIconUrl?.trim()
@@ -475,7 +475,7 @@ function FloatingDeliveryOrderButton({
 
   const posClass = isPublic
     ? position === "bottom-right"
-      ? "fixed bottom-40 right-5 z-40"
+      ? "fixed bottom-24 right-5 z-40"
       : "fixed bottom-5 left-5 z-40"
     : position === "bottom-right"
       ? "sticky bottom-4 ml-auto mr-4 z-20 w-fit"
