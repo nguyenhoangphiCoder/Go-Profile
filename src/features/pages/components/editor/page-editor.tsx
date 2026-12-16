@@ -12,6 +12,7 @@ import {
 } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { resolveDisplayDomain } from "@/lib/site-origin";
 import {
   ArrowLeft,
   Save,
@@ -1581,7 +1582,7 @@ export function PageEditor({ initialData, isNew = false }: PageEditorProps) {
                     </label>
                     <div className="flex items-center rounded-xl border border-input bg-background overflow-hidden focus-within:ring-2 focus-within:ring-primary/30">
                       <span className="px-3 py-2 text-xs text-muted-foreground bg-muted/40 font-mono border-r border-border/60 shrink-0">
-                        gocafe.me/
+                        {resolveDisplayDomain()}/
                       </span>
                       <input
                         type="text"

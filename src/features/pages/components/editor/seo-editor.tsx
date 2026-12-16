@@ -5,6 +5,7 @@ import { Globe, Share2, Sparkles } from "lucide-react";
 import type { PageKind, PageSeoConfig } from "../../types";
 import { MediaPickerField } from "@/components/admin/media-picker-field";
 import { Select } from "@/components/ui/select";
+import { resolveDisplayDomain } from "@/lib/site-origin";
 
 interface SeoEditorProps {
   pageKind?: PageKind;
@@ -40,6 +41,8 @@ export function SeoEditor({
   const showFooterBadge = seo.showFooterBadge !== false;
   const footerBadgeText = seo.footerBadgeText || "";
   const showSiteShell = seo.showSiteShell !== false;
+  const allowGoogleIndex = seo.noIndex !== true;
+  const displayDomain = resolveDisplayDomain();
 
   return (
     <div className="space-y-6">
@@ -104,6 +107,43 @@ export function SeoEditor({
           )}
         </div>
       )}
+      {/* Công tắc Bật/Tắt hiển thị trên Google (Index / Noindex) */}
+      <div className="p-4 rounded-2xl border border-border bg-card space-y-2">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <h3 className="text-xs font-bold text-foreground">
+              Hiển thị trên tìm kiếm Google (SEO Index)
+            </h3>
+            <p className="text-[11px] text-muted-foreground mt-0.5">
+              Bật để Google lập chỉ mục và đưa trang vào <code>sitemap.xml</code>. Tắt nếu muốn ẩn
+              trang phụ khỏi kết quả tìm kiếm &amp; Sitelinks Google.
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            disabled={!canEdit}
+            aria-checked={allowGoogleIndex}
+            onClick={() => onChange({ ...seo, noIndex: allowGoogleIndex })}
+            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors cursor-pointer disabled:opacity-50 ${
+              allowGoogleIndex ? "bg-primary" : "bg-muted-foreground/30"
+            }`}
+          >
+            <span
+              className={`inline-block h-4 w-4 transform rounded-full bg-background shadow-xs transition-transform ${
+                allowGoogleIndex ? "translate-x-6" : "translate-x-1"
+              }`}
+            />
+          </button>
+        </div>
+        {!allowGoogleIndex && (
+          <p className="text-[11px] font-medium text-amber-700 dark:text-amber-400 bg-amber-500/10 border border-amber-500/25 rounded-lg px-2.5 py-1.5">
+            Trang này đang đặt <code>noindex</code> — vẫn truy cập bình thường bằng đường link, nhưng
+            sẽ tự ẩn khỏi <code>sitemap.xml</code> và kết quả Google sau khi xuất bản.
+          </p>
+        )}
+      </div>
+
       {/* Nhãn chân trang (Footer Tag) */}
       <div className="p-4 rounded-2xl border border-border bg-card space-y-3">
         <div className="flex items-center justify-between gap-3">
@@ -256,11 +296,16 @@ export function SeoEditor({
 
         {/* Google Search Snippet Simulation */}
         <div className="p-4 rounded-2xl border border-border/80 bg-white dark:bg-slate-900 space-y-1.5 shadow-xs">
-          <div className="flex items-center gap-2 text-[11px] text-slate-600 dark:text-slate-400">
-            <Globe className="w-3.5 h-3.5 text-blue-500" />
-            <span className="font-medium">gocafe.me</span>
-            <span>›</span>
-            <span>profile</span>
+          <div className="flex items-center justify-between gap-2 text-[11px] text-slate-600 dark:text-slate-400">
+            <div className="flex items-center gap-2 min-w-0">
+              <Globe className="w-3.5 h-3.5 text-blue-500 shrink-0" />
+              <span className="font-medium truncate">{displayDomain}</span>
+            </div>
+            {!allowGoogleIndex && (
+              <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-400 text-[10px] font-semibold shrink-0">
+                Đang ẩn khỏi Google
+              </span>
+            )}
           </div>
           <div className="text-sm font-semibold text-blue-700 dark:text-blue-400 hover:underline cursor-pointer truncate">
             {metaTitle || "Gờ Cafe - Cà phê chuẩn gu"}
@@ -295,7 +340,7 @@ export function SeoEditor({
           )}
           <div className="p-3 bg-card border-t border-border/40 space-y-1">
             <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground block">
-              GOCAFE.ME
+              {displayDomain.toUpperCase()}
             </span>
             <div className="text-xs font-bold text-foreground truncate">
               {metaTitle || "Gờ Cafe - Cà phê chuẩn gu"}

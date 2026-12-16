@@ -92,6 +92,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title,
     description,
     alternates: { canonical: canonicalUrl },
+    robots: page.seo?.noIndex ? { index: false, follow: false } : undefined,
     icons: faviconUrl ? { icon: faviconUrl } : undefined,
     openGraph: {
       title,

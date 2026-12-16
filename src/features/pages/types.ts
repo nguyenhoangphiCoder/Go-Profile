@@ -558,6 +558,8 @@ export interface PageSeoConfig {
   footerBadgeText?: string;
   /** Riêng Landing Page: bật/tắt thanh Menu & Footer dùng chung của Website (mặc định true). */
   showSiteShell?: boolean;
+  /** Khi bật true: gắn thẻ noindex và ẩn trang khỏi sitemap.xml (không cho Google lập chỉ mục). */
+  noIndex?: boolean;
 }
 
 export interface PageListItem {

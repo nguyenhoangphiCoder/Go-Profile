@@ -5,6 +5,7 @@ import { PageRenderer } from "@/features/renderer/page-renderer";
 import { LandingShell, type SitePreviewSection } from "@/features/renderer/landing-shell";
 import type { PreviewFocusHint } from "@/features/renderer/types";
 import { fromEditorBlocks } from "@/features/renderer/adapters";
+import { resolveDisplayDomain } from "@/lib/site-origin";
 import type { PublicSiteShell } from "@/features/public/types";
 import type { PublicBranchItem } from "@/features/branches/types";
 import type { EditorBlockItem, PageKind, PageThemeConfig } from "../../types";
@@ -177,7 +178,8 @@ export const LivePreview = memo(function LivePreview({
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/80" />
               </div>
               <div className="flex-1 bg-slate-950/60 rounded-md px-3 py-1 text-center font-mono text-[10px] text-slate-400 truncate">
-                https://gocafe.me/{title.toLowerCase().replace(/[^a-z0-9]/g, "") || "profile"} (
+                https://{resolveDisplayDomain()}/
+                {currentSlug || title.toLowerCase().replace(/[^a-z0-9]/g, "") || "profile"} (
                 {frameWidth}px)
               </div>
             </div>

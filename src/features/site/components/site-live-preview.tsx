@@ -3,6 +3,7 @@
 import { memo, useEffect, useRef, useState } from "react";
 import { GripVertical, RotateCcw } from "lucide-react";
 import { LandingShell, type SitePreviewSection } from "@/features/renderer/landing-shell";
+import { resolveDisplayDomain } from "@/lib/site-origin";
 import type { PublicSiteShell } from "@/features/public/types";
 
 export type SitePreviewDevice = "mobile" | "tablet" | "desktop";
@@ -278,7 +279,7 @@ export const SiteLivePreview = memo(function SiteLivePreview({
                     <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/80" />
                   </div>
                   <div className="flex-1 bg-slate-950/60 rounded-md px-3 py-1 text-center font-mono text-[10px] text-slate-400 truncate">
-                    https://gocafe.me/{previewUrlSlug} ({frameWidth}px)
+                    https://{resolveDisplayDomain()}/{previewUrlSlug} ({frameWidth}px)
                   </div>
                 </div>
               )}

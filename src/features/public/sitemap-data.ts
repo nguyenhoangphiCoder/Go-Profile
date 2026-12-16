@@ -51,7 +51,7 @@ export async function getPublishedPages(
 
   const { data: pages, error } = await db
     .from("pages")
-    .select("id, updated_at, page_kind")
+    .select("id, updated_at, page_kind, published_revision_id")
     .in("workspace_id", targetWorkspaceIds)
     .eq("status", "published")
     .is("archived_at", null)
@@ -62,17 +62,40 @@ export async function getPublishedPages(
     return [];
   }
 
+  // Lọc bỏ các trang đã bật `seo.noIndex = true` khỏi sitemap.xml
+  const revIds = pages
+    .map((p) => p.published_revision_id)
+    .filter((id): id is string => Boolean(id));
+  const noIndexRevIds = new Set<string>();
+  if (revIds.length > 0) {
+    const { data: revRows } = await db
+      .from("page_revisions")
+      .select("id, seo")
+      .in("id", revIds);
+    for (const r of revRows ?? []) {
+      const seoObj = (r.seo || {}) as { noIndex?: boolean };
+      if (seoObj.noIndex === true) {
+        noIndexRevIds.add(r.id);
+      }
+    }
+  }
+
+  const indexablePages = pages.filter(
+    (p) => !p.published_revision_id || !noIndexRevIds.has(p.published_revision_id)
+  );
+  if (indexablePages.length === 0) return [];
+
   const { data: slugs } = await db
     .from("page_slugs")
     .select("page_id, slug")
     .eq("is_current", true)
     .in(
       "page_id",
-      pages.map((p) => p.id)
+      indexablePages.map((p) => p.id)
     );
 
   const slugByPage = new Map((slugs ?? []).map((s) => [s.page_id, s.slug]));
-  return pages
+  return indexablePages
     .map((p) => ({
       slug: slugByPage.get(p.id),
       updatedAt: p.updated_at,

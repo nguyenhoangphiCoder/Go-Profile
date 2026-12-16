@@ -169,6 +169,7 @@ export const saveDraftSchema = z.object({
       showFooterBadge: z.boolean().optional(),
       footerBadgeText: z.string().trim().max(60).optional().nullable(),
       showSiteShell: z.boolean().optional(),
+      noIndex: z.boolean().optional(),
     })
     .default({}),
   blocks: z.array(blockSchema).max(200, "Một trang tối đa 200 khối nội dung"),

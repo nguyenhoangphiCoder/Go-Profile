@@ -55,3 +55,14 @@ export function resolveRequestOrigin(
 
   return resolveSiteOrigin();
 }
+
+/**
+ * Trả về tên miền hiển thị gọn (không protocol, không dấu `/` cuối — VD: `go-cafe.com`)
+ * cho các nhãn tiền tố Slug, khung mô phỏng SEO Google/Facebook và thanh địa chỉ Live Preview.
+ * Dùng được an toàn trên cả Server & Client Component (không gây hydration mismatch).
+ */
+export function resolveDisplayDomain(): string {
+  const raw = (clientEnv.NEXT_PUBLIC_SITE_URL || "").trim();
+  const normalized = normalizeDomainHost(raw);
+  return normalized || "go-cafe.com";
+}
