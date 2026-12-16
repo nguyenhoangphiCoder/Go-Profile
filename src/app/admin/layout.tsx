@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getWorkspaceContext } from "@/features/workspace/context";
 import { ToastProvider } from "@/components/ui/toast";
+import { AiGuideWidget } from "@/components/admin/ai-guide-widget";
 
 export const instant = false;
 
@@ -19,6 +20,7 @@ export default async function AdminRootLayout({ children }: { children: React.Re
       >
         {children}
       </div>
+      <AiGuideWidget workspaceName={ctx.workspace?.name ?? "Gờ Càfê"} />
     </ToastProvider>
   );
 }
