@@ -17,7 +17,11 @@ import {
 } from "lucide-react";
 import { Select } from "@/components/ui/select";
 import { MediaPickerField } from "@/components/admin/media-picker-field";
-import type { ProductGridBlockPayload, ProductGridItem } from "../../types";
+import type {
+  EditorialBannerSlide,
+  ProductGridBlockPayload,
+  ProductGridItem,
+} from "../../types";
 import type { PreviewFocusTarget } from "@/features/renderer/types";
 import { resolveMediaUrl } from "@/features/renderer/media";
 
@@ -62,8 +66,46 @@ export function ProductGridEditor({
   const p = payload as ProductGridBlockPayload;
   const items = useMemo(() => p.items || [], [p.items]);
   const categories = useMemo(() => p.categories || [], [p.categories]);
-  const isMenuBoard = p.layout === "menu-board" || p.layout === "editorial";
+  const isEditorial = p.layout === "editorial";
+  const isMenuBoard = p.layout === "menu-board" || isEditorial;
   const showPriceL = isMenuBoard && p.showCol2 !== false;
+  const editorialSlides = useMemo<EditorialBannerSlide[]>(
+    () => (Array.isArray(p.editorialSlides) ? p.editorialSlides : []),
+    [p.editorialSlides]
+  );
+
+  const updateEditorialSlide = (idx: number, patch: Partial<EditorialBannerSlide>) => {
+    const next = editorialSlides.map((s, i) => (i === idx ? { ...s, ...patch } : s));
+    updatePayload({ editorialSlides: next });
+  };
+
+  const addEditorialSlide = () => {
+    if (editorialSlides.length >= 10) return;
+    const next: EditorialBannerSlide[] = [
+      ...editorialSlides,
+      {
+        imageUrl: "",
+        layout: "split",
+        heading: "Gờ càfê",
+        body: "",
+        footnote: "",
+      },
+    ];
+    updatePayload({ editorialSlides: next });
+  };
+
+  const removeEditorialSlide = (idx: number) => {
+    updatePayload({ editorialSlides: editorialSlides.filter((_, i) => i !== idx) });
+  };
+
+  const moveEditorialSlide = (idx: number, dir: -1 | 1) => {
+    const target = idx + dir;
+    if (target < 0 || target >= editorialSlides.length) return;
+    const next = [...editorialSlides];
+    const [moved] = next.splice(idx, 1);
+    next.splice(target, 0, moved);
+    updatePayload({ editorialSlides: next });
+  };
 
   const [tab, setTab] = useState<"items" | "settings">("items");
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -75,7 +117,11 @@ export function ProductGridEditor({
 
   if (focusTarget?.token && focusTarget.token !== lastFocusToken) {
     setLastFocusToken(focusTarget.token);
-    if (focusTarget.field === "title" || focusTarget.field === "categoryImages") {
+    if (
+      focusTarget.field === "title" ||
+      focusTarget.field === "categoryImages" ||
+      focusTarget.section === "editorial-banner"
+    ) {
       setTab("settings");
     } else if (focusTarget.field === "items") {
       setTab("items");
@@ -739,13 +785,223 @@ export function ProductGridEditor({
 
           {isMenuBoard && (
             <div className="p-3.5 rounded-xl border border-border/80 bg-muted/20 space-y-3.5">
-              <MediaPickerField
-                label="Ảnh nền tràn viền phía sau bảng Menu"
-                mediaUrl={p.backgroundImageUrl}
-                availableMedia={availableMedia}
-                onMediaAdded={onMediaAdded}
-                onChange={(_mId, mUrl) => updatePayload({ backgroundImageUrl: mUrl || "" })}
-              />
+              {!isEditorial && (
+                <MediaPickerField
+                  label="Ảnh nền tràn viền phía sau bảng Menu"
+                  mediaUrl={p.backgroundImageUrl}
+                  availableMedia={availableMedia}
+                  onMediaAdded={onMediaAdded}
+                  onChange={(_mId, mUrl) => updatePayload({ backgroundImageUrl: mUrl || "" })}
+                />
+              )}
+
+              {isEditorial && (
+                <div
+                  data-editor-section="editorial-banner"
+                  className="p-3 rounded-xl border border-border bg-background space-y-3"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <p className="text-xs font-bold text-foreground">
+                        Banner đầu trang (nhiều slide)
+                      </p>
+                      <p className="text-[11px] text-muted-foreground">
+                        Thêm, xóa, đổi ảnh &amp; nội dung từng slide hiển thị phía trên thực đơn.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={addEditorialSlide}
+                      disabled={editorialSlides.length >= 10}
+                      className="inline-flex items-center gap-1 rounded-lg bg-foreground px-2.5 py-1.5 text-[11px] font-semibold text-background hover:opacity-90 disabled:opacity-40 cursor-pointer shrink-0"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Thêm slide</span>
+                    </button>
+                  </div>
+
+                  {/* Tự động chạy & Tốc độ */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border/60">
+                    <label className="inline-flex items-center gap-2 text-xs text-foreground cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={p.editorialAutoplay !== false}
+                        onChange={(e) => updatePayload({ editorialAutoplay: e.target.checked })}
+                        className="rounded border-input accent-foreground"
+                      />
+                      <span>Tự động chuyển slide</span>
+                    </label>
+                    {p.editorialAutoplay !== false && (
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[11px] text-muted-foreground">Tốc độ:</span>
+                        <select
+                          value={String(p.editorialIntervalMs || 6500)}
+                          onChange={(e) =>
+                            updatePayload({ editorialIntervalMs: Number(e.target.value) })
+                          }
+                          className="h-7 px-2 rounded-md border border-input bg-background text-[11px]"
+                        >
+                          <option value="4000">4 giây</option>
+                          <option value="6500">6.5 giây (Mặc định)</option>
+                          <option value="10000">10 giây</option>
+                        </select>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Danh sách từng slide */}
+                  {editorialSlides.length === 0 ? (
+                    <div className="rounded-lg border border-dashed border-border p-3 text-center text-[11px] text-muted-foreground">
+                      Chưa có slide tùy chỉnh (đang dùng 3 slide mặc định). Bấm{" "}
+                      <strong>+ Thêm slide</strong> để tự cấu hình từng slide.
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      {editorialSlides.map((slide, sIdx) => {
+                        const slideLayout = slide.layout || "split";
+                        return (
+                          <div
+                            key={sIdx}
+                            className="p-3 rounded-lg border border-border/80 bg-muted/20 space-y-2.5"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-[11px] font-bold text-foreground">
+                                Slide #{sIdx + 1}
+                              </span>
+                              <div className="flex items-center gap-1">
+                                <button
+                                  type="button"
+                                  onClick={() => moveEditorialSlide(sIdx, -1)}
+                                  disabled={sIdx === 0}
+                                  title="Di chuyển lên"
+                                  className="p-1 rounded border border-border bg-background text-muted-foreground hover:text-foreground disabled:opacity-35 cursor-pointer"
+                                >
+                                  <ArrowUp className="w-3 h-3" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => moveEditorialSlide(sIdx, 1)}
+                                  disabled={sIdx === editorialSlides.length - 1}
+                                  title="Di chuyển xuống"
+                                  className="p-1 rounded border border-border bg-background text-muted-foreground hover:text-foreground disabled:opacity-35 cursor-pointer"
+                                >
+                                  <ArrowDown className="w-3 h-3" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => removeEditorialSlide(sIdx)}
+                                  title="Xóa slide"
+                                  className="p-1 rounded border border-border bg-background text-muted-foreground hover:text-destructive cursor-pointer"
+                                >
+                                  <Trash2 className="w-3 h-3" />
+                                </button>
+                              </div>
+                            </div>
+
+                            <MediaPickerField
+                              label={`Ảnh nền Slide #${sIdx + 1}`}
+                              mediaId={slide.mediaId}
+                              mediaUrl={slide.imageUrl}
+                              availableMedia={availableMedia}
+                              onMediaAdded={onMediaAdded}
+                              onChange={(mId, mUrl) =>
+                                updateEditorialSlide(sIdx, {
+                                  mediaId: mId || undefined,
+                                  imageUrl: mUrl || "",
+                                })
+                              }
+                            />
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                              <div>
+                                <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                                  Bố cục chữ trên ảnh
+                                </label>
+                                <select
+                                  value={slideLayout}
+                                  onChange={(e) =>
+                                    updateEditorialSlide(sIdx, {
+                                      layout: e.target.value as "split" | "centered" | "line",
+                                    })
+                                  }
+                                  className="w-full h-8 px-2 text-xs rounded-lg border border-input bg-background"
+                                >
+                                  <option value="split">Trái – Phải (như Slide 1)</option>
+                                  <option value="centered">Căn giữa (như Slide 2)</option>
+                                  <option value="line">Gạch ngang 2 bên (như Slide 3)</option>
+                                </select>
+                              </div>
+                              <div>
+                                <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                                  {slideLayout === "line" ? "Tiêu đề bên trái" : "Tiêu đề lớn"}
+                                </label>
+                                <input
+                                  type="text"
+                                  value={slide.heading || ""}
+                                  onChange={(e) =>
+                                    updateEditorialSlide(sIdx, { heading: e.target.value })
+                                  }
+                                  placeholder={slideLayout === "line" ? "VD: Gờ" : "VD: Gờ càfê"}
+                                  className="w-full h-8 px-2.5 text-xs rounded-lg border border-input bg-background"
+                                />
+                              </div>
+                            </div>
+
+                            {slideLayout === "line" && (
+                              <div>
+                                <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                                  Tiêu đề bên phải đường kẻ
+                                </label>
+                                <input
+                                  type="text"
+                                  value={slide.headingRight || ""}
+                                  onChange={(e) =>
+                                    updateEditorialSlide(sIdx, { headingRight: e.target.value })
+                                  }
+                                  placeholder="VD: giữ trọn vị cà phê"
+                                  className="w-full h-8 px-2.5 text-xs rounded-lg border border-input bg-background"
+                                />
+                              </div>
+                            )}
+
+                            <div>
+                              <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                                Đoạn chữ giới thiệu
+                              </label>
+                              <textarea
+                                rows={2}
+                                value={slide.body || ""}
+                                onChange={(e) =>
+                                  updateEditorialSlide(sIdx, { body: e.target.value })
+                                }
+                                placeholder="Nội dung hiển thị trên ảnh banner..."
+                                className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-input bg-background"
+                              />
+                            </div>
+
+                            {slideLayout === "split" && (
+                              <div>
+                                <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                                  Dòng nhấn phía dưới (tuỳ chọn)
+                                </label>
+                                <input
+                                  type="text"
+                                  value={slide.footnote || ""}
+                                  onChange={(e) =>
+                                    updateEditorialSlide(sIdx, { footnote: e.target.value })
+                                  }
+                                  placeholder="VD: Bạn đã cà phê sáng chưa?"
+                                  className="w-full h-8 px-2.5 text-xs rounded-lg border border-input bg-background"
+                                />
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>

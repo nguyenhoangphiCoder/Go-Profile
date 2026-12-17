@@ -355,6 +355,24 @@ export const BLOCK_PAYLOAD_SCHEMAS: Record<BlockType, z.ZodType<Record<string, u
   product_grid: styled({
     anchorId: optId,
     layout: z.enum(["grid", "menu-board", "editorial"]).nullish(),
+    editorialSlides: z
+      .array(
+        z
+          .object({
+            imageUrl: optUrl,
+            mediaId: optId,
+            layout: z.enum(["split", "centered", "line"]).nullish(),
+            heading: optText(120),
+            headingRight: optText(120),
+            body: optText(600),
+            footnote: optText(200),
+          })
+          .strict()
+      )
+      .max(10)
+      .nullish(),
+    editorialAutoplay: z.boolean().nullish(),
+    editorialIntervalMs: z.number().int().min(3000).max(15000).nullish(),
     eyebrow: optText(80),
     title: optText(200),
     subtitle: optText(600),

@@ -319,9 +319,22 @@ export interface ProductGridItem {
   buyUrl?: string;
 }
 
+export interface EditorialBannerSlide {
+  imageUrl?: string;
+  mediaId?: string;
+  layout?: "split" | "centered" | "line";
+  heading?: string;
+  headingRight?: string;
+  body?: string;
+  footnote?: string;
+}
+
 export interface ProductGridBlockPayload {
   anchorId?: string;
   layout?: "grid" | "menu-board" | "editorial";
+  editorialSlides?: EditorialBannerSlide[];
+  editorialAutoplay?: boolean;
+  editorialIntervalMs?: number;
   eyebrow?: string;
   title?: string;
   subtitle?: string;
