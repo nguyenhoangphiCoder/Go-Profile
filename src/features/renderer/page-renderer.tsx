@@ -72,7 +72,8 @@ export function PageRenderer({
       (b) =>
         (b.type === "hero_section" && Boolean((b.payload as HeroSectionBlockPayload).fullBleed)) ||
         (b.type === "product_grid" &&
-          (b.payload as ProductGridBlockPayload).layout === "menu-board") ||
+          ((b.payload as ProductGridBlockPayload).layout === "menu-board" ||
+            (b.payload as ProductGridBlockPayload).layout === "editorial")) ||
         (b.type === "pricing_table" &&
           ((b.payload as PricingTableBlockPayload).variant === "roastery-editorial" ||
             (b.payload as PricingTableBlockPayload).variant === "recruitment-board" ||

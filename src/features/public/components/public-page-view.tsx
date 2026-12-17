@@ -19,7 +19,8 @@ export function PublicPageView({ page, branches }: PublicPageViewProps) {
     (firstBlock?.type === "hero_section" &&
       Boolean((firstBlock.payload as { fullBleed?: boolean } | undefined)?.fullBleed)) ||
     (firstBlock?.type === "product_grid" &&
-      (firstBlock.payload as { layout?: string } | undefined)?.layout === "menu-board");
+      ((firstBlock.payload as { layout?: string } | undefined)?.layout === "menu-board" ||
+        (firstBlock.payload as { layout?: string } | undefined)?.layout === "editorial"));
 
   const content = (
     <PageRenderer

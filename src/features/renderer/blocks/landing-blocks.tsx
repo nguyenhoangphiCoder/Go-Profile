@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { ArrowUpRight, Sparkles } from "lucide-react";
 import type {
   InfoCardsBlockPayload,
@@ -523,6 +523,170 @@ function FloatingDeliveryOrderButton({
   );
 }
 
+/** Banner 3 slide chuẩn thiết kế Figma Menu_op2 (có 3 chấm chuyển slide, tự động chạy). */
+function EditorialMenuHeroBanner({
+  bgSrc,
+  subtitleParts,
+  isPublic,
+}: {
+  bgSrc: string;
+  subtitleParts: string[];
+  isPublic: boolean;
+}) {
+  const [activeSlide, setActiveSlide] = useState(0);
+
+  const slides = [
+    {
+      id: "slide-1",
+      img: bgSrc || "/images/menu-editorial/banner-1.png",
+      objPos: "object-[center_45%]",
+    },
+    {
+      id: "slide-2",
+      img: "/images/menu-editorial/banner-2.png",
+      objPos: "object-center",
+    },
+    {
+      id: "slide-3",
+      img: "/images/menu-editorial/banner-3.png",
+      objPos: "object-center",
+    },
+  ];
+
+  useEffect(() => {
+    if (!isPublic) return;
+    const timer = window.setInterval(() => {
+      setActiveSlide((prev) => (prev + 1) % slides.length);
+    }, 6500);
+    return () => window.clearInterval(timer);
+  }, [isPublic, slides.length]);
+
+  const mainParagraph =
+    subtitleParts[0] ||
+    "Ở đây có cà phê ngon, không gian mộc mạc, đủ để ngồi lại, nói đôi ba câu chuyện đời, hay chỉ chào nhau bằng nụ cười quen vào mỗi buổi sáng rồi bắt đầu một ngày mới.";
+  const footerQuestion = subtitleParts[1] || "Bạn đã cà phê sáng chưa?";
+
+  return (
+    <div className="relative w-full h-[520px] @min-[48rem]:h-[680px] @min-[64rem]:h-[746px] overflow-hidden bg-black">
+      {/* Background slides with crossfade */}
+      {slides.map((slide, idx) => (
+        <div
+          key={slide.id}
+          className={`absolute inset-0 transition-opacity duration-700 ${
+            idx === activeSlide ? "opacity-100" : "opacity-0 pointer-events-none"
+          }`}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={slide.img}
+            alt="Gờ càfê"
+            className={`absolute inset-0 w-full h-full object-cover ${slide.objPos}`}
+          />
+        </div>
+      ))}
+
+      {/* Subtle top scrim for transparent navbar legibility + Figma bottom gradient */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            "linear-gradient(180deg, rgba(0,0,0,0.34) 0%, rgba(0,0,0,0.06) 24%, rgba(0,0,0,0.35) 77%, rgba(0,0,0,0.98) 100%)",
+        }}
+      />
+
+      {/* Slide Content Overlay */}
+      <div className="relative z-10 h-full max-w-[1200px] mx-auto px-5 @min-[48rem]:px-8 pt-28 pb-12 @min-[48rem]:pb-16 flex flex-col justify-end">
+        {activeSlide === 0 && (
+          <div className="grid grid-cols-1 @min-[48rem]:grid-cols-[minmax(0,1fr)_auto_360px] items-end gap-6">
+            <p
+              className="text-[56px] @min-[48rem]:text-[96px] @min-[64rem]:text-[124px] italic leading-[0.95] text-white select-none"
+              style={{ fontFamily: "var(--font-source-serif-4), Georgia, serif" }}
+            >
+              Gờ càfê
+            </p>
+            <div className="hidden @min-[48rem]:block" />
+            <div
+              className="space-y-4 text-[14px] @min-[48rem]:text-[16px] font-light leading-[1.6] text-white/95 text-justify"
+              style={{ fontFamily: "var(--font-lexend-deca), sans-serif" }}
+            >
+              <p>{mainParagraph}</p>
+              <p className="text-left text-white/90 pt-1">{footerQuestion}</p>
+            </div>
+          </div>
+        )}
+
+        {activeSlide === 1 && (
+          <div className="my-auto text-center max-w-[560px] mx-auto space-y-5">
+            <p
+              className="text-[48px] @min-[48rem]:text-[64px] italic leading-[1.05] text-white select-none"
+              style={{ fontFamily: "var(--font-source-serif-4), Georgia, serif" }}
+            >
+              Gờ càfê
+            </p>
+            <p
+              className="text-[14px] @min-[48rem]:text-[16px] font-light leading-[1.65] text-white/95 text-justify"
+              style={{ fontFamily: "var(--font-lexend-deca), sans-serif" }}
+            >
+              Từng ly cà phê được làm ra bởi niềm đam mê với hương vị, sự chăm chút cho hạnh phúc
+              của khách hàng, niềm hào hứng được phục vụ và sự tỉ mỉ để đạt tới chất lượng cà phê
+              tuyệt vời nhất.
+            </p>
+          </div>
+        )}
+
+        {activeSlide === 2 && (
+          <div className="my-auto w-full max-w-[1120px] mx-auto space-y-4">
+            <div className="flex items-center gap-4 @min-[48rem]:gap-8">
+              <p
+                className="text-[44px] @min-[48rem]:text-[64px] italic leading-none text-white shrink-0"
+                style={{ fontFamily: "var(--font-source-serif-4), Georgia, serif" }}
+              >
+                Gờ
+              </p>
+              <div className="flex-1 h-[1px] bg-white/75" />
+              <p
+                className="text-[28px] @min-[48rem]:text-[48px] italic leading-none text-white shrink-0"
+                style={{ fontFamily: "var(--font-source-serif-4), Georgia, serif" }}
+              >
+                giữ trọn vị cà phê
+              </p>
+            </div>
+            <p
+              className="text-[14px] @min-[48rem]:text-[16px] font-normal text-white/90 pl-0 @min-[48rem]:pl-24"
+              style={{ fontFamily: "var(--font-lexend-deca), sans-serif" }}
+            >
+              “Chọn một ly giống buổi sáng của bạn nhất”
+            </p>
+          </div>
+        )}
+
+        {/* 3 Pagination Dots centered at bottom (chuẩn Figma Banner_button) */}
+        <div
+          className="absolute bottom-6 @min-[48rem]:bottom-10 left-1/2 -translate-x-1/2 flex items-center gap-5"
+          role="tablist"
+          aria-label="Chuyển ảnh banner"
+        >
+          {slides.map((slide, idx) => (
+            <button
+              key={slide.id}
+              type="button"
+              role="tab"
+              aria-selected={idx === activeSlide}
+              aria-label={`Banner ${idx + 1}`}
+              onClick={() => setActiveSlide(idx)}
+              className={`h-2 w-2 rounded-full transition-all cursor-pointer ${
+                idx === activeSlide
+                  ? "bg-white scale-110"
+                  : "bg-white/45 hover:bg-white/75"
+              }`}
+            />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /** 6. Lưới sản phẩm / Menu có lọc nhóm (Product Grid & Menu Board) */
 function renderMenuPrice(raw?: string) {
   const txt = (raw || "").trim();
@@ -593,44 +757,13 @@ export function ProductGridBlock({ block, ctx }: BlockRenderProps) {
         className="relative w-full scroll-mt-24 overflow-x-clip"
         style={{ backgroundColor: boardBgColor, color: boardTextColor }}
       >
-        {/* Top Hero Banner (chuẩn thiết kế Figma Menu_op2) */}
+        {/* Top Hero Banner 3-slide (chuẩn thiết kế Figma Menu_op2) */}
         {bgSrc && (
-          <div className="relative w-full h-[460px] @min-[48rem]:h-[640px] @min-[64rem]:h-[720px] overflow-hidden bg-black">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={bgSrc}
-              alt="Gờ càfê"
-              className="absolute inset-0 w-full h-full object-cover object-center"
-            />
-            <div className="absolute inset-0 bg-black/10 pointer-events-none" />
-            <div
-              className="absolute inset-0 pointer-events-none"
-              style={{
-                background:
-                  "linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.35) 76%, rgba(0,0,0,0.96) 100%)",
-              }}
-            />
-            <div className="relative z-10 h-full max-w-[1200px] mx-auto px-5 @min-[48rem]:px-8 pb-10 @min-[48rem]:pb-14 flex flex-col justify-end">
-              <div className="flex flex-col @min-[48rem]:flex-row @min-[48rem]:items-end @min-[48rem]:justify-between gap-6">
-                <p
-                  className="text-[54px] @min-[48rem]:text-[96px] @min-[64rem]:text-[120px] italic leading-[0.95] text-white select-none"
-                  style={{ fontFamily: "var(--font-source-serif-4), Georgia, serif" }}
-                >
-                  Gờ càfê
-                </p>
-                {subtitleParts.length > 0 && (
-                  <div
-                    className="max-w-[360px] space-y-4 text-[14px] @min-[48rem]:text-[16px] font-light leading-[1.6] text-white/95 text-justify"
-                    style={{ fontFamily: "var(--font-lexend-deca), sans-serif" }}
-                  >
-                    {subtitleParts.map((para, idx) => (
-                      <p key={idx}>{para}</p>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
+          <EditorialMenuHeroBanner
+            bgSrc={bgSrc}
+            subtitleParts={subtitleParts}
+            isPublic={isPublic}
+          />
         )}
 
         {/* Editorial Menu Body */}
