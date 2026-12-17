@@ -829,17 +829,17 @@ export function ProductGridBlock({ block, ctx }: BlockRenderProps) {
         />
 
         {/* Editorial Menu Body */}
-        <div className="max-w-[1200px] mx-auto px-5 @min-[48rem]:px-8 pt-12 @min-[48rem]:pt-20 pb-20 @min-[48rem]:pb-28">
+        <div className="max-w-[1060px] mx-auto px-5 @min-[48rem]:px-8 pt-10 @min-[48rem]:pt-14 pb-16 @min-[48rem]:pb-22">
           {/* Header Row: Left slogan + Center 'menu' */}
           <div
             data-edit-field="title"
-            className="grid grid-cols-1 @min-[48rem]:grid-cols-3 items-end gap-4 pb-6 @min-[48rem]:pb-8 border-b-[3px]"
+            className="grid grid-cols-1 @min-[48rem]:grid-cols-3 items-end gap-3 pb-5 @min-[48rem]:pb-6 border-b-[2.5px]"
             style={{ borderColor: accentGold }}
           >
             <div className="order-2 @min-[48rem]:order-1 text-center @min-[48rem]:text-left">
               {p.eyebrow?.trim() && (
                 <p
-                  className="text-[16px] @min-[48rem]:text-[20px] font-semibold italic leading-[1.35] whitespace-pre-line"
+                  className="text-[14px] @min-[48rem]:text-[17px] font-semibold italic leading-[1.35] whitespace-pre-line"
                   style={{
                     fontFamily: "var(--font-source-serif-4), Georgia, serif",
                     color: eyebrowColor,
@@ -851,7 +851,7 @@ export function ProductGridBlock({ block, ctx }: BlockRenderProps) {
             </div>
             <div className="order-1 @min-[48rem]:order-2 text-center">
               <h1
-                className="text-[52px] @min-[48rem]:text-[72px] font-bold italic leading-[1.02] tracking-tight"
+                className="text-[42px] @min-[48rem]:text-[58px] font-bold italic leading-[1.02] tracking-tight"
                 style={{
                   fontFamily: "var(--font-source-serif-4), Georgia, serif",
                   color: accentGold,
@@ -885,22 +885,22 @@ export function ProductGridBlock({ block, ctx }: BlockRenderProps) {
                   data-edit-section={`cat:${cat}`}
                   className={
                     catIdx === 0
-                      ? "pt-8 @min-[48rem]:pt-10 pb-8 @min-[48rem]:pb-10"
-                      : "py-8 @min-[48rem]:py-10"
+                      ? "pt-6 @min-[48rem]:pt-8 pb-6 @min-[48rem]:pb-8"
+                      : "py-6 @min-[48rem]:py-8"
                   }
                   style={{ borderColor: `${accentGold}55` }}
                 >
-                  {/* Category Header Grid: matches 1200px Figma proportions */}
-                  <div className="grid grid-cols-[minmax(0,1fr)_auto] @min-[48rem]:grid-cols-[192px_minmax(0,1fr)_110px_110px_210px] items-center gap-x-3 @min-[48rem]:gap-x-4 gap-y-3 mb-5 @min-[48rem]:mb-7">
+                  {/* Category Header Grid: compact balanced proportions */}
+                  <div className="grid grid-cols-[minmax(0,1fr)_auto] @min-[48rem]:grid-cols-[164px_minmax(0,1fr)_96px_96px_180px] items-center gap-x-3 @min-[48rem]:gap-x-4 gap-y-2.5 mb-4 @min-[48rem]:mb-5">
                     {/* Mobile combined heading */}
                     <h2
-                      className="@min-[48rem]:hidden text-[28px] font-semibold italic leading-tight"
+                      className="@min-[48rem]:hidden text-[23px] font-semibold italic leading-tight"
                       style={{ fontFamily: "var(--font-source-serif-4), Georgia, serif" }}
                     >
                       {left}
                       {sep ? (
                         <span
-                          className="mx-2 not-italic font-medium text-[24px]"
+                          className="mx-1.5 not-italic font-medium text-[20px]"
                           style={{ fontFamily: "var(--font-lexend-deca), sans-serif" }}
                         >
                           {sep}
@@ -914,14 +914,14 @@ export function ProductGridBlock({ block, ctx }: BlockRenderProps) {
                     {/* Desktop split heading col 1 */}
                     <div className="hidden @min-[48rem]:flex items-center justify-between pr-2">
                       <h2
-                        className="text-[40px] @min-[64rem]:text-[44px] font-semibold italic leading-[1.1] whitespace-nowrap"
+                        className="text-[32px] @min-[64rem]:text-[36px] font-semibold italic leading-[1.1] whitespace-nowrap"
                         style={{ fontFamily: "var(--font-source-serif-4), Georgia, serif" }}
                       >
                         {left}
                       </h2>
                       {sep && (
                         <span
-                          className="text-[36px] font-medium leading-none"
+                          className="text-[28px] font-medium leading-none"
                           style={{ fontFamily: "var(--font-lexend-deca), sans-serif" }}
                         >
                           {sep}
@@ -933,7 +933,7 @@ export function ProductGridBlock({ block, ctx }: BlockRenderProps) {
                     <div className="hidden @min-[48rem]:block">
                       {right && (
                         <span
-                          className="text-[40px] @min-[64rem]:text-[44px] font-semibold italic leading-[1.1] whitespace-nowrap"
+                          className="text-[32px] @min-[64rem]:text-[36px] font-semibold italic leading-[1.1] whitespace-nowrap"
                           style={{ fontFamily: "var(--font-source-serif-4), Georgia, serif" }}
                         >
                           {right}
@@ -942,9 +942,9 @@ export function ProductGridBlock({ block, ctx }: BlockRenderProps) {
                     </div>
 
                     {/* Mobile size pills */}
-                    <div className="@min-[48rem]:hidden flex items-center gap-2">
+                    <div className="@min-[48rem]:hidden flex items-center gap-1.5">
                       <span
-                        className="inline-flex items-center justify-center rounded-full border-[1.5px] px-3 py-0.5 text-[13px] font-normal whitespace-nowrap"
+                        className="inline-flex items-center justify-center rounded-full border-[1.5px] px-2.5 py-0.5 text-[12px] font-normal whitespace-nowrap"
                         style={{
                           borderColor: accentGold,
                           color: accentGold,
@@ -955,7 +955,7 @@ export function ProductGridBlock({ block, ctx }: BlockRenderProps) {
                       </span>
                       {catHasSizeL && (
                         <span
-                          className="inline-flex items-center justify-center rounded-full border-[1.5px] px-3 py-0.5 text-[13px] font-normal whitespace-nowrap"
+                          className="inline-flex items-center justify-center rounded-full border-[1.5px] px-2.5 py-0.5 text-[12px] font-normal whitespace-nowrap"
                           style={{
                             borderColor: accentGold,
                             color: accentGold,
@@ -970,7 +970,7 @@ export function ProductGridBlock({ block, ctx }: BlockRenderProps) {
                     {/* Desktop size M pill */}
                     <div className="hidden @min-[48rem]:flex justify-center">
                       <span
-                        className="inline-flex items-center justify-center h-[30px] min-w-[85px] rounded-full border-[1.5px] px-3 text-[18px] @min-[64rem]:text-[20px] font-normal leading-none whitespace-nowrap"
+                        className="inline-flex items-center justify-center h-[26px] min-w-[74px] rounded-full border-[1.5px] px-2.5 text-[15px] @min-[64rem]:text-[16px] font-normal leading-none whitespace-nowrap"
                         style={{
                           borderColor: accentGold,
                           color: accentGold,
@@ -985,7 +985,7 @@ export function ProductGridBlock({ block, ctx }: BlockRenderProps) {
                     <div className="hidden @min-[48rem]:flex justify-center">
                       {catHasSizeL && (
                         <span
-                          className="inline-flex items-center justify-center h-[30px] min-w-[85px] rounded-full border-[1.5px] px-3 text-[18px] @min-[64rem]:text-[20px] font-normal leading-none whitespace-nowrap"
+                          className="inline-flex items-center justify-center h-[26px] min-w-[74px] rounded-full border-[1.5px] px-2.5 text-[15px] @min-[64rem]:text-[16px] font-normal leading-none whitespace-nowrap"
                           style={{
                             borderColor: accentGold,
                             color: accentGold,
@@ -1002,9 +1002,9 @@ export function ProductGridBlock({ block, ctx }: BlockRenderProps) {
                   </div>
 
                   {/* Category Body: Rows + Right Cup Visual */}
-                  <div className="grid grid-cols-1 @min-[48rem]:grid-cols-[192px_minmax(0,1fr)_110px_110px_210px] items-center gap-x-4">
+                  <div className="grid grid-cols-1 @min-[48rem]:grid-cols-[164px_minmax(0,1fr)_96px_96px_180px] items-center gap-x-4">
                     {/* Items list spanning first 4 columns on desktop */}
-                    <div className="@min-[48rem]:col-span-4 space-y-1.5 @min-[48rem]:space-y-1">
+                    <div className="@min-[48rem]:col-span-4 space-y-1">
                       {catItems.map((it, idx) => {
                         const isBestSeller = Boolean(it.badge?.trim());
                         const safeBuy = isPublic && isSafeHref(it.buyUrl) ? it.buyUrl : undefined;
@@ -1012,7 +1012,7 @@ export function ProductGridBlock({ block, ctx }: BlockRenderProps) {
                           <div
                             key={`${it.name}-${idx}`}
                             data-edit-item={String(items.indexOf(it))}
-                            className="grid grid-cols-[20px_minmax(0,1fr)_64px_64px] @min-[48rem]:grid-cols-[192px_minmax(0,1fr)_110px_110px] items-center gap-x-2 @min-[48rem]:gap-x-4 min-h-[30px]"
+                            className="grid grid-cols-[18px_minmax(0,1fr)_58px_58px] @min-[48rem]:grid-cols-[164px_minmax(0,1fr)_96px_96px] items-center gap-x-2 @min-[48rem]:gap-x-4 min-h-[26px]"
                             style={{ fontFamily: "var(--font-lexend-deca), sans-serif" }}
                           >
                             {/* Best-seller thumbs-up icon */}
@@ -1022,9 +1022,9 @@ export function ProductGridBlock({ block, ctx }: BlockRenderProps) {
                                 <img
                                   src="/images/menu-editorial/best-seller-thumb.svg"
                                   alt="Món nổi bật"
-                                  width={20}
-                                  height={20}
-                                  className="w-4 h-4 @min-[48rem]:w-6 @min-[48rem]:h-6 object-contain"
+                                  width={18}
+                                  height={18}
+                                  className="w-3.5 h-3.5 @min-[48rem]:w-5 @min-[48rem]:h-5 object-contain"
                                 />
                               )}
                             </div>
@@ -1036,24 +1036,24 @@ export function ProductGridBlock({ block, ctx }: BlockRenderProps) {
                                   href={safeBuy}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="text-[15px] @min-[48rem]:text-[19px] @min-[64rem]:text-[20px] font-medium leading-[1.5] hover:underline"
+                                  className="text-[14px] @min-[48rem]:text-[16px] @min-[64rem]:text-[17px] font-medium leading-[1.45] hover:underline"
                                 >
                                   {it.name}
                                 </a>
                               ) : (
-                                <span className="text-[15px] @min-[48rem]:text-[19px] @min-[64rem]:text-[20px] font-medium leading-[1.5]">
+                                <span className="text-[14px] @min-[48rem]:text-[16px] @min-[64rem]:text-[17px] font-medium leading-[1.45]">
                                   {it.name}
                                 </span>
                               )}
                             </div>
 
                             {/* Price Size M */}
-                            <div className="text-right @min-[48rem]:text-center text-[15px] @min-[48rem]:text-[19px] @min-[64rem]:text-[20px] font-medium leading-[1.5] tabular-nums">
+                            <div className="text-right @min-[48rem]:text-center text-[14px] @min-[48rem]:text-[16px] @min-[64rem]:text-[17px] font-medium leading-[1.45] tabular-nums">
                               {renderMenuPrice(it.price)}
                             </div>
 
                             {/* Price Size L */}
-                            <div className="text-right @min-[48rem]:text-center text-[15px] @min-[48rem]:text-[19px] @min-[64rem]:text-[20px] font-medium leading-[1.5] tabular-nums">
+                            <div className="text-right @min-[48rem]:text-center text-[14px] @min-[48rem]:text-[16px] @min-[64rem]:text-[17px] font-medium leading-[1.45] tabular-nums">
                               {catHasSizeL ? renderMenuPrice(it.priceL) : null}
                             </div>
                           </div>
@@ -1063,14 +1063,14 @@ export function ProductGridBlock({ block, ctx }: BlockRenderProps) {
 
                     {/* Right Cup Illustration with Figma floor shadow */}
                     {showCategoryThumbnails && catImgSrc && (
-                      <div className="mt-6 @min-[48rem]:mt-0 flex items-center justify-center">
-                        <div className="relative w-[132px] @min-[48rem]:w-[152px] h-[160px] @min-[48rem]:h-[178px] flex items-end justify-center">
+                      <div className="mt-5 @min-[48rem]:mt-0 flex items-center justify-center">
+                        <div className="relative w-[114px] @min-[48rem]:w-[132px] h-[136px] @min-[48rem]:h-[150px] flex items-end justify-center">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src="/images/menu-editorial/cup-shadow.png"
                             alt=""
                             aria-hidden="true"
-                            className="pointer-events-none absolute bottom-1 right-0 w-[115px] h-[44px] object-contain opacity-15 mix-blend-multiply"
+                            className="pointer-events-none absolute bottom-1 right-0 w-[98px] h-[38px] object-contain opacity-15 mix-blend-multiply"
                           />
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
@@ -1078,7 +1078,7 @@ export function ProductGridBlock({ block, ctx }: BlockRenderProps) {
                             alt={cat}
                             loading="lazy"
                             decoding="async"
-                            className="relative z-10 max-h-[156px] @min-[48rem]:max-h-[174px] w-auto object-contain drop-shadow-[0_6px_12px_rgba(0,0,0,0.08)]"
+                            className="relative z-10 max-h-[132px] @min-[48rem]:max-h-[146px] w-auto object-contain drop-shadow-[0_6px_12px_rgba(0,0,0,0.08)]"
                           />
                         </div>
                       </div>
