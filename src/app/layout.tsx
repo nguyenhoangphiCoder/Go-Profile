@@ -18,6 +18,7 @@ import {
   Patrick_Hand,
   Playfair_Display,
   Quicksand,
+  Source_Serif_4,
   Space_Grotesk,
 } from "next/font/google";
 import { resolveSiteOrigin } from "@/lib/site-origin";
@@ -81,6 +82,15 @@ const cormorantGaramond = Cormorant_Garamond({
 const lora = Lora({
   subsets: ["latin", "vietnamese"],
   variable: "--font-lora",
+  display: "swap",
+  preload: false,
+});
+
+const sourceSerif4 = Source_Serif_4({
+  weight: ["600", "700"],
+  style: ["normal", "italic"],
+  subsets: ["latin", "vietnamese"],
+  variable: "--font-source-serif-4",
   display: "swap",
   preload: false,
 });
@@ -183,6 +193,7 @@ const FONT_VARIABLES = [
   playfairDisplay.variable,
   cormorantGaramond.variable,
   lora.variable,
+  sourceSerif4.variable,
   merriweather.variable,
   libreBaskerville.variable,
   dancingScript.variable,

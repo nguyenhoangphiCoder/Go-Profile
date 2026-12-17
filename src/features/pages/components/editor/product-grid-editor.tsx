@@ -62,7 +62,7 @@ export function ProductGridEditor({
   const p = payload as ProductGridBlockPayload;
   const items = useMemo(() => p.items || [], [p.items]);
   const categories = useMemo(() => p.categories || [], [p.categories]);
-  const isMenuBoard = p.layout === "menu-board";
+  const isMenuBoard = p.layout === "menu-board" || p.layout === "editorial";
   const showPriceL = isMenuBoard && p.showCol2 !== false;
 
   const [tab, setTab] = useState<"items" | "settings">("items");
@@ -669,10 +669,11 @@ export function ProductGridEditor({
               <Select
                 size="sm"
                 value={p.layout || "grid"}
-                onChange={(v) => updatePayload({ layout: v as "grid" | "menu-board" })}
+                onChange={(v) => updatePayload({ layout: v as "grid" | "menu-board" | "editorial" })}
                 options={[
                   { value: "grid", label: "Lưới thẻ sản phẩm" },
-                  { value: "menu-board", label: "Bảng Menu (như go-cafe.com/menu)" },
+                  { value: "menu-board", label: "Bảng Menu nền ảnh (mẫu cũ)" },
+                  { value: "editorial", label: "Menu Tạp chí Size M / L (mẫu mới)" },
                 ]}
                 className="w-full"
               />

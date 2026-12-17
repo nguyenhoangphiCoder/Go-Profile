@@ -354,7 +354,7 @@ export const BLOCK_PAYLOAD_SCHEMAS: Record<BlockType, z.ZodType<Record<string, u
   }),
   product_grid: styled({
     anchorId: optId,
-    layout: z.enum(["grid", "menu-board"]).nullish(),
+    layout: z.enum(["grid", "menu-board", "editorial"]).nullish(),
     eyebrow: optText(80),
     title: optText(200),
     subtitle: optText(600),

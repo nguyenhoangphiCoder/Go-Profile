@@ -547,6 +547,359 @@ export function ProductGridBlock({ block, ctx }: BlockRenderProps) {
 
   if (items.length === 0) return null;
 
+  if (p.layout === "editorial") {
+    const bgSrc = p.backgroundImageUrl?.trim()
+      ? p.backgroundImageUrl.startsWith("/")
+        ? p.backgroundImageUrl
+        : getOptimizedMediaUrl(p.backgroundImageUrl, 1200, 82)
+      : "";
+    const col1Label = p.col1Label?.trim() || "size M";
+    const col2Label = p.col2Label?.trim() || "size L";
+    const catImages = p.categoryImages || {};
+    const showCategoryThumbnails = p.showCategoryThumbnails !== false;
+    const showCol2Global = p.showCol2 !== false;
+    const accentGold = isSafeColor(p.titleColor) ? p.titleColor! : "#c79453";
+    const boardBgColor = isSafeColor(p.boardBgColor) ? p.boardBgColor! : "#FFFFFF";
+    const boardTextColor = isSafeColor(p.boardTextColor) ? p.boardTextColor! : "#000000";
+    const eyebrowColor = isSafeColor(p.eyebrowColor) ? p.eyebrowColor! : "#000000";
+
+    const orderedCats = [...categories];
+    for (const it of items) {
+      const c = (it.category || "").trim();
+      if (c && !orderedCats.includes(c)) orderedCats.push(c);
+    }
+    if (orderedCats.length === 0) orderedCats.push("Menu");
+
+    const subtitleParts = (p.subtitle || "")
+      .split(/\n{2,}/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    function splitEditorialCategory(raw: string): { left: string; sep: string; right: string } {
+      if (raw.includes(" | ")) {
+        const [left, ...rest] = raw.split(" | ");
+        return { left: left.trim(), sep: "|", right: rest.join(" | ").trim() };
+      }
+      if (raw.includes(" - ")) {
+        const [left, ...rest] = raw.split(" - ");
+        return { left: left.trim(), sep: "", right: rest.join(" - ").trim() };
+      }
+      return { left: raw.trim(), sep: "", right: "" };
+    }
+
+    return (
+      <section
+        id={p.anchorId || undefined}
+        className="relative w-full scroll-mt-24 overflow-x-clip"
+        style={{ backgroundColor: boardBgColor, color: boardTextColor }}
+      >
+        {/* Top Hero Banner (chuẩn thiết kế Figma Menu_op2) */}
+        {bgSrc && (
+          <div className="relative w-full h-[460px] @min-[48rem]:h-[640px] @min-[64rem]:h-[720px] overflow-hidden bg-black">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={bgSrc}
+              alt="Gờ càfê"
+              className="absolute inset-0 w-full h-full object-cover object-center"
+            />
+            <div className="absolute inset-0 bg-black/10 pointer-events-none" />
+            <div
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                background:
+                  "linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.35) 76%, rgba(0,0,0,0.96) 100%)",
+              }}
+            />
+            <div className="relative z-10 h-full max-w-[1200px] mx-auto px-5 @min-[48rem]:px-8 pb-10 @min-[48rem]:pb-14 flex flex-col justify-end">
+              <div className="flex flex-col @min-[48rem]:flex-row @min-[48rem]:items-end @min-[48rem]:justify-between gap-6">
+                <p
+                  className="text-[54px] @min-[48rem]:text-[96px] @min-[64rem]:text-[120px] italic leading-[0.95] text-white select-none"
+                  style={{ fontFamily: "var(--font-source-serif-4), Georgia, serif" }}
+                >
+                  Gờ càfê
+                </p>
+                {subtitleParts.length > 0 && (
+                  <div
+                    className="max-w-[360px] space-y-4 text-[14px] @min-[48rem]:text-[16px] font-light leading-[1.6] text-white/95 text-justify"
+                    style={{ fontFamily: "var(--font-lexend-deca), sans-serif" }}
+                  >
+                    {subtitleParts.map((para, idx) => (
+                      <p key={idx}>{para}</p>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Editorial Menu Body */}
+        <div className="max-w-[1200px] mx-auto px-5 @min-[48rem]:px-8 pt-12 @min-[48rem]:pt-20 pb-20 @min-[48rem]:pb-28">
+          {/* Header Row: Left slogan + Center 'menu' */}
+          <div
+            data-edit-field="title"
+            className="grid grid-cols-1 @min-[48rem]:grid-cols-3 items-end gap-4 pb-6 @min-[48rem]:pb-8 border-b-[3px]"
+            style={{ borderColor: accentGold }}
+          >
+            <div className="order-2 @min-[48rem]:order-1 text-center @min-[48rem]:text-left">
+              {p.eyebrow?.trim() && (
+                <p
+                  className="text-[16px] @min-[48rem]:text-[20px] font-semibold italic leading-[1.35] whitespace-pre-line"
+                  style={{
+                    fontFamily: "var(--font-source-serif-4), Georgia, serif",
+                    color: eyebrowColor,
+                  }}
+                >
+                  {p.eyebrow}
+                </p>
+              )}
+            </div>
+            <div className="order-1 @min-[48rem]:order-2 text-center">
+              <h1
+                className="text-[52px] @min-[48rem]:text-[72px] font-bold italic leading-[1.02] tracking-tight"
+                style={{
+                  fontFamily: "var(--font-source-serif-4), Georgia, serif",
+                  color: accentGold,
+                }}
+              >
+                {p.title?.trim() || "menu"}
+              </h1>
+            </div>
+            <div className="hidden @min-[48rem]:block order-3" />
+          </div>
+
+          {/* Categories */}
+          <div className="divide-y" style={{ borderColor: `${accentGold}66` }}>
+            {orderedCats.map((cat, catIdx) => {
+              const catItems = items.filter((it) => (it.category || "").trim() === cat);
+              if (catItems.length === 0) return null;
+
+              const { left, sep, right } = splitEditorialCategory(cat);
+              const catHasSizeL =
+                showCol2Global && catItems.some((it) => Boolean(it.priceL?.trim()));
+              const rawCatImg = catImages[cat]?.trim() || "";
+              const catImgSrc = rawCatImg
+                ? rawCatImg.startsWith("/")
+                  ? rawCatImg
+                  : getOptimizedMediaUrl(rawCatImg, 640, 82)
+                : "";
+
+              return (
+                <div
+                  key={cat}
+                  data-edit-section={`cat:${cat}`}
+                  className={
+                    catIdx === 0
+                      ? "pt-8 @min-[48rem]:pt-10 pb-8 @min-[48rem]:pb-10"
+                      : "py-8 @min-[48rem]:py-10"
+                  }
+                  style={{ borderColor: `${accentGold}55` }}
+                >
+                  {/* Category Header Grid: matches 1200px Figma proportions */}
+                  <div className="grid grid-cols-[minmax(0,1fr)_auto] @min-[48rem]:grid-cols-[192px_minmax(0,1fr)_110px_110px_210px] items-center gap-x-3 @min-[48rem]:gap-x-4 gap-y-3 mb-5 @min-[48rem]:mb-7">
+                    {/* Mobile combined heading */}
+                    <h2
+                      className="@min-[48rem]:hidden text-[28px] font-semibold italic leading-tight"
+                      style={{ fontFamily: "var(--font-source-serif-4), Georgia, serif" }}
+                    >
+                      {left}
+                      {sep ? (
+                        <span
+                          className="mx-2 not-italic font-medium text-[24px]"
+                          style={{ fontFamily: "var(--font-lexend-deca), sans-serif" }}
+                        >
+                          {sep}
+                        </span>
+                      ) : right ? (
+                        " "
+                      ) : null}
+                      {right}
+                    </h2>
+
+                    {/* Desktop split heading col 1 */}
+                    <div className="hidden @min-[48rem]:flex items-center justify-between pr-2">
+                      <h2
+                        className="text-[40px] @min-[64rem]:text-[44px] font-semibold italic leading-[1.1] whitespace-nowrap"
+                        style={{ fontFamily: "var(--font-source-serif-4), Georgia, serif" }}
+                      >
+                        {left}
+                      </h2>
+                      {sep && (
+                        <span
+                          className="text-[36px] font-medium leading-none"
+                          style={{ fontFamily: "var(--font-lexend-deca), sans-serif" }}
+                        >
+                          {sep}
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Desktop split heading col 2 */}
+                    <div className="hidden @min-[48rem]:block">
+                      {right && (
+                        <span
+                          className="text-[40px] @min-[64rem]:text-[44px] font-semibold italic leading-[1.1] whitespace-nowrap"
+                          style={{ fontFamily: "var(--font-source-serif-4), Georgia, serif" }}
+                        >
+                          {right}
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Mobile size pills */}
+                    <div className="@min-[48rem]:hidden flex items-center gap-2">
+                      <span
+                        className="inline-flex items-center justify-center rounded-full border-[1.5px] px-3 py-0.5 text-[13px] font-normal whitespace-nowrap"
+                        style={{
+                          borderColor: accentGold,
+                          color: accentGold,
+                          fontFamily: "var(--font-lexend-deca), sans-serif",
+                        }}
+                      >
+                        {col1Label}
+                      </span>
+                      {catHasSizeL && (
+                        <span
+                          className="inline-flex items-center justify-center rounded-full border-[1.5px] px-3 py-0.5 text-[13px] font-normal whitespace-nowrap"
+                          style={{
+                            borderColor: accentGold,
+                            color: accentGold,
+                            fontFamily: "var(--font-lexend-deca), sans-serif",
+                          }}
+                        >
+                          {col2Label}
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Desktop size M pill */}
+                    <div className="hidden @min-[48rem]:flex justify-center">
+                      <span
+                        className="inline-flex items-center justify-center h-[30px] min-w-[85px] rounded-full border-[1.5px] px-3 text-[18px] @min-[64rem]:text-[20px] font-normal leading-none whitespace-nowrap"
+                        style={{
+                          borderColor: accentGold,
+                          color: accentGold,
+                          fontFamily: "var(--font-lexend-deca), sans-serif",
+                        }}
+                      >
+                        {col1Label}
+                      </span>
+                    </div>
+
+                    {/* Desktop size L pill */}
+                    <div className="hidden @min-[48rem]:flex justify-center">
+                      {catHasSizeL && (
+                        <span
+                          className="inline-flex items-center justify-center h-[30px] min-w-[85px] rounded-full border-[1.5px] px-3 text-[18px] @min-[64rem]:text-[20px] font-normal leading-none whitespace-nowrap"
+                          style={{
+                            borderColor: accentGold,
+                            color: accentGold,
+                            fontFamily: "var(--font-lexend-deca), sans-serif",
+                          }}
+                        >
+                          {col2Label}
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Desktop right image column spacer */}
+                    <div className="hidden @min-[48rem]:block" />
+                  </div>
+
+                  {/* Category Body: Rows + Right Cup Visual */}
+                  <div className="grid grid-cols-1 @min-[48rem]:grid-cols-[192px_minmax(0,1fr)_110px_110px_210px] items-center gap-x-4">
+                    {/* Items list spanning first 4 columns on desktop */}
+                    <div className="@min-[48rem]:col-span-4 space-y-1.5 @min-[48rem]:space-y-1">
+                      {catItems.map((it, idx) => {
+                        const isBestSeller = Boolean(it.badge?.trim());
+                        const safeBuy = isPublic && isSafeHref(it.buyUrl) ? it.buyUrl : undefined;
+                        return (
+                          <div
+                            key={`${it.name}-${idx}`}
+                            data-edit-item={String(items.indexOf(it))}
+                            className="grid grid-cols-[20px_minmax(0,1fr)_64px_64px] @min-[48rem]:grid-cols-[192px_minmax(0,1fr)_110px_110px] items-center gap-x-2 @min-[48rem]:gap-x-4 min-h-[30px]"
+                            style={{ fontFamily: "var(--font-lexend-deca), sans-serif" }}
+                          >
+                            {/* Best-seller thumbs-up icon */}
+                            <div className="flex items-center justify-start @min-[48rem]:justify-center">
+                              {isBestSeller && (
+                                /* eslint-disable-next-line @next/next/no-img-element */
+                                <img
+                                  src="/images/menu-editorial/best-seller-thumb.svg"
+                                  alt="Món nổi bật"
+                                  width={20}
+                                  height={20}
+                                  className="w-4 h-4 @min-[48rem]:w-6 @min-[48rem]:h-6 object-contain"
+                                />
+                              )}
+                            </div>
+
+                            {/* Item name */}
+                            <div className="min-w-0">
+                              {safeBuy ? (
+                                <a
+                                  href={safeBuy}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-[15px] @min-[48rem]:text-[19px] @min-[64rem]:text-[20px] font-medium leading-[1.5] hover:underline"
+                                >
+                                  {it.name}
+                                </a>
+                              ) : (
+                                <span className="text-[15px] @min-[48rem]:text-[19px] @min-[64rem]:text-[20px] font-medium leading-[1.5]">
+                                  {it.name}
+                                </span>
+                              )}
+                            </div>
+
+                            {/* Price Size M */}
+                            <div className="text-right @min-[48rem]:text-center text-[15px] @min-[48rem]:text-[19px] @min-[64rem]:text-[20px] font-medium leading-[1.5] tabular-nums">
+                              {renderMenuPrice(it.price)}
+                            </div>
+
+                            {/* Price Size L */}
+                            <div className="text-right @min-[48rem]:text-center text-[15px] @min-[48rem]:text-[19px] @min-[64rem]:text-[20px] font-medium leading-[1.5] tabular-nums">
+                              {catHasSizeL ? renderMenuPrice(it.priceL) : null}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {/* Right Cup Illustration with Figma floor shadow */}
+                    {showCategoryThumbnails && catImgSrc && (
+                      <div className="mt-6 @min-[48rem]:mt-0 flex items-center justify-center">
+                        <div className="relative w-[132px] @min-[48rem]:w-[152px] h-[160px] @min-[48rem]:h-[178px] flex items-end justify-center">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src="/images/menu-editorial/cup-shadow.png"
+                            alt=""
+                            aria-hidden="true"
+                            className="pointer-events-none absolute bottom-1 right-0 w-[115px] h-[44px] object-contain opacity-15 mix-blend-multiply"
+                          />
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={catImgSrc}
+                            alt={cat}
+                            loading="lazy"
+                            decoding="async"
+                            className="relative z-10 max-h-[156px] @min-[48rem]:max-h-[174px] w-auto object-contain drop-shadow-[0_6px_12px_rgba(0,0,0,0.08)]"
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <FloatingDeliveryOrderButton payload={p} isPublic={isPublic} />
+      </section>
+    );
+  }
+
   if (p.layout === "menu-board") {
     const bgSrc = getOptimizedMediaUrl(p.backgroundImageUrl, 1200, 75);
     const col1Label = p.col1Label?.trim() || "Size M";

@@ -321,7 +321,7 @@ export interface ProductGridItem {
 
 export interface ProductGridBlockPayload {
   anchorId?: string;
-  layout?: "grid" | "menu-board";
+  layout?: "grid" | "menu-board" | "editorial";
   eyebrow?: string;
   title?: string;
   subtitle?: string;

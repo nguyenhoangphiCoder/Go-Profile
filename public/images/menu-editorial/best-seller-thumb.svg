@@ -1,0 +1,11 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="social-network 6" clip-path="url(#clip0_0_12)">
+<path id="Vector" d="M5.99999 8H2.99999C2.20434 8 1.44128 8.31607 0.878672 8.87868C0.316063 9.44129 -7.62939e-06 10.2043 -7.62939e-06 11L-7.62939e-06 19C-7.62939e-06 19.7956 0.316063 20.5587 0.878672 21.1213C1.44128 21.6839 2.20434 22 2.99999 22H5.99999V8Z" fill="#C79453"/>
+<path id="Vector_2" d="M14 8L14.555 4.672C14.6511 4.17605 14.579 3.6622 14.35 3.21188C14.1211 2.76156 13.7484 2.40053 13.291 2.186C12.7665 1.957 12.1743 1.9368 11.6354 2.12951C11.0965 2.32222 10.6514 2.71332 10.391 3.223L8 8V22H22L24 11V8H14Z" fill="#C79453"/>
+</g>
+<defs>
+<clipPath id="clip0_0_12">
+<rect width="24" height="24" fill="white"/>
+</clipPath>
+</defs>
+</svg>
