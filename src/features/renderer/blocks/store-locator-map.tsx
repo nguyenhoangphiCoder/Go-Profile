@@ -13,6 +13,9 @@ interface StoreLocatorMapProps {
   pinIconUrl?: string;
   mapStyle?: "standard" | "satellite" | "hybrid";
   userPos?: { lat: number; lng: number } | null;
+  originLabel?: string | null;
+  radiusKm?: number | null;
+  fitToNearbySeq?: number;
   routeCoords?: [number, number][] | null;
   routeIsFallback?: boolean;
   pickOriginMode?: boolean;
@@ -83,6 +86,9 @@ export function StoreLocatorMap({
   pinIconUrl,
   mapStyle = "standard",
   userPos,
+  originLabel,
+  radiusKm = null,
+  fitToNearbySeq = 0,
   routeCoords,
   routeIsFallback = false,
   pickOriginMode = false,
@@ -95,6 +101,7 @@ export function StoreLocatorMap({
   const mapRef = useRef<L.Map | null>(null);
   const markersRef = useRef<Map<string, L.Marker>>(new Map());
   const userMarkerRef = useRef<L.Marker | null>(null);
+  const radiusCircleRef = useRef<L.Circle | null>(null);
   const routeLayerRef = useRef<L.LayerGroup | null>(null);
 
   const onSelectRef = useRef(onSelectBranch);
@@ -159,6 +166,7 @@ export function StoreLocatorMap({
       mapRef.current = null;
       markers.clear();
       userMarkerRef.current = null;
+      radiusCircleRef.current = null;
       routeLayerRef.current = null;
     };
   }, [defaultZoom, mapStyle]);
@@ -263,7 +271,7 @@ export function StoreLocatorMap({
     }
   }, [selectedId, pinIconUrl]);
 
-  // Chấm xanh vị trí xuất phát của người dùng
+  // Chấm xanh điểm mốc (vị trí của bạn hoặc địa chỉ A) + vòng tròn bán kính
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -272,16 +280,56 @@ export function StoreLocatorMap({
       userMarkerRef.current.remove();
       userMarkerRef.current = null;
     }
+    if (radiusCircleRef.current) {
+      radiusCircleRef.current.remove();
+      radiusCircleRef.current = null;
+    }
     if (!userPos) return;
 
+    const tooltipText = originLabel?.trim() || "Điểm xuất phát của bạn";
     const m = L.marker([userPos.lat, userPos.lng], {
       icon: createUserOriginIcon(),
       zIndexOffset: 900,
     })
-      .bindTooltip("Điểm xuất phát của bạn", { direction: "top", offset: [0, -10] })
+      .bindTooltip(tooltipText, { direction: "top", offset: [0, -10] })
       .addTo(map);
     userMarkerRef.current = m;
-  }, [userPos]);
+
+    if (typeof radiusKm === "number" && radiusKm > 0) {
+      radiusCircleRef.current = L.circle([userPos.lat, userPos.lng], {
+        radius: radiusKm * 1000,
+        color: "#1a73e8",
+        fillColor: "#1a73e8",
+        fillOpacity: 0.08,
+        weight: 1.5,
+        dashArray: "6 6",
+        interactive: false,
+      }).addTo(map);
+    }
+  }, [userPos, originLabel, radiusKm]);
+
+  // Tự căn khung bản đồ bao trọn điểm A + cụm các chi nhánh gần nhất
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !fitToNearbySeq || !userPos || hasRouteRef.current) return;
+
+    const pts: [number, number][] = [[userPos.lat, userPos.lng]];
+    for (const b of branches) {
+      if (typeof b.lat === "number" && typeof b.lng === "number") {
+        pts.push([b.lat, b.lng]);
+      }
+    }
+
+    if (pts.length === 1) {
+      map.flyTo(pts[0], 14, { duration: 0.6 });
+    } else {
+      map.fitBounds(L.latLngBounds(pts), {
+        padding: [48, 48],
+        maxZoom: 15,
+        animate: true,
+      });
+    }
+  }, [fitToNearbySeq, userPos, branches]);
 
   // Vẽ tuyến đường đi trên bản đồ
   useEffect(() => {

@@ -22,11 +22,19 @@ import {
   Wind,
   Ban,
   Info,
+  Loader2,
 } from "lucide-react";
 import type { StoreLocatorBlockPayload } from "@/features/pages/types";
 import type { PublicBranchItem } from "@/features/branches/types";
 import type { DirectionsResponseDTO } from "@/app/api/directions/route";
+import type { GeocodeResponseDTO, GeocodeResultDTO } from "@/app/api/geocode/route";
 import { normalizeViSearch } from "@/features/branches/geo-utils";
+import {
+  formatDistanceKm,
+  rankBranchesByOrigin,
+  type NearbyRadiusOption,
+  type SearchOrigin,
+} from "@/features/branches/nearby-utils";
 import { isSafeColor } from "@/config/theme-tokens";
 import { PhoneActionButton, parsePhoneTarget, resolveZaloHref } from "../phone-action-sheet";
 import type { BlockRenderProps } from "../types";
@@ -42,17 +50,6 @@ const StoreLocatorMap = dynamic(
     ),
   }
 );
-
-function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
-  const toRad = (deg: number) => (deg * Math.PI) / 180;
-  const R = 6371;
-  const dLat = toRad(lat2 - lat1);
-  const dLng = toRad(lng2 - lng1);
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
-  return 2 * R * Math.asin(Math.sqrt(a));
-}
 
 function formatDistance(meters: number): string {
   if (meters < 1000) return `${Math.max(10, Math.round(meters / 10) * 10)} m`;
@@ -91,7 +88,10 @@ function renderInlinePhoneIcons(phone: string, branchName: string, isPublic: boo
   if (!isPublic) return null;
 
   return (
-    <span className="inline-flex items-center gap-1.5 ml-2 align-middle" onClick={(e) => e.stopPropagation()}>
+    <span
+      className="inline-flex items-center gap-1.5 ml-2 align-middle"
+      onClick={(e) => e.stopPropagation()}
+    >
       <PhoneActionButton
         targetUrl={`tel:${phone}`}
         label={branchName}
@@ -191,7 +191,7 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
   const enableInMapRouting = showDirections && p.enableInMapRouting !== false;
   const showNearbyButton = Boolean(p.showNearbyButton);
   const searchPlaceholder =
-    p.searchPlaceholder?.trim() || "Tìm tên đường, phường, quận (không cần dấu)...";
+    p.searchPlaceholder?.trim() || "Nhập địa chỉ bất kỳ hoặc tên đường, quận...";
   const nearbyButtonLabel = p.nearbyButtonLabel?.trim() || "Gần tôi";
   const allDistrictsLabel = p.allDistrictsLabel?.trim() || "Tất cả khu vực";
   const addressLabel = p.addressLabel?.trim() || "Địa chỉ:";
@@ -199,11 +199,13 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
   const hoursLabel = p.hoursLabel?.trim() || "Giờ làm việc:";
   const routeButtonLabel = p.routeButtonLabel?.trim() || "Tìm đường";
   const routingButtonLabel = p.routingButtonLabel?.trim() || "Đang chỉ đường";
-  const googleMapsLabel = p.googleMapsLabel?.trim() || (isClassic ? "Đến Google Map" : "Google Maps");
+  const googleMapsLabel =
+    p.googleMapsLabel?.trim() || (isClassic ? "Đến Google Map" : "Google Maps");
   const mobileMapTabLabel = p.mobileMapTabLabel?.trim() || "Bản đồ";
   const mobileListTabLabel = p.mobileListTabLabel?.trim() || "Danh sách";
   const emptyResultTitle = p.emptyResultTitle?.trim() || "Không tìm thấy chi nhánh phù hợp";
-  const emptyResultHint = p.emptyResultHint?.trim() || "Thử nhập tên đường khác hoặc chọn Tất cả quận.";
+  const emptyResultHint =
+    p.emptyResultHint?.trim() || "Thử nhập tên đường khác hoặc chọn Tất cả quận.";
 
   const [search, setSearch] = useState("");
   const [district, setDistrict] = useState("all");
@@ -251,9 +253,68 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [districtMenuOpen]);
-  const [userPos, setUserPos] = useState<{ lat: number; lng: number } | null>(null);
+  const [origin, setOrigin] = useState<SearchOrigin | null>(null);
+  const userPos = useMemo(() => (origin ? { lat: origin.lat, lng: origin.lng } : null), [origin]);
+  const [radiusOption, setRadiusOption] = useState<NearbyRadiusOption>("top5");
+  const [fitToNearbySeq, setFitToNearbySeq] = useState(0);
   const [locating, setLocating] = useState(false);
   const [locateError, setLocateError] = useState<string | null>(null);
+
+  // Autocomplete địa điểm A (Geocoding)
+  const [geoResults, setGeoResults] = useState<GeocodeResultDTO[]>([]);
+  const [geoLoading, setGeoLoading] = useState(false);
+  const [geoOpen, setGeoOpen] = useState(false);
+  const searchContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!geoOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (searchContainerRef.current && !searchContainerRef.current.contains(e.target as Node)) {
+        setGeoOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setGeoOpen(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [geoOpen]);
+
+  useEffect(() => {
+    if (ctx.mode !== "public") return;
+    const q = search.trim();
+    if (q.length < 2) return;
+
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      setGeoLoading(true);
+      try {
+        const res = await fetch(`/api/geocode?q=${encodeURIComponent(q)}`, {
+          signal: controller.signal,
+        });
+        if (!res.ok) throw new Error("Geocode failed");
+        const data = (await res.json()) as GeocodeResponseDTO;
+        setGeoResults(Array.isArray(data.results) ? data.results : []);
+      } catch (err) {
+        if ((err as Error)?.name !== "AbortError") {
+          setGeoResults([]);
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setGeoLoading(false);
+        }
+      }
+    }, 350);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [ctx.mode, search]);
 
   // In-map routing state
   const [routeTargetId, setRouteTargetId] = useState<string | null>(null);
@@ -276,7 +337,10 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
       if (existing) {
         existing.count += 1;
         // Ưu tiên nhãn viết hoa chữ cái đầu (VD: "Phường ..." thay vì "phường ...")
-        if (raw[0] === raw[0]?.toUpperCase() && existing.label[0] !== existing.label[0]?.toUpperCase()) {
+        if (
+          raw[0] === raw[0]?.toUpperCase() &&
+          existing.label[0] !== existing.label[0]?.toUpperCase()
+        ) {
           existing.label = raw;
         }
       } else {
@@ -313,25 +377,16 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
     [baseFiltered]
   );
 
-  const filtered = useMemo(() => {
+  const rankedBranches = useMemo(() => {
     const list = baseFiltered.filter((b) => {
       if (onlyAc && b.has_ac !== true) return false;
       if (onlyCarParking && b.has_car_parking !== true) return false;
       return true;
     });
-    if (!userPos) return list;
-    return [...list].sort((a, b) => {
-      const da =
-        typeof a.lat === "number" && typeof a.lng === "number"
-          ? haversineKm(userPos.lat, userPos.lng, a.lat, a.lng)
-          : Number.POSITIVE_INFINITY;
-      const db =
-        typeof b.lat === "number" && typeof b.lng === "number"
-          ? haversineKm(userPos.lat, userPos.lng, b.lat, b.lng)
-          : Number.POSITIVE_INFINITY;
-      return da - db;
-    });
-  }, [baseFiltered, onlyAc, onlyCarParking, userPos]);
+    return rankBranchesByOrigin(list, userPos, radiusOption);
+  }, [baseFiltered, onlyAc, onlyCarParking, userPos, radiusOption]);
+
+  const filtered = useMemo(() => rankedBranches.map((item) => item.branch), [rankedBranches]);
 
   const routeTargetBranch = useMemo(
     () => (routeTargetId ? allBranches.find((b) => b.id === routeTargetId) || null : null),
@@ -403,10 +458,15 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
       setLocating(true);
       navigator.geolocation.getCurrentPosition(
         (pos) => {
-          const origin = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-          setUserPos(origin);
+          const nextOrigin: SearchOrigin = {
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude,
+            label: "Vị trí của bạn",
+            source: "gps",
+          };
+          setOrigin(nextOrigin);
           setLocating(false);
-          void fetchRoute(origin, branchId, routeProfile);
+          void fetchRoute(nextOrigin, branchId, routeProfile);
         },
         (err) => {
           setLocating(false);
@@ -429,12 +489,21 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
 
   const handlePickOrigin = useCallback(
     (pos: { lat: number; lng: number }) => {
-      setUserPos(pos);
+      const nextOrigin: SearchOrigin = {
+        lat: pos.lat,
+        lng: pos.lng,
+        label: "Điểm đã chọn trên bản đồ",
+        source: "map",
+      };
+      setOrigin(nextOrigin);
       setPickOriginMode(false);
       setLocateError(null);
       const targetId = routeTargetId || selectedId;
       if (targetId) {
         void fetchRoute(pos, targetId, routeProfile);
+      } else {
+        setRadiusOption("top5");
+        setFitToNearbySeq((s) => s + 1);
       }
     },
     [routeTargetId, selectedId, fetchRoute, routeProfile]
@@ -447,6 +516,31 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
     setPickOriginMode(false);
   };
 
+  const clearOrigin = () => {
+    setOrigin(null);
+    setRadiusOption("top5");
+    setSelectedId(null);
+    clearRoute();
+  };
+
+  const handleSelectGeocodeResult = (item: GeocodeResultDTO) => {
+    clearRoute();
+    setOrigin({
+      lat: item.lat,
+      lng: item.lng,
+      label: item.label,
+      source: "address",
+    });
+    setRadiusOption("top5");
+    setDistrict("all");
+    setSearch("");
+    setGeoOpen(false);
+    setGeoResults([]);
+    setLocateError(null);
+    setSelectedId(null);
+    setFitToNearbySeq((s) => s + 1);
+  };
+
   const handleLocateMe = () => {
     if (ctx.mode !== "public") return;
     setLocateError(null);
@@ -457,30 +551,20 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
     setLocating(true);
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        const nextPos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-        setUserPos(nextPos);
+        clearRoute();
+        setOrigin({
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+          label: "Vị trí của bạn",
+          source: "gps",
+        });
+        setRadiusOption("top5");
         setDistrict("all");
         setSearch("");
+        setGeoOpen(false);
         setLocating(false);
-
-        let nearestId: string | null = null;
-        let minKm = Number.POSITIVE_INFINITY;
-        for (const b of allBranches) {
-          if (typeof b.lat === "number" && typeof b.lng === "number") {
-            const d = haversineKm(nextPos.lat, nextPos.lng, b.lat, b.lng);
-            if (d < minKm) {
-              minKm = d;
-              nearestId = b.id;
-            }
-          }
-        }
-        if (nearestId) {
-          setSelectedId(nearestId);
-          setTimeout(() => {
-            const cardEl = cardRefs.current.get(nearestId!);
-            cardEl?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-          }, 80);
-        }
+        setSelectedId(null);
+        setFitToNearbySeq((s) => s + 1);
       },
       (err) => {
         setLocating(false);
@@ -491,7 +575,9 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
         } else if (err.code === err.TIMEOUT) {
           setLocateError("Hết thời gian lấy vị trí. Vui lòng thử bấm lại.");
         } else {
-          setLocateError("Không lấy được vị trí hiện tại. Vui lòng bật dịch vụ vị trí trên thiết bị.");
+          setLocateError(
+            "Không lấy được vị trí hiện tại. Vui lòng bật dịch vụ vị trí trên thiết bị."
+          );
         }
       },
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
@@ -531,7 +617,8 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
     return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.address)}`;
   };
 
-  const mapColClass = splitRatio === "50-50" ? "@min-[56rem]:col-span-6" : "@min-[56rem]:col-span-7";
+  const mapColClass =
+    splitRatio === "50-50" ? "@min-[56rem]:col-span-6" : "@min-[56rem]:col-span-7";
   const listColClass =
     splitRatio === "50-50" ? "@min-[56rem]:col-span-6" : "@min-[56rem]:col-span-5";
 
@@ -704,27 +791,92 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
         {(showSearch || showNearbyButton) && (
           <div className="flex items-center gap-2">
             {showSearch && (
-              <div className="relative flex-1">
-                <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <div ref={searchContainerRef} className="relative flex-1">
+                <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   value={search}
-                  onChange={(e) => setSearch(e.target.value)}
+                  onFocus={() => {
+                    if (search.trim().length >= 2) setGeoOpen(true);
+                  }}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setSearch(val);
+                    const hasQuery = val.trim().length >= 2;
+                    setGeoOpen(hasQuery);
+                    if (!hasQuery) {
+                      setGeoResults([]);
+                      setGeoLoading(false);
+                    }
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && geoResults.length > 0) {
+                      e.preventDefault();
+                      handleSelectGeocodeResult(geoResults[0]);
+                    }
+                  }}
                   placeholder={searchPlaceholder}
                   className={`w-full h-8 @min-[48rem]:h-9 pl-8 @min-[48rem]:pl-9 pr-8 text-[11px] @min-[48rem]:text-xs border border-zinc-300 bg-white text-[#111111] focus:outline-hidden focus:border-[#000000] ${
                     isClassic ? "rounded-none" : "rounded-xl"
                   }`}
                 />
-                {search && (
+                {geoLoading ? (
+                  <Loader2 className="w-3.5 h-3.5 text-zinc-400 animate-spin absolute right-2.5 top-1/2 -translate-y-1/2" />
+                ) : search ? (
                   <button
                     type="button"
-                    onClick={() => setSearch("")}
+                    onClick={() => {
+                      setSearch("");
+                      setGeoResults([]);
+                      setGeoOpen(false);
+                    }}
                     aria-label="Xoá từ khoá"
                     className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
-                )}
+                ) : null}
+
+                {/* Dropdown gợi ý địa điểm A để tìm chi nhánh xung quanh */}
+                {geoOpen &&
+                  ctx.mode === "public" &&
+                  search.trim().length >= 2 &&
+                  (geoLoading || geoResults.length > 0) && (
+                    <div
+                      role="listbox"
+                      aria-label="Gợi ý địa điểm"
+                      className={`absolute left-0 right-0 top-full mt-1 z-50 bg-white border border-zinc-300 shadow-xl overflow-hidden ${
+                        isClassic ? "rounded-none" : "rounded-xl"
+                      }`}
+                    >
+                      <div className="px-3 py-1.5 bg-zinc-50 border-b border-zinc-200 flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-zinc-500">
+                        <span>Tìm chi nhánh gần địa điểm</span>
+                        {geoLoading && <span className="font-normal normal-case">Đang tìm...</span>}
+                      </div>
+                      {geoResults.length > 0 && (
+                        <div className="max-h-56 overflow-y-auto divide-y divide-zinc-100">
+                          {geoResults.map((item) => (
+                            <button
+                              key={item.id}
+                              type="button"
+                              onClick={() => handleSelectGeocodeResult(item)}
+                              className="w-full px-3 py-2 text-left hover:bg-[#FBF8F1] transition-colors flex items-start gap-2 cursor-pointer"
+                            >
+                              <MapPin className="w-3.5 h-3.5 text-[#1a73e8] shrink-0 mt-0.5" />
+                              <div className="min-w-0">
+                                <p className="text-xs font-semibold text-[#111111] truncate">
+                                  {item.label}
+                                </p>
+                                <p className="text-[11px] text-zinc-500 line-clamp-1">
+                                  {item.fullAddress}
+                                </p>
+                              </div>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
               </div>
             )}
             {showNearbyButton && (
@@ -732,11 +884,11 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
                 type="button"
                 onClick={handleLocateMe}
                 disabled={locating}
-                title="Sắp xếp chi nhánh gần vị trí của bạn nhất"
+                title="Tìm các chi nhánh gần vị trí hiện tại của bạn"
                 className={`shrink-0 h-8 @min-[48rem]:h-9 px-2.5 @min-[48rem]:px-3 inline-flex items-center gap-1.5 text-[11px] @min-[48rem]:text-xs font-semibold border transition-colors cursor-pointer ${
                   isClassic ? "rounded-none" : "rounded-xl"
                 } ${
-                  userPos
+                  origin?.source === "gps"
                     ? "bg-[#b7985b] text-white border-[#b7985b]"
                     : "bg-white text-[#111111] border-zinc-300 hover:border-[#111111]"
                 }`}
@@ -747,6 +899,66 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
                 </span>
               </button>
             )}
+          </div>
+        )}
+
+        {/* Thanh điểm mốc A & Bộ lọc bán kính / Top chi nhánh gần nhất */}
+        {origin && (
+          <div
+            className={`p-2 border border-blue-200 bg-blue-50/80 space-y-1.5 ${
+              isClassic ? "rounded-none" : "rounded-xl"
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 min-w-0 text-[11px] text-blue-950">
+                <MapPin className="w-3.5 h-3.5 text-[#1a73e8] shrink-0" />
+                <span className="truncate">
+                  Quanh: <strong className="font-bold">{origin.label}</strong>
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={clearOrigin}
+                className="shrink-0 inline-flex items-center gap-0.5 text-[11px] font-semibold text-blue-700 hover:text-blue-950 cursor-pointer"
+                title="Xoá mốc tìm kiếm để xem tất cả chi nhánh"
+              >
+                <X className="w-3 h-3" />
+                <span>Đổi</span>
+              </button>
+            </div>
+            <div className="flex flex-wrap items-center gap-1">
+              {(
+                [
+                  { id: "top5", label: "Top 5 gần nhất" },
+                  { id: 2, label: "2 km" },
+                  { id: 5, label: "5 km" },
+                  { id: 10, label: "10 km" },
+                  { id: "all", label: "Tất cả" },
+                ] as const
+              ).map((opt) => {
+                const active = radiusOption === opt.id;
+                return (
+                  <button
+                    key={String(opt.id)}
+                    type="button"
+                    onClick={() => {
+                      setRadiusOption(opt.id);
+                      setSelectedId(null);
+                      setFitToNearbySeq((s) => s + 1);
+                    }}
+                    className={`px-2 py-0.5 text-[10.5px] font-semibold border transition-colors cursor-pointer ${
+                      isClassic ? "rounded-none" : "rounded-full"
+                    } ${
+                      active
+                        ? "bg-[#1a73e8] text-white border-[#1a73e8]"
+                        : "bg-white text-blue-900 border-blue-200 hover:border-blue-400"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         )}
 
@@ -926,27 +1138,37 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
               ? "Thêm danh sách quán tại mục Hệ thống chi nhánh (/admin/branches)."
               : emptyResultHint}
           </p>
-          {(onlyAc || onlyCarParking) && (
-            <button
-              type="button"
-              onClick={() => {
-                setOnlyAc(false);
-                setOnlyCarParking(false);
-              }}
-              className="mt-2 inline-flex items-center gap-1 px-3 py-1.5 text-[11px] font-semibold bg-[#111111] text-white hover:opacity-90 cursor-pointer"
-            >
-              Bỏ bộ lọc tiện ích
-            </button>
-          )}
+          <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
+            {origin && typeof radiusOption === "number" && (
+              <button
+                type="button"
+                onClick={() => {
+                  setRadiusOption("top5");
+                  setFitToNearbySeq((s) => s + 1);
+                }}
+                className="inline-flex items-center gap-1 px-3 py-1.5 text-[11px] font-semibold bg-[#1a73e8] text-white hover:opacity-90 cursor-pointer"
+              >
+                Xem Top 5 chi nhánh gần nhất
+              </button>
+            )}
+            {(onlyAc || onlyCarParking) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setOnlyAc(false);
+                  setOnlyCarParking(false);
+                }}
+                className="inline-flex items-center gap-1 px-3 py-1.5 text-[11px] font-semibold bg-[#111111] text-white hover:opacity-90 cursor-pointer"
+              >
+                Bỏ bộ lọc tiện ích
+              </button>
+            )}
+          </div>
         </div>
       ) : (
-        filtered.map((b) => {
+        rankedBranches.map(({ branch: b, distKm, rank }) => {
           const isSelected = selectedId === b.id;
           const isRoutingHere = routeTargetId === b.id && Boolean(routeData);
-          const distKm =
-            userPos && typeof b.lat === "number" && typeof b.lng === "number"
-              ? haversineKm(userPos.lat, userPos.lng, b.lat, b.lng)
-              : null;
 
           if (isClassic) {
             return (
@@ -978,10 +1200,12 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
                     </h3>
                     {distKm !== null && (
                       <span
-                        className="shrink-0 text-[10.5px] @min-[48rem]:text-[11px] font-semibold"
-                        style={{ color: accentColor }}
+                        className={`shrink-0 px-1.5 py-0.5 text-[10.5px] @min-[48rem]:text-[11px] font-bold tabular-nums ${
+                          rank === 1 ? "bg-[#b7985b] text-white" : "bg-zinc-100 text-zinc-700"
+                        }`}
                       >
-                        {distKm < 1 ? `${Math.round(distKm * 1000)}m` : `${distKm.toFixed(1)} km`}
+                        {rank === 1 ? `#1 Gần nhất · ` : rank ? `#${rank} · ` : ""}
+                        {formatDistanceKm(distKm)}
                       </span>
                     )}
                   </div>
@@ -1054,17 +1278,20 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
               }}
               onClick={() => handleSelectFromList(b.id)}
               className={`p-4 text-left cursor-pointer transition-colors space-y-2 ${
-                isSelected
-                  ? "bg-[#FBF8F1] ring-2 ring-inset ring-[#B88A44]"
-                  : "hover:bg-zinc-50"
+                isSelected ? "bg-[#FBF8F1] ring-2 ring-inset ring-[#B88A44]" : "hover:bg-zinc-50"
               }`}
             >
               <div className="flex items-start justify-between gap-2">
                 <h3 className="text-sm font-bold text-[#111111] leading-snug">{b.name}</h3>
                 <div className="flex items-center gap-1.5 shrink-0">
                   {distKm !== null && (
-                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
-                      {distKm < 1 ? `${Math.round(distKm * 1000)}m` : `${distKm.toFixed(1)} km`}
+                    <span
+                      className={`text-[10px] font-semibold px-2 py-0.5 rounded-full tabular-nums ${
+                        rank === 1 ? "bg-[#b7985b] text-white" : "bg-amber-100 text-amber-800"
+                      }`}
+                    >
+                      {rank === 1 ? `#1 Gần nhất · ` : rank ? `#${rank} · ` : ""}
+                      {formatDistanceKm(distKm)}
                     </span>
                   )}
                   {b.district && (
@@ -1144,6 +1371,9 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
         pinIconUrl={p.pinIconUrl}
         mapStyle={p.mapStyle || "standard"}
         userPos={userPos}
+        originLabel={origin?.label || null}
+        radiusKm={typeof radiusOption === "number" ? radiusOption : null}
+        fitToNearbySeq={fitToNearbySeq}
         routeCoords={routeData?.coordinates || null}
         routeIsFallback={Boolean(routeData?.isFallback)}
         pickOriginMode={pickOriginMode}
@@ -1211,7 +1441,10 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
             style={{ height: `${heightPx}px` }}
           >
             {(p.title?.trim() || p.subtitle?.trim()) && (
-              <div data-edit-field="title" className="hidden @min-[56rem]:block pb-4 shrink-0 text-left space-y-1">
+              <div
+                data-edit-field="title"
+                className="hidden @min-[56rem]:block pb-4 shrink-0 text-left space-y-1"
+              >
                 {p.title?.trim() && (
                   <h1
                     className="text-[28px] @min-[48rem]:text-[34px] font-bold uppercase tracking-[0.06em] text-[#000000] leading-tight"
