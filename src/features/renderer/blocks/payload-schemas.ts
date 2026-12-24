@@ -419,6 +419,7 @@ export const BLOCK_PAYLOAD_SCHEMAS: Record<BlockType, z.ZodType<Record<string, u
   }),
   store_locator: styled({
     anchorId: optId,
+    variant: z.enum(["default", "zone-picker"]).nullish(),
     title: optText(200),
     subtitle: optText(400),
     cardStyle: z.enum(["classic", "modern"]).nullish(),
@@ -437,6 +438,19 @@ export const BLOCK_PAYLOAD_SCHEMAS: Record<BlockType, z.ZodType<Record<string, u
     defaultZoom: z.number().int().min(8).max(18).nullish(),
     pinIconUrl: optSafeImageUrl.nullish(),
     mapStyle: z.enum(["standard", "satellite", "hybrid"]).nullish(),
+    zones: z
+      .array(
+        z.object({
+          id: z.string().trim().min(1).max(64),
+          name: z.string().trim().min(1).max(120),
+          subtitle: optText(200),
+          districts: z.array(z.string().trim().max(80)).max(30).nullish(),
+        })
+      )
+      .max(24)
+      .nullish(),
+    applyButtonLabel: optText(80),
+    applyHref: optUrl,
     nearbyButtonLabel: optText(60),
     allDistrictsLabel: optText(80),
     addressLabel: optText(60),

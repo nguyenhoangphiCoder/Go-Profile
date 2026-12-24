@@ -1,6 +1,21 @@
 import type { PublicBranchItem } from "./types";
+import { normalizeViSearch } from "./geo-utils";
 
 export type NearbyRadiusOption = "top5" | 2 | 5 | 10 | "all";
+
+export interface StoreZoneInput {
+  id: string;
+  name: string;
+  subtitle?: string;
+  districts?: string[];
+}
+
+export interface ResolvedStoreZone {
+  id: string;
+  name: string;
+  subtitle?: string;
+  branches: PublicBranchItem[];
+}
 
 export interface GeoPoint {
   lat: number;
@@ -69,7 +84,9 @@ export function rankBranchesByOrigin(
   if (radiusOption === "top5") {
     filtered = withDistance.filter((item) => item.distKm !== null).slice(0, 5);
   } else if (typeof radiusOption === "number") {
-    filtered = withDistance.filter((item) => item.distKm !== null && item.distKm <= radiusOption);
+    filtered = withDistance.filter(
+      (item) => item.distKm !== null && item.distKm <= radiusOption
+    );
   }
 
   return filtered.map((item, idx) => ({
@@ -77,4 +94,55 @@ export function rankBranchesByOrigin(
     distKm: item.distKm,
     rank: item.distKm !== null ? idx + 1 : null,
   }));
+}
+
+/**
+ * Gom danh sách chi nhánh thành các Khu vực (dùng cho chế độ Chọn khu vực Tuyển dụng).
+ * - Nếu HR đã cấu hình `customZones`: lọc chi nhánh khớp theo danh sách quận/phường/từ khoá (không dấu).
+ * - Nếu chưa cấu hình `customZones`: tự động gom theo `branch.district` sẵn có.
+ */
+export function resolveZonesForBranches(
+  branches: PublicBranchItem[],
+  customZones?: StoreZoneInput[] | null
+): ResolvedStoreZone[] {
+  const validCustom = (customZones || []).filter((z) => z.name?.trim());
+  if (validCustom.length > 0) {
+    return validCustom.map((zone) => {
+      const keywords = (zone.districts || [])
+        .map((d) => normalizeViSearch(d))
+        .filter((d) => d.length > 0);
+
+      const matched =
+        keywords.length === 0
+          ? []
+          : branches.filter((b) => {
+              const hay = normalizeViSearch(`${b.district || ""} ${b.address || ""} ${b.name || ""}`);
+              return keywords.some((kw) => hay.includes(kw));
+            });
+
+      return {
+        id: zone.id,
+        name: zone.name.trim(),
+        subtitle: zone.subtitle?.trim() || undefined,
+        branches: matched,
+      };
+    });
+  }
+
+  const map = new Map<string, { id: string; name: string; branches: PublicBranchItem[] }>();
+  for (const b of branches) {
+    const raw = b.district?.trim() || "Khu vực khác";
+    const key = raw.toLowerCase();
+    const existing = map.get(key);
+    if (existing) {
+      existing.branches.push(b);
+      if (raw[0] === raw[0]?.toUpperCase() && existing.name[0] !== existing.name[0]?.toUpperCase()) {
+        existing.name = raw;
+      }
+    } else {
+      map.set(key, { id: key, name: raw, branches: [b] });
+    }
+  }
+
+  return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name, "vi"));
 }

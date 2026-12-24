@@ -3,6 +3,7 @@ import {
   formatDistanceKm,
   haversineKm,
   rankBranchesByOrigin,
+  resolveZonesForBranches,
 } from "@/features/branches/nearby-utils";
 import type { PublicBranchItem } from "@/features/branches/types";
 
@@ -84,5 +85,44 @@ describe("Nearby Branches Ranking & Radius Filter", () => {
     expect(formatDistanceKm(0.002)).toBe("10m");
     expect(formatDistanceKm(1.26)).toBe("1.3 km");
     expect(haversineKm(10.7725, 106.698, 10.7725, 106.698)).toBe(0);
+  });
+
+  it("resolveZonesForBranches tự gom theo Phường/Quận khi chưa cấu hình cụm khu riêng", () => {
+    const branches: PublicBranchItem[] = [
+      { ...makeBranch("a", "Quán A", 10.77, 106.7), district: "Phường Tân Sơn Nhì" },
+      { ...makeBranch("b", "Quán B", 10.78, 106.71), district: "phường tân sơn nhì" },
+      { ...makeBranch("c", "Quán C", 10.79, 106.72), district: "Phường Chánh Hưng" },
+    ];
+    const zones = resolveZonesForBranches(branches, []);
+    expect(zones).toHaveLength(2);
+    const tsn = zones.find((z) => z.name === "Phường Tân Sơn Nhì");
+    expect(tsn?.branches).toHaveLength(2);
+  });
+
+  it("resolveZonesForBranches gom đúng theo Cụm khu vực Tuyển dụng (khớp không dấu)", () => {
+    const branches: PublicBranchItem[] = [
+      {
+        ...makeBranch("1", "Gờ Âu Cơ", 10.79, 106.64),
+        district: "Tân Phú",
+        address: "123 Âu Cơ, Tân Phú",
+      },
+      {
+        ...makeBranch("2", "Gờ Cộng Hoà", 10.8, 106.65),
+        district: "Tân Bình",
+        address: "45 Cộng Hoà, Tân Bình",
+      },
+      {
+        ...makeBranch("3", "Gờ Lý Nam Đế", 10.76, 106.66),
+        district: "Quận 11",
+        address: "41 Lý Nam Đế, Q11",
+      },
+    ];
+    const zones = resolveZonesForBranches(branches, [
+      { id: "z1", name: "Khu Tân Bình – Tân Phú", districts: ["tan binh", "tan phu"] },
+      { id: "z2", name: "Khu Trung tâm", districts: ["Quận 11"] },
+    ]);
+    expect(zones).toHaveLength(2);
+    expect(zones[0].branches.map((b) => b.id)).toEqual(["1", "2"]);
+    expect(zones[1].branches.map((b) => b.id)).toEqual(["3"]);
   });
 });

@@ -32,6 +32,7 @@ import { normalizeViSearch } from "@/features/branches/geo-utils";
 import {
   formatDistanceKm,
   rankBranchesByOrigin,
+  resolveZonesForBranches,
   type NearbyRadiusOption,
   type SearchOrigin,
 } from "@/features/branches/nearby-utils";
@@ -176,10 +177,12 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
   const p = block.payload as StoreLocatorBlockPayload;
   const allBranches = useMemo(() => ctx.branches || [], [ctx.branches]);
 
+  const variant = p.variant || "default";
+  const isZonePicker = variant === "zone-picker";
   const cardStyle = p.cardStyle || "modern";
   const isClassic = cardStyle === "classic";
   const splitRatio = p.splitRatio || "60-40";
-  const mapRight = p.mapPosition === "right";
+  const mapRight = isZonePicker ? p.mapPosition !== "left" : p.mapPosition === "right";
   const accentColor = isSafeColor(p.accentColor) ? p.accentColor : "#b7985b";
   const heightPx =
     typeof p.heightPx === "number" && p.heightPx >= 400 && p.heightPx <= 760 ? p.heightPx : 560;
@@ -209,6 +212,7 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
 
   const [search, setSearch] = useState("");
   const [district, setDistrict] = useState("all");
+  const [selectedZoneId, setSelectedZoneId] = useState<string>("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [onlyAc, setOnlyAc] = useState(false);
   const [onlyCarParking, setOnlyCarParking] = useState(false);
@@ -1361,10 +1365,38 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
     </div>
   );
 
+  const resolvedZones = useMemo(
+    () => (isZonePicker ? resolveZonesForBranches(allBranches, p.zones) : []),
+    [isZonePicker, allBranches, p.zones]
+  );
+
+  const zonePickerBranches = useMemo(() => {
+    if (!isZonePicker) return filtered;
+    const zoneBase =
+      selectedZoneId === "all"
+        ? allBranches
+        : resolvedZones.find((z) => z.id === selectedZoneId)?.branches || [];
+    if (origin) {
+      return rankBranchesByOrigin(zoneBase, userPos, radiusOption).map((r) => r.branch);
+    }
+    return zoneBase;
+  }, [
+    isZonePicker,
+    filtered,
+    selectedZoneId,
+    allBranches,
+    resolvedZones,
+    origin,
+    userPos,
+    radiusOption,
+  ]);
+
+  const mapBranches = isZonePicker ? zonePickerBranches : filtered;
+
   const mapNode = (
     <>
       <StoreLocatorMap
-        branches={filtered}
+        branches={mapBranches}
         selectedId={selectedId}
         defaultZoom={p.defaultZoom || 12}
         heightPx={heightPx}
@@ -1385,6 +1417,274 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
       {renderMapOverlays()}
     </>
   );
+
+  if (isZonePicker) {
+    const activeZone =
+      selectedZoneId === "all" ? null : resolvedZones.find((z) => z.id === selectedZoneId) || null;
+    const applyHref = p.applyHref?.trim() || "";
+    const applyLabel = p.applyButtonLabel?.trim() || "Ứng tuyển khu vực này";
+
+    return (
+      <section
+        id={p.anchorId || undefined}
+        className="py-5 @min-[48rem]:py-10 space-y-4 @min-[48rem]:space-y-6 scroll-mt-24"
+      >
+        {(p.title?.trim() || p.subtitle?.trim()) && (
+          <div data-edit-field="title" className="space-y-1.5 text-left">
+            {p.title?.trim() && (
+              <h2
+                className="text-2xl @min-[48rem]:text-3xl font-bold tracking-tight"
+                style={{ fontFamily: "var(--gp-font-heading)", color: "var(--gp-heading-color)" }}
+              >
+                {p.title}
+              </h2>
+            )}
+            {p.subtitle?.trim() && (
+              <p className="text-xs @min-[48rem]:text-sm opacity-75 leading-relaxed">
+                {p.subtitle}
+              </p>
+            )}
+          </div>
+        )}
+
+        {/* Mobile Tab Switcher */}
+        <div
+          className="sticky z-30 @min-[56rem]:hidden bg-white/95 backdrop-blur-sm py-1.5 -mx-1 px-1"
+          style={{ top: `${stickyTabTop}px` }}
+        >
+          <div className="flex items-center gap-1 p-1 rounded-xl border border-zinc-200 bg-zinc-100/90 shadow-xs">
+            <button
+              type="button"
+              onClick={() => setMobileView("list")}
+              className={`flex-1 inline-flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                mobileView === "list" ? "bg-[#111111] text-white shadow-2xs" : "text-zinc-600"
+              }`}
+            >
+              <List className="w-3.5 h-3.5" />
+              <span>Chọn khu vực ({resolvedZones.length})</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobileView("map")}
+              className={`flex-1 inline-flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                mobileView === "map" ? "bg-[#111111] text-white shadow-2xs" : "text-zinc-600"
+              }`}
+            >
+              <MapIcon className="w-3.5 h-3.5" />
+              <span>
+                {mobileMapTabLabel} ({mapBranches.length})
+              </span>
+            </button>
+          </div>
+        </div>
+
+        {/* 2 CỘT: TRÁI CHỌN KHU VỰC — PHẢI BẢN ĐỒ */}
+        <div
+          className="grid grid-cols-1 @min-[56rem]:grid-cols-12 rounded-2xl border overflow-hidden shadow-xs"
+          style={{ borderColor: "var(--gp-surface-border)", backgroundColor: "#FFFFFF" }}
+        >
+          {/* Cột chọn khu vực (mặc định bên trái) */}
+          <div
+            className={`${listColClass} ${
+              mapRight
+                ? "@min-[56rem]:order-1 @min-[56rem]:border-r"
+                : "@min-[56rem]:order-2 @min-[56rem]:border-l"
+            } flex flex-col bg-[#FAF9F6] ${
+              mobileView === "list" ? "flex" : "hidden @min-[56rem]:flex"
+            }`}
+            style={{ borderColor: "var(--gp-surface-border)", height: `${heightPx}px` }}
+          >
+            {/* Thanh tiêu đề + nút Tất cả khu vực */}
+            <div className="p-3.5 border-b border-zinc-200/80 bg-white flex items-center justify-between gap-2 shrink-0">
+              <div className="min-w-0">
+                <p className="text-xs font-bold uppercase tracking-wider text-zinc-900">
+                  Chọn khu vực làm việc
+                </p>
+                <p className="text-[11px] text-zinc-500">
+                  Bấm vào từng khu để xem vị trí quán trên bản đồ
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedZoneId("all");
+                  setSelectedId(null);
+                  clearOrigin();
+                }}
+                className={`shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer ${
+                  selectedZoneId === "all" && !origin
+                    ? "bg-[#111111] text-white border-[#111111]"
+                    : "bg-white text-zinc-700 border-zinc-300 hover:border-zinc-500"
+                }`}
+              >
+                Tất cả ({allBranches.length})
+              </button>
+            </div>
+
+            {/* Danh sách các thẻ Khu vực */}
+            <div className="flex-1 overflow-y-auto p-3 space-y-2">
+              {resolvedZones.length === 0 ? (
+                <div className="py-10 text-center text-xs text-zinc-500">
+                  Chưa có dữ liệu chi nhánh hoặc khu vực.
+                </div>
+              ) : (
+                resolvedZones.map((zone) => {
+                  const isActive = selectedZoneId === zone.id;
+                  return (
+                    <div
+                      key={zone.id}
+                      className={`rounded-xl border transition-all overflow-hidden ${
+                        isActive
+                          ? "bg-white shadow-sm ring-1"
+                          : "bg-white/80 border-zinc-200/90 hover:border-zinc-400"
+                      }`}
+                      style={
+                        isActive
+                          ? { borderColor: accentColor, boxShadow: `0 0 0 1px ${accentColor}` }
+                          : undefined
+                      }
+                    >
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedZoneId(isActive ? "all" : zone.id);
+                          setSelectedId(null);
+                          clearRoute();
+                        }}
+                        className="w-full px-3.5 py-3 flex items-center justify-between gap-2.5 text-left cursor-pointer"
+                      >
+                        <div className="flex items-start gap-2.5 min-w-0">
+                          <span
+                            className="mt-0.5 w-6 h-6 rounded-lg flex items-center justify-center shrink-0"
+                            style={{
+                              backgroundColor: isActive ? accentColor : "#F4F4F5",
+                              color: isActive ? "#FFFFFF" : "#52525B",
+                            }}
+                          >
+                            <MapPin className="w-3.5 h-3.5" />
+                          </span>
+                          <div className="min-w-0">
+                            <p className="text-[13px] font-bold text-[#111111] leading-snug">
+                              {zone.name}
+                            </p>
+                            {zone.subtitle && (
+                              <p className="text-[11px] text-zinc-500 mt-0.5 leading-snug">
+                                {zone.subtitle}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                        <span
+                          className={`shrink-0 px-2 py-0.5 rounded-full text-[11px] font-semibold tabular-nums ${
+                            isActive ? "bg-[#111111] text-white" : "bg-zinc-100 text-zinc-700"
+                          }`}
+                        >
+                          {zone.branches.length} quán
+                        </span>
+                      </button>
+
+                      {/* Khi chọn khu vực -> mở danh sách quán trong khu + nút xem trên bản đồ */}
+                      {isActive && (
+                        <div className="px-3.5 pb-3 pt-2 border-t border-zinc-100 space-y-2 bg-[#FAF8F3]/60">
+                          {zone.branches.length === 0 ? (
+                            <p className="text-[11px] text-zinc-500">
+                              Chưa có chi nhánh nào khớp khu vực này.
+                            </p>
+                          ) : (
+                            <div className="space-y-1.5 max-h-48 overflow-y-auto pr-0.5">
+                              {zone.branches.map((b) => {
+                                const bSelected = selectedId === b.id;
+                                return (
+                                  <button
+                                    key={b.id}
+                                    type="button"
+                                    onClick={() => {
+                                      setSelectedId(b.id);
+                                      setMobileView("map");
+                                    }}
+                                    className={`w-full text-left px-2.5 py-2 rounded-lg border transition-colors cursor-pointer ${
+                                      bSelected
+                                        ? "bg-white border-[#b7985b] shadow-2xs"
+                                        : "bg-white/80 border-zinc-200/70 hover:bg-white hover:border-zinc-300"
+                                    }`}
+                                  >
+                                    <p className="text-xs font-bold text-[#111111] leading-snug">
+                                      {b.name}
+                                    </p>
+                                    <p className="text-[11px] text-zinc-500 leading-snug mt-0.5">
+                                      {b.address}
+                                    </p>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          )}
+
+                          <div className="flex items-center gap-2 pt-1">
+                            <button
+                              type="button"
+                              onClick={() => setMobileView("map")}
+                              className="@min-[56rem]:hidden flex-1 h-8 px-3 rounded-lg border border-zinc-300 bg-white text-[11px] font-semibold text-[#111111] inline-flex items-center justify-center gap-1 cursor-pointer"
+                            >
+                              <MapIcon className="w-3.5 h-3.5" />
+                              <span>Xem trên bản đồ</span>
+                            </button>
+                            {applyHref && (
+                              <a
+                                href={ctx.mode === "public" ? applyHref : undefined}
+                                onClick={
+                                  ctx.mode === "public" ? undefined : (e) => e.preventDefault()
+                                }
+                                target={
+                                  ctx.mode === "public" && /^https?:\/\//i.test(applyHref)
+                                    ? "_blank"
+                                    : undefined
+                                }
+                                rel={
+                                  ctx.mode === "public" && /^https?:\/\//i.test(applyHref)
+                                    ? "noopener noreferrer"
+                                    : undefined
+                                }
+                                style={{ backgroundColor: accentColor }}
+                                className="flex-1 h-8 px-3 rounded-lg text-white text-[11px] font-bold inline-flex items-center justify-center gap-1 hover:opacity-90 transition-opacity"
+                              >
+                                <span>{applyLabel}</span>
+                              </a>
+                            )}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })
+              )}
+            </div>
+
+            {activeZone && (
+              <div className="px-3.5 py-2 border-t border-zinc-200/80 bg-white text-[11px] text-zinc-600 flex items-center justify-between shrink-0">
+                <span>
+                  Đang xem: <strong className="text-[#111111]">{activeZone.name}</strong>
+                </span>
+                <span className="font-semibold text-[#111111]">
+                  {activeZone.branches.length} chi nhánh
+                </span>
+              </div>
+            )}
+          </div>
+
+          {/* Cột bản đồ (mặc định bên phải) */}
+          <div
+            className={`${mapColClass} ${
+              mapRight ? "@min-[56rem]:order-2" : "@min-[56rem]:order-1"
+            } relative isolate z-0 ${mobileView === "map" ? "block" : "hidden @min-[56rem]:block"}`}
+            style={{ height: `${heightPx}px` }}
+          >
+            {mapNode}
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   if (isClassic) {
     return (

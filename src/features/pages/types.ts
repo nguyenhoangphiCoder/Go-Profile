@@ -111,8 +111,18 @@ export interface LeadFormBlockPayload {
   customFields?: LeadFormCustomField[];
 }
 
+export interface StoreLocatorZoneItem {
+  id: string;
+  name: string;
+  subtitle?: string;
+  /** Danh sách tên quận/phường/đường khớp không dấu (VD: ["Quận 1", "Quận 3"]). */
+  districts?: string[];
+}
+
 export interface StoreLocatorBlockPayload {
   anchorId?: string;
+  /** Chế độ hiển thị: default (danh sách chi nhánh) hoặc zone-picker (trái chọn khu vực, phải bản đồ — Tuyển dụng). */
+  variant?: "default" | "zone-picker";
   title?: string;
   subtitle?: string;
   cardStyle?: "classic" | "modern";
@@ -131,6 +141,10 @@ export interface StoreLocatorBlockPayload {
   defaultZoom?: number;
   pinIconUrl?: string;
   mapStyle?: "standard" | "satellite" | "hybrid";
+  /** Danh sách cụm khu vực tuỳ chỉnh cho variant="zone-picker" (để trống sẽ tự gom theo Phường/Quận). */
+  zones?: StoreLocatorZoneItem[];
+  applyButtonLabel?: string;
+  applyHref?: string;
   nearbyButtonLabel?: string;
   allDistrictsLabel?: string;
   addressLabel?: string;

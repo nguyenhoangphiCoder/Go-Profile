@@ -774,6 +774,169 @@ export function StoreLocatorEditor({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
+          <label className="block font-semibold text-muted-foreground mb-1">Chế độ hiển thị</label>
+          <Select
+            size="sm"
+            value={p.variant || "default"}
+            onChange={(v) =>
+              updatePayload({
+                variant: v as "default" | "zone-picker",
+                ...(v === "zone-picker" && !p.mapPosition ? { mapPosition: "right" } : {}),
+              })
+            }
+            options={[
+              { value: "default", label: "Danh sách chi nhánh (Mặc định)" },
+              { value: "zone-picker", label: "Chọn khu vực & Bản đồ (Tuyển dụng)" },
+            ]}
+            className="w-full"
+          />
+        </div>
+        <div>
+          <label className="block font-semibold text-muted-foreground mb-1">Vị trí Bản đồ</label>
+          <Select
+            size="sm"
+            value={p.mapPosition || (p.variant === "zone-picker" ? "right" : "left")}
+            onChange={(v) => updatePayload({ mapPosition: v as "left" | "right" })}
+            options={[
+              { value: "left", label: "Bản đồ bên trái — Danh sách bên phải" },
+              { value: "right", label: "Chọn khu bên trái — Bản đồ bên phải" },
+            ]}
+            className="w-full"
+          />
+        </div>
+      </div>
+
+      {p.variant === "zone-picker" && (
+        <div className="p-3 rounded-xl border border-primary/25 bg-primary/5 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <p className="text-xs font-bold text-foreground">Cụm khu vực Tuyển dụng (tuỳ chọn)</p>
+              <p className="text-[11px] text-muted-foreground">
+                Để trống sẽ tự động gom theo Phường/Quận có sẵn. Thêm cụm khu để gộp nhiều quận vào
+                cùng 1 khu vực (VD: Khu Tân Bình – Tân Phú).
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                const current = p.zones || [];
+                updatePayload({
+                  zones: [
+                    ...current,
+                    {
+                      id: `zone-${Date.now()}`,
+                      name: `Khu vực ${current.length + 1}`,
+                      subtitle: "",
+                      districts: [],
+                    },
+                  ],
+                });
+              }}
+              className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-foreground text-background text-[11px] font-semibold hover:opacity-90 cursor-pointer"
+            >
+              <Plus className="w-3 h-3" />
+              <span>Thêm khu</span>
+            </button>
+          </div>
+
+          {(p.zones || []).length > 0 && (
+            <div className="space-y-2">
+              {(p.zones || []).map((z, idx) => (
+                <div
+                  key={z.id}
+                  className="p-2.5 rounded-lg border border-border bg-background space-y-2"
+                >
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={z.name}
+                      onChange={(e) => {
+                        const next = [...(p.zones || [])];
+                        next[idx] = { ...z, name: e.target.value };
+                        updatePayload({ zones: next });
+                      }}
+                      placeholder="VD: Khu vực 1 — Tân Bình, Tân Phú"
+                      className="flex-1 px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-input bg-background"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const next = (p.zones || []).filter((_, i) => i !== idx);
+                        updatePayload({ zones: next });
+                      }}
+                      className="p-1.5 rounded-lg text-muted-foreground hover:text-red-600 hover:bg-red-500/10 cursor-pointer"
+                      title="Xoá khu vực"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                  <input
+                    type="text"
+                    value={z.subtitle || ""}
+                    onChange={(e) => {
+                      const next = [...(p.zones || [])];
+                      next[idx] = { ...z, subtitle: e.target.value };
+                      updatePayload({ zones: next });
+                    }}
+                    placeholder="Mô tả ngắn (VD: Đang tuyển Pha chế & Phục vụ)"
+                    className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-input bg-background"
+                  />
+                  <div>
+                    <label className="block text-[10px] font-semibold text-muted-foreground mb-1">
+                      Các quận / phường / đường thuộc khu này (cách nhau bằng dấu phẩy)
+                    </label>
+                    <input
+                      type="text"
+                      value={(z.districts || []).join(", ")}
+                      onChange={(e) => {
+                        const list = e.target.value
+                          .split(",")
+                          .map((s) => s.trim())
+                          .filter(Boolean);
+                        const next = [...(p.zones || [])];
+                        next[idx] = { ...z, districts: list };
+                        updatePayload({ zones: next });
+                      }}
+                      placeholder="VD: Tân Bình, Tân Phú, Âu Cơ, Lũy Bán Bích"
+                      className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-input bg-background"
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-border/60">
+            <div>
+              <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                Nhãn nút ứng tuyển (tuỳ chọn)
+              </label>
+              <input
+                type="text"
+                value={p.applyButtonLabel || ""}
+                onChange={(e) => updatePayload({ applyButtonLabel: e.target.value })}
+                placeholder="VD: Ứng tuyển khu vực này"
+                className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-input bg-background"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                Link hoặc Neo tới Form ứng tuyển
+              </label>
+              <input
+                type="text"
+                value={p.applyHref || ""}
+                onChange={(e) => updatePayload({ applyHref: e.target.value })}
+                placeholder="VD: #form-ung-tuyen hoặc https://..."
+                className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-input bg-background"
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
           <label className="block font-semibold text-muted-foreground mb-1">
             Phong cách hiển thị
           </label>
@@ -981,7 +1144,9 @@ export function StoreLocatorEditor({
         </summary>
         <div className="p-3.5 pt-2 border-t border-border/60 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
-            <label className="block text-[11px] text-muted-foreground mb-1">Nút định vị Gần tôi</label>
+            <label className="block text-[11px] text-muted-foreground mb-1">
+              Nút định vị Gần tôi
+            </label>
             <input
               type="text"
               value={p.nearbyButtonLabel ?? "Gần tôi"}
@@ -990,7 +1155,9 @@ export function StoreLocatorEditor({
             />
           </div>
           <div>
-            <label className="block text-[11px] text-muted-foreground mb-1">Nhãn Tất cả khu vực</label>
+            <label className="block text-[11px] text-muted-foreground mb-1">
+              Nhãn Tất cả khu vực
+            </label>
             <input
               type="text"
               value={p.allDistrictsLabel ?? "Tất cả khu vực"}
@@ -1008,7 +1175,9 @@ export function StoreLocatorEditor({
             />
           </div>
           <div>
-            <label className="block text-[11px] text-muted-foreground mb-1">Nhãn Số điện thoại</label>
+            <label className="block text-[11px] text-muted-foreground mb-1">
+              Nhãn Số điện thoại
+            </label>
             <input
               type="text"
               value={p.phoneLabel ?? "Số điện thoại:"}
@@ -1017,7 +1186,9 @@ export function StoreLocatorEditor({
             />
           </div>
           <div>
-            <label className="block text-[11px] text-muted-foreground mb-1">Nhãn Giờ làm việc</label>
+            <label className="block text-[11px] text-muted-foreground mb-1">
+              Nhãn Giờ làm việc
+            </label>
             <input
               type="text"
               value={p.hoursLabel ?? "Giờ làm việc:"}
@@ -1035,7 +1206,9 @@ export function StoreLocatorEditor({
             />
           </div>
           <div>
-            <label className="block text-[11px] text-muted-foreground mb-1">Nút Đang chỉ đường</label>
+            <label className="block text-[11px] text-muted-foreground mb-1">
+              Nút Đang chỉ đường
+            </label>
             <input
               type="text"
               value={p.routingButtonLabel ?? "Đang chỉ đường"}
@@ -1053,7 +1226,9 @@ export function StoreLocatorEditor({
             />
           </div>
           <div>
-            <label className="block text-[11px] text-muted-foreground mb-1">Tab mobile Bản đồ</label>
+            <label className="block text-[11px] text-muted-foreground mb-1">
+              Tab mobile Bản đồ
+            </label>
             <input
               type="text"
               value={p.mobileMapTabLabel ?? "Bản đồ"}
@@ -1062,7 +1237,9 @@ export function StoreLocatorEditor({
             />
           </div>
           <div>
-            <label className="block text-[11px] text-muted-foreground mb-1">Tab mobile Danh sách</label>
+            <label className="block text-[11px] text-muted-foreground mb-1">
+              Tab mobile Danh sách
+            </label>
             <input
               type="text"
               value={p.mobileListTabLabel ?? "Danh sách"}
@@ -1071,7 +1248,9 @@ export function StoreLocatorEditor({
             />
           </div>
           <div>
-            <label className="block text-[11px] text-muted-foreground mb-1">Tiêu đề khi tìm trống</label>
+            <label className="block text-[11px] text-muted-foreground mb-1">
+              Tiêu đề khi tìm trống
+            </label>
             <input
               type="text"
               value={p.emptyResultTitle ?? "Không tìm thấy chi nhánh phù hợp"}
@@ -1080,7 +1259,9 @@ export function StoreLocatorEditor({
             />
           </div>
           <div>
-            <label className="block text-[11px] text-muted-foreground mb-1">Gợi ý khi tìm trống</label>
+            <label className="block text-[11px] text-muted-foreground mb-1">
+              Gợi ý khi tìm trống
+            </label>
             <input
               type="text"
               value={p.emptyResultHint ?? "Thử nhập tên đường khác hoặc chọn Tất cả quận."}

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -283,13 +284,22 @@ export function RecruitmentBoardView({
     normalizeVietnamese(j.experience).includes("khong yeu cau")
   ).length;
 
+  const modalThemeStyle = {
+    ["--rb-primary" as string]: primaryColor,
+    ["--rb-heading" as string]: headingColor,
+  };
+
+  const renderModal = (node: ReactNode) => {
+    if (typeof document === "undefined") return node;
+    return createPortal(node, document.body);
+  };
+
   return (
     <div
       className="w-full text-[#212529] select-text pb-16"
       style={{
         backgroundColor: pageBgColor,
-        ["--rb-primary" as string]: primaryColor,
-        ["--rb-heading" as string]: headingColor,
+        ...modalThemeStyle,
       }}
     >
       <div className="w-full max-w-[1140px] mx-auto px-4 pt-6 md:pt-8 space-y-8">
@@ -320,11 +330,7 @@ export function RecruitmentBoardView({
                 className="-mt-12 md:-mt-16 shrink-0 w-[108px] h-[68px] md:w-[132px] md:h-[82px] rounded-xl bg-black border-4 border-white shadow-md overflow-hidden flex items-center justify-center p-2"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={logoSrc}
-                  alt={companyName}
-                  className="w-full h-full object-contain"
-                />
+                <img src={logoSrc} alt={companyName} className="w-full h-full object-contain" />
               </div>
             )}
 
@@ -373,66 +379,66 @@ export function RecruitmentBoardView({
 
         {/* 2. Về chúng tôi (2-column HRONLINE style) */}
         {showAboutSection && (
-        <section
-          data-edit-section="about"
-          className="bg-white rounded-2xl shadow-[0_2px_20px_rgba(0,0,0,0.06)] p-5 md:p-8"
-        >
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-center">
-            {aboutSrc && (
-              <div className="md:col-span-5">
-                <div className="rounded-xl overflow-hidden bg-[#f0f2f5] aspect-[4/3]">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={aboutSrc}
-                    alt={payload.aboutTitle || "Về chúng tôi"}
-                    className="w-full h-full object-cover"
-                  />
+          <section
+            data-edit-section="about"
+            className="bg-white rounded-2xl shadow-[0_2px_20px_rgba(0,0,0,0.06)] p-5 md:p-8"
+          >
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-center">
+              {aboutSrc && (
+                <div className="md:col-span-5">
+                  <div className="rounded-xl overflow-hidden bg-[#f0f2f5] aspect-[4/3]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={aboutSrc}
+                      alt={payload.aboutTitle || "Về chúng tôi"}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                </div>
+              )}
+
+              <div className={aboutSrc ? "md:col-span-7 space-y-4" : "md:col-span-12 space-y-4"}>
+                <div>
+                  <div className="w-12 h-1 rounded-full bg-[var(--rb-primary)] mb-3" />
+                  <h2
+                    className="text-2xl font-bold text-[var(--rb-heading)]"
+                    style={{ fontFamily: 'var(--font-josefin-sans), "Josefin Sans", sans-serif' }}
+                  >
+                    {payload.aboutTitle || "Về chúng tôi"}
+                  </h2>
+                </div>
+
+                <p className="text-[15px] leading-[1.75] text-[#4A5568] text-justify">
+                  {payload.aboutBody ||
+                    "Gờ càfê là chuỗi có hơn 50+ quán cà phê TRUYỀN THỐNG tại Sài Gòn. Không phải các cửa hàng có không gian sang chảnh, vị trí đắc địa hay bắt kịp các thức uống theo thời, Gờ càfê chú trọng vào chất lượng cà phê, những trải nghiệm thoải mái, không gian thân thuộc, giá cả phù hợp đủ để khách hàng có thể đến hàng ngày."}
+                </p>
+
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                  <a
+                    href="#tin-tuyen-dung"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--rb-primary)] text-white text-sm font-semibold hover:opacity-90 transition-opacity shadow-sm"
+                  >
+                    <span>{payload.ctaApplyLabel || "Ứng tuyển ngay"}</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </a>
+                  <Link
+                    href={qaHref}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#D8E1EE] bg-[#F8FAFC] text-[var(--rb-heading)] text-sm font-semibold hover:bg-[#EEF2F8] transition-colors"
+                  >
+                    <HelpCircle className="w-4 h-4 text-[#b38302]" />
+                    <span>{payload.qaLabel || "Câu hỏi thường gặp"}</span>
+                  </Link>
+                  <Link
+                    href={branchesHref}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#D8E1EE] bg-white text-[#4A5568] text-sm font-medium hover:bg-[#F8FAFC] transition-colors"
+                  >
+                    <MapPin className="w-4 h-4 text-[var(--rb-primary)]" />
+                    <span>{payload.branchesLabel || "Xem 50+ chi nhánh"}</span>
+                  </Link>
                 </div>
               </div>
-            )}
-
-            <div className={aboutSrc ? "md:col-span-7 space-y-4" : "md:col-span-12 space-y-4"}>
-              <div>
-                <div className="w-12 h-1 rounded-full bg-[var(--rb-primary)] mb-3" />
-                <h2
-                  className="text-2xl font-bold text-[var(--rb-heading)]"
-                  style={{ fontFamily: 'var(--font-josefin-sans), "Josefin Sans", sans-serif' }}
-                >
-                  {payload.aboutTitle || "Về chúng tôi"}
-                </h2>
-              </div>
-
-              <p className="text-[15px] leading-[1.75] text-[#4A5568] text-justify">
-                {payload.aboutBody ||
-                  "Gờ càfê là chuỗi có hơn 50+ quán cà phê TRUYỀN THỐNG tại Sài Gòn. Không phải các cửa hàng có không gian sang chảnh, vị trí đắc địa hay bắt kịp các thức uống theo thời, Gờ càfê chú trọng vào chất lượng cà phê, những trải nghiệm thoải mái, không gian thân thuộc, giá cả phù hợp đủ để khách hàng có thể đến hàng ngày."}
-              </p>
-
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <a
-                  href="#tin-tuyen-dung"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--rb-primary)] text-white text-sm font-semibold hover:opacity-90 transition-opacity shadow-sm"
-                >
-                  <span>{payload.ctaApplyLabel || "Ứng tuyển ngay"}</span>
-                  <ArrowRight className="w-4 h-4" />
-                </a>
-                <Link
-                  href={qaHref}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#D8E1EE] bg-[#F8FAFC] text-[var(--rb-heading)] text-sm font-semibold hover:bg-[#EEF2F8] transition-colors"
-                >
-                  <HelpCircle className="w-4 h-4 text-[#b38302]" />
-                  <span>{payload.qaLabel || "Câu hỏi thường gặp"}</span>
-                </Link>
-                <Link
-                  href={branchesHref}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#D8E1EE] bg-white text-[#4A5568] text-sm font-medium hover:bg-[#F8FAFC] transition-colors"
-                >
-                  <MapPin className="w-4 h-4 text-[var(--rb-primary)]" />
-                  <span>{payload.branchesLabel || "Xem 50+ chi nhánh"}</span>
-                </Link>
-              </div>
             </div>
-          </div>
-        </section>
+          </section>
         )}
 
         {/* 3. Tin tuyển dụng (Search + Filter + Cards) */}
@@ -455,62 +461,68 @@ export function RecruitmentBoardView({
 
           {/* Search bar pill */}
           {showSearch && (
-          <div className="bg-white rounded-full shadow-[0_2px_14px_rgba(0,0,0,0.06)] p-1.5 pl-4 flex items-center gap-2 border border-[#E5EAF2]">
-            <Search className="w-4 h-4 text-[#6B7280] shrink-0" />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={searchPlaceholder}
-              className="flex-1 min-w-0 bg-transparent border-0 outline-none text-sm text-[#212529] placeholder:text-[#8E96A4] py-2"
-            />
-            {query && (
-              <button
-                type="button"
-                onClick={() => setQuery("")}
-                className="p-1.5 text-[#8E96A4] hover:text-[#212529] cursor-pointer"
-                aria-label="Xóa tìm kiếm"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            )}
-            <span className="w-9 h-9 rounded-full bg-[var(--rb-primary)] text-white inline-flex items-center justify-center shrink-0">
-              <ArrowRight className="w-4 h-4" />
-            </span>
-          </div>
+            <div className="bg-white rounded-full shadow-[0_2px_14px_rgba(0,0,0,0.06)] p-1.5 pl-4 flex items-center gap-2 border border-[#E5EAF2]">
+              <Search className="w-4 h-4 text-[#6B7280] shrink-0" />
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={searchPlaceholder}
+                className="flex-1 min-w-0 bg-transparent border-0 outline-none text-sm text-[#212529] placeholder:text-[#8E96A4] py-2"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => setQuery("")}
+                  className="p-1.5 text-[#8E96A4] hover:text-[#212529] cursor-pointer"
+                  aria-label="Xóa tìm kiếm"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+              <span className="w-9 h-9 rounded-full bg-[var(--rb-primary)] text-white inline-flex items-center justify-center shrink-0">
+                <ArrowRight className="w-4 h-4" />
+              </span>
+            </div>
           )}
 
           {/* Filter pills */}
           {showFilterTabs && (
-          <div className="flex flex-wrap items-center gap-2">
-            {(
-              [
-                { id: "all", label: `${payload.filterAllLabel || "Tất cả"} (${jobs.length})` },
-                { id: "store", label: `${payload.filterStoreLabel || "Tại cửa hàng"} (${storeCount})` },
-                { id: "office", label: `${payload.filterOfficeLabel || "Kho / Văn phòng"} (${officeCount})` },
-                {
-                  id: "no-exp",
-                  label: `${payload.filterNoExpLabel || "Không yêu cầu kinh nghiệm"} (${noExpCount})`,
-                },
-              ] as const
-            ).map((tab) => {
-              const active = filterTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setFilterTab(tab.id)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
-                    active
-                      ? "bg-[var(--rb-primary)] text-white shadow-sm"
-                      : "bg-white text-[#4A5568] border border-[#E2E8F0] hover:border-[var(--rb-primary)]"
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {(
+                [
+                  { id: "all", label: `${payload.filterAllLabel || "Tất cả"} (${jobs.length})` },
+                  {
+                    id: "store",
+                    label: `${payload.filterStoreLabel || "Tại cửa hàng"} (${storeCount})`,
+                  },
+                  {
+                    id: "office",
+                    label: `${payload.filterOfficeLabel || "Kho / Văn phòng"} (${officeCount})`,
+                  },
+                  {
+                    id: "no-exp",
+                    label: `${payload.filterNoExpLabel || "Không yêu cầu kinh nghiệm"} (${noExpCount})`,
+                  },
+                ] as const
+              ).map((tab) => {
+                const active = filterTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setFilterTab(tab.id)}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+                      active
+                        ? "bg-[var(--rb-primary)] text-white shadow-sm"
+                        : "bg-white text-[#4A5568] border border-[#E2E8F0] hover:border-[var(--rb-primary)]"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
           )}
 
           {/* Job Cards Grid */}
@@ -620,381 +632,386 @@ export function RecruitmentBoardView({
       </div>
 
       {/* Modal Chi tiết công việc */}
-      {selectedJob && (
-        <div
-          className="fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px] flex items-center justify-center p-3 md:p-6"
-          onClick={() => setSelectedJob(null)}
-        >
+      {selectedJob &&
+        renderModal(
           <div
-            className="bg-white rounded-2xl w-full max-w-[780px] max-h-[90vh] flex flex-col overflow-hidden shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 z-[9999] bg-black/55 backdrop-blur-[2px] flex items-center justify-center p-3 md:p-6 text-[#212529] select-text"
+            style={modalThemeStyle}
+            onClick={() => setSelectedJob(null)}
           >
-            {/* Modal Header */}
-            <div className="relative bg-[var(--rb-heading)] text-white p-5 md:p-6 shrink-0">
-              {detailBannerSrc && (
-                /* eslint-disable-next-line @next/next/no-img-element */
-                <img
-                  src={detailBannerSrc}
-                  alt=""
-                  aria-hidden="true"
-                  className="absolute inset-0 w-full h-full object-cover opacity-20"
-                />
-              )}
-              <div className="relative flex items-start justify-between gap-4">
-                <div className="space-y-1.5">
-                  <span className="inline-block text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/15 text-white">
-                    {selectedJob.employmentType}
-                  </span>
-                  <h3 className="text-xl md:text-2xl font-bold leading-snug">
-                    {selectedJob.title}
-                  </h3>
-                  <p className="text-xs text-white/80">
-                    {selectedJob.company || companyName} • Hạn ứng tuyển: {selectedJob.deadlineDate}
-                  </p>
+            <div
+              className="bg-white rounded-2xl w-full max-w-[780px] max-h-[90vh] flex flex-col overflow-hidden shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Modal Header */}
+              <div className="relative bg-[var(--rb-heading)] text-white p-5 md:p-6 shrink-0">
+                {detailBannerSrc && (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={detailBannerSrc}
+                    alt=""
+                    aria-hidden="true"
+                    className="absolute inset-0 w-full h-full object-cover opacity-20"
+                  />
+                )}
+                <div className="relative flex items-start justify-between gap-4">
+                  <div className="space-y-1.5">
+                    <span className="inline-block text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/15 text-white">
+                      {selectedJob.employmentType}
+                    </span>
+                    <h3 className="text-xl md:text-2xl font-bold leading-snug">
+                      {selectedJob.title}
+                    </h3>
+                    <p className="text-xs text-white/80">
+                      {selectedJob.company || companyName} • Hạn ứng tuyển:{" "}
+                      {selectedJob.deadlineDate}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedJob(null)}
+                    className="p-2 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors cursor-pointer shrink-0"
+                    aria-label="Đóng"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedJob(null)}
-                  className="p-2 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors cursor-pointer shrink-0"
-                  aria-label="Đóng"
-                >
-                  <X className="w-5 h-5" />
-                </button>
               </div>
-            </div>
 
-            {/* Modal Body */}
-            <div className="overflow-y-auto p-5 md:p-6 space-y-6 text-sm text-[#333333] leading-relaxed">
-              {/* Summary grid */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div className="rounded-xl bg-[#F4F6FA] p-3">
-                  <div className="text-[11px] text-[#6B7280]">Mức lương</div>
-                  <div className="font-bold text-[#102A52] mt-0.5">{selectedJob.salary}</div>
-                </div>
-                <div className="rounded-xl bg-[#F4F6FA] p-3">
-                  <div className="text-[11px] text-[#6B7280]">Số lượng</div>
-                  <div className="font-bold text-[#102A52] mt-0.5">
-                    {selectedJob.openings} nhân sự
+              {/* Modal Body */}
+              <div className="overflow-y-auto p-5 md:p-6 space-y-6 text-sm text-[#333333] leading-relaxed">
+                {/* Summary grid */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div className="rounded-xl bg-[#F4F6FA] p-3">
+                    <div className="text-[11px] text-[#6B7280]">Mức lương</div>
+                    <div className="font-bold text-[#102A52] mt-0.5">{selectedJob.salary}</div>
+                  </div>
+                  <div className="rounded-xl bg-[#F4F6FA] p-3">
+                    <div className="text-[11px] text-[#6B7280]">Số lượng</div>
+                    <div className="font-bold text-[#102A52] mt-0.5">
+                      {selectedJob.openings} nhân sự
+                    </div>
+                  </div>
+                  <div className="rounded-xl bg-[#F4F6FA] p-3">
+                    <div className="text-[11px] text-[#6B7280]">Kinh nghiệm</div>
+                    <div className="font-bold text-[#102A52] mt-0.5">{selectedJob.experience}</div>
+                  </div>
+                  <div className="rounded-xl bg-[#F4F6FA] p-3">
+                    <div className="text-[11px] text-[#6B7280]">Khu vực</div>
+                    <div className="font-bold text-[#102A52] mt-0.5">{selectedJob.location}</div>
                   </div>
                 </div>
-                <div className="rounded-xl bg-[#F4F6FA] p-3">
-                  <div className="text-[11px] text-[#6B7280]">Kinh nghiệm</div>
-                  <div className="font-bold text-[#102A52] mt-0.5">{selectedJob.experience}</div>
-                </div>
-                <div className="rounded-xl bg-[#F4F6FA] p-3">
-                  <div className="text-[11px] text-[#6B7280]">Khu vực</div>
-                  <div className="font-bold text-[#102A52] mt-0.5">{selectedJob.location}</div>
-                </div>
-              </div>
 
-              {/* Mô tả công việc */}
-              <div className="space-y-2">
-                <h4 className="text-base font-bold text-[var(--rb-heading)] flex items-center gap-2">
-                  <span className="w-1.5 h-5 rounded-full bg-[var(--rb-primary)]" />
-                  {payload.modalDescTitle || "Mô tả công việc"}
-                </h4>
-                <ul className="list-disc pl-5 space-y-1.5">
-                  {selectedJob.descriptions.map((item, idx) => (
-                    <li key={idx}>{item}</li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Ca làm việc */}
-              {selectedJob.shifts.length > 0 && (
+                {/* Mô tả công việc */}
                 <div className="space-y-2">
                   <h4 className="text-base font-bold text-[var(--rb-heading)] flex items-center gap-2">
                     <span className="w-1.5 h-5 rounded-full bg-[var(--rb-primary)]" />
-                    {payload.modalShiftsTitle || "Thời gian làm việc"}
+                    {payload.modalDescTitle || "Mô tả công việc"}
                   </h4>
-                  <div className="flex flex-wrap gap-2">
-                    {selectedJob.shifts.map((shift, idx) => (
-                      <span
-                        key={idx}
-                        className="px-3 py-1.5 rounded-lg bg-[#E1EBFB]/70 text-[var(--rb-heading)] text-xs font-semibold"
-                      >
-                        {shift}
-                      </span>
+                  <ul className="list-disc pl-5 space-y-1.5">
+                    {selectedJob.descriptions.map((item, idx) => (
+                      <li key={idx}>{item}</li>
                     ))}
-                  </div>
+                  </ul>
                 </div>
-              )}
 
-              {/* Địa điểm làm việc */}
-              {selectedJob.workplaceNote && (
-                <div className="rounded-xl bg-[#FFFBF2] border border-[#F3E2B8] p-3.5 space-y-1.5 text-[13px]">
-                  <div className="font-bold text-[#8A6500]">
-                    {payload.modalWorkplaceTitle || "Địa điểm làm việc & Liên hệ nhanh"}
+                {/* Ca làm việc */}
+                {selectedJob.shifts.length > 0 && (
+                  <div className="space-y-2">
+                    <h4 className="text-base font-bold text-[var(--rb-heading)] flex items-center gap-2">
+                      <span className="w-1.5 h-5 rounded-full bg-[var(--rb-primary)]" />
+                      {payload.modalShiftsTitle || "Thời gian làm việc"}
+                    </h4>
+                    <div className="flex flex-wrap gap-2">
+                      {selectedJob.shifts.map((shift, idx) => (
+                        <span
+                          key={idx}
+                          className="px-3 py-1.5 rounded-lg bg-[#E1EBFB]/70 text-[var(--rb-heading)] text-xs font-semibold"
+                        >
+                          {shift}
+                        </span>
+                      ))}
+                    </div>
                   </div>
-                  <p className="text-[#4B4436]">{selectedJob.workplaceNote}</p>
-                  <div className="flex flex-wrap items-center gap-3 pt-1">
-                    <Link
-                      href={branchesHref}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--rb-primary)] hover:underline"
-                    >
-                      <MapPin className="w-3.5 h-3.5" />
-                      Xem danh sách chi nhánh Gờ Cafe
-                    </Link>
-                    <a
-                      href={hrZaloUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--rb-primary)] hover:underline"
-                    >
-                      <MessageCircle className="w-3.5 h-3.5" />
-                      {payload.zaloButtonLabel || "Zalo Nhân sự"}: {hrPhone}
-                    </a>
+                )}
+
+                {/* Địa điểm làm việc */}
+                {selectedJob.workplaceNote && (
+                  <div className="rounded-xl bg-[#FFFBF2] border border-[#F3E2B8] p-3.5 space-y-1.5 text-[13px]">
+                    <div className="font-bold text-[#8A6500]">
+                      {payload.modalWorkplaceTitle || "Địa điểm làm việc & Liên hệ nhanh"}
+                    </div>
+                    <p className="text-[#4B4436]">{selectedJob.workplaceNote}</p>
+                    <div className="flex flex-wrap items-center gap-3 pt-1">
+                      <Link
+                        href={branchesHref}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--rb-primary)] hover:underline"
+                      >
+                        <MapPin className="w-3.5 h-3.5" />
+                        Xem danh sách chi nhánh Gờ Cafe
+                      </Link>
+                      <a
+                        href={hrZaloUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--rb-primary)] hover:underline"
+                      >
+                        <MessageCircle className="w-3.5 h-3.5" />
+                        {payload.zaloButtonLabel || "Zalo Nhân sự"}: {hrPhone}
+                      </a>
+                    </div>
                   </div>
+                )}
+
+                {/* Yêu cầu công việc */}
+                <div className="space-y-2">
+                  <h4 className="text-base font-bold text-[var(--rb-heading)] flex items-center gap-2">
+                    <span className="w-1.5 h-5 rounded-full bg-[var(--rb-primary)]" />
+                    {payload.modalReqTitle || "Yêu cầu công việc"}
+                  </h4>
+                  <ul className="list-disc pl-5 space-y-1.5">
+                    {selectedJob.requirements.map((item, idx) => (
+                      <li key={idx}>{item}</li>
+                    ))}
+                  </ul>
                 </div>
-              )}
 
-              {/* Yêu cầu công việc */}
-              <div className="space-y-2">
-                <h4 className="text-base font-bold text-[var(--rb-heading)] flex items-center gap-2">
-                  <span className="w-1.5 h-5 rounded-full bg-[var(--rb-primary)]" />
-                  {payload.modalReqTitle || "Yêu cầu công việc"}
-                </h4>
-                <ul className="list-disc pl-5 space-y-1.5">
-                  {selectedJob.requirements.map((item, idx) => (
-                    <li key={idx}>{item}</li>
-                  ))}
-                </ul>
+                {/* Quyền lợi */}
+                <div className="space-y-2">
+                  <h4 className="text-base font-bold text-[var(--rb-heading)] flex items-center gap-2">
+                    <span className="w-1.5 h-5 rounded-full bg-[var(--rb-primary)]" />
+                    {payload.modalBenefitsTitle || "Quyền lợi & Thăng tiến"}
+                  </h4>
+                  <ul className="list-disc pl-5 space-y-1.5">
+                    {selectedJob.benefits.map((item, idx) => (
+                      <li key={idx}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
               </div>
 
-              {/* Quyền lợi */}
-              <div className="space-y-2">
-                <h4 className="text-base font-bold text-[var(--rb-heading)] flex items-center gap-2">
-                  <span className="w-1.5 h-5 rounded-full bg-[var(--rb-primary)]" />
-                  {payload.modalBenefitsTitle || "Quyền lợi & Thăng tiến"}
-                </h4>
-                <ul className="list-disc pl-5 space-y-1.5">
-                  {selectedJob.benefits.map((item, idx) => (
-                    <li key={idx}>{item}</li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-
-            {/* Modal Footer */}
-            <div className="border-t border-[#E5EAF2] bg-[#F8FAFC] p-4 md:px-6 flex flex-wrap items-center justify-between gap-3 shrink-0">
-              <div className="flex items-center gap-2">
-                <a
-                  href={hrZaloUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#D8E1EE] bg-white text-[#102A52] text-xs font-semibold hover:bg-[#EEF2F8] transition-colors"
-                >
-                  <MessageCircle className="w-4 h-4 text-[#1A63EB]" />
-                  Nhắn Zalo Nhân sự
-                </a>
-                {selectedJob.originalUrl && (
+              {/* Modal Footer */}
+              <div className="border-t border-[#E5EAF2] bg-[#F8FAFC] p-4 md:px-6 flex flex-wrap items-center justify-between gap-3 shrink-0">
+                <div className="flex items-center gap-2">
                   <a
-                    href={selectedJob.originalUrl}
+                    href={hrZaloUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-medium text-[#6B7280] hover:text-[#102A52]"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#D8E1EE] bg-white text-[#102A52] text-xs font-semibold hover:bg-[#EEF2F8] transition-colors"
                   >
-                    <ExternalLink className="w-3.5 h-3.5" />
-                    HRONLINE
+                    <MessageCircle className="w-4 h-4 text-[#1A63EB]" />
+                    Nhắn Zalo Nhân sự
                   </a>
-                )}
-              </div>
+                  {selectedJob.originalUrl && (
+                    <a
+                      href={selectedJob.originalUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-medium text-[#6B7280] hover:text-[#102A52]"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" />
+                      HRONLINE
+                    </a>
+                  )}
+                </div>
 
-              <button
-                type="button"
-                onClick={() => openApplyModal(selectedJob)}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--rb-primary)] text-white text-sm font-semibold hover:opacity-90 transition-opacity cursor-pointer"
-              >
-                <span>{payload.modalApplyBtnLabel || "Ứng tuyển vị trí này"}</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
+                <button
+                  type="button"
+                  onClick={() => openApplyModal(selectedJob)}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--rb-primary)] text-white text-sm font-semibold hover:opacity-90 transition-opacity cursor-pointer"
+                >
+                  <span>{payload.modalApplyBtnLabel || "Ứng tuyển vị trí này"}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
 
       {/* Modal Form Ứng tuyển (gửi trực tiếp về /api/leads) */}
-      {applyingJob && (
-        <div
-          className="fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px] flex items-center justify-center p-3 md:p-6"
-          onClick={() => setApplyingJob(null)}
-        >
+      {applyingJob &&
+        renderModal(
           <div
-            className="bg-white rounded-2xl w-full max-w-[540px] max-h-[92vh] overflow-y-auto shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 z-[9999] bg-black/55 backdrop-blur-[2px] flex items-center justify-center p-3 md:p-6 text-[#212529] select-text"
+            style={modalThemeStyle}
+            onClick={() => setApplyingJob(null)}
           >
-            <div className="bg-[var(--rb-heading)] text-white p-5 flex items-start justify-between gap-3">
-              <div>
-                <p className="text-[11px] uppercase tracking-wider text-white/75 font-semibold">
-                  {payload.applyFormEyebrow || "Ứng tuyển trực tuyến • Gờ Cafe"}
-                </p>
-                <h3 className="text-lg font-bold mt-0.5">{applyingJob.title}</h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setApplyingJob(null)}
-                className="p-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white cursor-pointer"
-                aria-label="Đóng"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleApplySubmit} className="p-5 space-y-4">
-              {submitStatus?.type === "ok" ? (
-                <div className="py-6 text-center space-y-4">
-                  <CheckCircle2 className="w-12 h-12 text-[#1E7E34] mx-auto" />
-                  <p className="text-sm font-medium text-[#102A52] leading-relaxed">
-                    {submitStatus.message}
+            <div
+              className="bg-white rounded-2xl w-full max-w-[540px] max-h-[92vh] overflow-y-auto shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="bg-[var(--rb-heading)] text-white p-5 flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-[11px] uppercase tracking-wider text-white/75 font-semibold">
+                    {payload.applyFormEyebrow || "Ứng tuyển trực tuyến • Gờ Cafe"}
                   </p>
-                  <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
-                    <a
-                      href={hrZaloUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1A63EB] text-white text-xs font-semibold hover:bg-[#1552c7]"
-                    >
-                      <MessageCircle className="w-4 h-4" />
-                      Nhắn Zalo Nhân sự ngay ({hrPhone})
-                    </a>
-                    <button
-                      type="button"
-                      onClick={() => setApplyingJob(null)}
-                      className="px-4 py-2 rounded-xl border border-[#D8E1EE] text-xs font-semibold text-[#4A5568] hover:bg-[#F4F6FA] cursor-pointer"
-                    >
-                      Đóng
-                    </button>
-                  </div>
+                  <h3 className="text-lg font-bold mt-0.5">{applyingJob.title}</h3>
                 </div>
-              ) : (
-                <>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <div className="space-y-1">
-                      <label className="block text-xs font-semibold text-[#374151]">
-                        Họ và tên <span className="text-red-500">*</span>
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        value={fullName}
-                        onChange={(e) => setFullName(e.target.value)}
-                        placeholder="Nguyễn Văn A"
-                        className="w-full rounded-xl border border-[#D1D5DB] px-3.5 py-2.5 text-sm outline-none focus:border-[#1A63EB]"
-                      />
-                    </div>
-                    <div className="space-y-1">
-                      <label className="block text-xs font-semibold text-[#374151]">
-                        Số điện thoại / Zalo <span className="text-red-500">*</span>
-                      </label>
-                      <input
-                        type="tel"
-                        required
-                        value={phone}
-                        onChange={(e) => setPhone(e.target.value)}
-                        placeholder="09xx xxx xxx"
-                        className="w-full rounded-xl border border-[#D1D5DB] px-3.5 py-2.5 text-sm outline-none focus:border-[#1A63EB]"
-                      />
-                    </div>
-                  </div>
+                <button
+                  type="button"
+                  onClick={() => setApplyingJob(null)}
+                  className="p-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white cursor-pointer"
+                  aria-label="Đóng"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <div className="space-y-1">
-                      <label className="block text-xs font-semibold text-[#374151]">
-                        Năm sinh
-                      </label>
-                      <input
-                        type="text"
-                        value={birthYear}
-                        onChange={(e) => setBirthYear(e.target.value)}
-                        placeholder="VD: 2004"
-                        className="w-full rounded-xl border border-[#D1D5DB] px-3.5 py-2.5 text-sm outline-none focus:border-[#1A63EB]"
-                      />
-                    </div>
-                    <div className="space-y-1">
-                      <label className="block text-xs font-semibold text-[#374151]">
-                        Khu vực / Quận mong muốn
-                      </label>
-                      <input
-                        type="text"
-                        value={preferredArea}
-                        onChange={(e) => setPreferredArea(e.target.value)}
-                        placeholder="VD: Quận 3, Tân Phú..."
-                        className="w-full rounded-xl border border-[#D1D5DB] px-3.5 py-2.5 text-sm outline-none focus:border-[#1A63EB]"
-                      />
-                    </div>
-                  </div>
-
-                  {applyingJob.shifts.length > 0 && (
-                    <div className="space-y-1">
-                      <label className="block text-xs font-semibold text-[#374151]">
-                        Ca làm mong muốn
-                      </label>
-                      <select
-                        value={preferredShift}
-                        onChange={(e) => setPreferredShift(e.target.value)}
-                        className="w-full rounded-xl border border-[#D1D5DB] px-3.5 py-2.5 text-sm outline-none focus:border-[#1A63EB] bg-white"
+              <form onSubmit={handleApplySubmit} className="p-5 space-y-4">
+                {submitStatus?.type === "ok" ? (
+                  <div className="py-6 text-center space-y-4">
+                    <CheckCircle2 className="w-12 h-12 text-[#1E7E34] mx-auto" />
+                    <p className="text-sm font-medium text-[#102A52] leading-relaxed">
+                      {submitStatus.message}
+                    </p>
+                    <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+                      <a
+                        href={hrZaloUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1A63EB] text-white text-xs font-semibold hover:bg-[#1552c7]"
                       >
-                        {applyingJob.shifts.map((shift, idx) => (
-                          <option key={idx} value={shift}>
-                            {shift}
-                          </option>
-                        ))}
-                        <option value="Linh hoạt / Trao đổi khi phỏng vấn">
-                          Linh hoạt / Trao đổi khi phỏng vấn
-                        </option>
-                      </select>
+                        <MessageCircle className="w-4 h-4" />
+                        Nhắn Zalo Nhân sự ngay ({hrPhone})
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => setApplyingJob(null)}
+                        className="px-4 py-2 rounded-xl border border-[#D8E1EE] text-xs font-semibold text-[#4A5568] hover:bg-[#F4F6FA] cursor-pointer"
+                      >
+                        Đóng
+                      </button>
                     </div>
-                  )}
-
-                  <div className="space-y-1">
-                    <label className="block text-xs font-semibold text-[#374151]">
-                      Kinh nghiệm / Ghi chú thêm
-                    </label>
-                    <textarea
-                      rows={3}
-                      value={note}
-                      onChange={(e) => setNote(e.target.value)}
-                      placeholder={
-                        payload.applyNotePlaceholder ||
-                        "Chia sẻ ngắn gọn kinh nghiệm làm việc hoặc thời gian có thể nhận việc..."
-                      }
-                      className="w-full rounded-xl border border-[#D1D5DB] px-3.5 py-2.5 text-sm outline-none focus:border-[var(--rb-primary)] resize-none"
-                    />
                   </div>
+                ) : (
+                  <>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                      <div className="space-y-1">
+                        <label className="block text-xs font-semibold text-[#374151]">
+                          Họ và tên <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={fullName}
+                          onChange={(e) => setFullName(e.target.value)}
+                          placeholder="Nguyễn Văn A"
+                          className="w-full rounded-xl border border-[#D1D5DB] px-3.5 py-2.5 text-sm outline-none focus:border-[#1A63EB]"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="block text-xs font-semibold text-[#374151]">
+                          Số điện thoại / Zalo <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          type="tel"
+                          required
+                          value={phone}
+                          onChange={(e) => setPhone(e.target.value)}
+                          placeholder="09xx xxx xxx"
+                          className="w-full rounded-xl border border-[#D1D5DB] px-3.5 py-2.5 text-sm outline-none focus:border-[#1A63EB]"
+                        />
+                      </div>
+                    </div>
 
-                  {submitStatus?.type === "err" && (
-                    <p className="text-xs font-medium text-red-600">{submitStatus.message}</p>
-                  )}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                      <div className="space-y-1">
+                        <label className="block text-xs font-semibold text-[#374151]">
+                          Năm sinh
+                        </label>
+                        <input
+                          type="text"
+                          value={birthYear}
+                          onChange={(e) => setBirthYear(e.target.value)}
+                          placeholder="VD: 2004"
+                          className="w-full rounded-xl border border-[#D1D5DB] px-3.5 py-2.5 text-sm outline-none focus:border-[#1A63EB]"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="block text-xs font-semibold text-[#374151]">
+                          Khu vực / Quận mong muốn
+                        </label>
+                        <input
+                          type="text"
+                          value={preferredArea}
+                          onChange={(e) => setPreferredArea(e.target.value)}
+                          placeholder="VD: Quận 3, Tân Phú..."
+                          className="w-full rounded-xl border border-[#D1D5DB] px-3.5 py-2.5 text-sm outline-none focus:border-[#1A63EB]"
+                        />
+                      </div>
+                    </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                    <a
-                      href={hrZaloUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-xs font-semibold text-[var(--rb-primary)] hover:underline inline-flex items-center gap-1"
-                    >
-                      <MessageCircle className="w-3.5 h-3.5" />
-                      Hoặc nhắn Zalo: {hrPhone}
-                    </a>
-                    <button
-                      type="submit"
-                      disabled={submitting}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--rb-primary)] text-white text-sm font-semibold hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50"
-                    >
-                      <Send className="w-4 h-4" />
-                      <span>
-                        {submitting
-                          ? "Đang gửi..."
-                          : payload.applySubmitLabel || "Gửi hồ sơ ứng tuyển"}
-                      </span>
-                    </button>
-                  </div>
-                </>
-              )}
-            </form>
+                    {applyingJob.shifts.length > 0 && (
+                      <div className="space-y-1">
+                        <label className="block text-xs font-semibold text-[#374151]">
+                          Ca làm mong muốn
+                        </label>
+                        <select
+                          value={preferredShift}
+                          onChange={(e) => setPreferredShift(e.target.value)}
+                          className="w-full rounded-xl border border-[#D1D5DB] px-3.5 py-2.5 text-sm outline-none focus:border-[#1A63EB] bg-white"
+                        >
+                          {applyingJob.shifts.map((shift, idx) => (
+                            <option key={idx} value={shift}>
+                              {shift}
+                            </option>
+                          ))}
+                          <option value="Linh hoạt / Trao đổi khi phỏng vấn">
+                            Linh hoạt / Trao đổi khi phỏng vấn
+                          </option>
+                        </select>
+                      </div>
+                    )}
+
+                    <div className="space-y-1">
+                      <label className="block text-xs font-semibold text-[#374151]">
+                        Kinh nghiệm / Ghi chú thêm
+                      </label>
+                      <textarea
+                        rows={3}
+                        value={note}
+                        onChange={(e) => setNote(e.target.value)}
+                        placeholder={
+                          payload.applyNotePlaceholder ||
+                          "Chia sẻ ngắn gọn kinh nghiệm làm việc hoặc thời gian có thể nhận việc..."
+                        }
+                        className="w-full rounded-xl border border-[#D1D5DB] px-3.5 py-2.5 text-sm outline-none focus:border-[var(--rb-primary)] resize-none"
+                      />
+                    </div>
+
+                    {submitStatus?.type === "err" && (
+                      <p className="text-xs font-medium text-red-600">{submitStatus.message}</p>
+                    )}
+
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                      <a
+                        href={hrZaloUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-xs font-semibold text-[var(--rb-primary)] hover:underline inline-flex items-center gap-1"
+                      >
+                        <MessageCircle className="w-3.5 h-3.5" />
+                        Hoặc nhắn Zalo: {hrPhone}
+                      </a>
+                      <button
+                        type="submit"
+                        disabled={submitting}
+                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--rb-primary)] text-white text-sm font-semibold hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50"
+                      >
+                        <Send className="w-4 h-4" />
+                        <span>
+                          {submitting
+                            ? "Đang gửi..."
+                            : payload.applySubmitLabel || "Gửi hồ sơ ứng tuyển"}
+                        </span>
+                      </button>
+                    </div>
+                  </>
+                )}
+              </form>
+            </div>
           </div>
-        </div>
-      )}
+        )}
     </div>
   );
 }
