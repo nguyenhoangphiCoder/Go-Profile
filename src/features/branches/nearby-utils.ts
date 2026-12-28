@@ -116,7 +116,9 @@ export function resolveZonesForBranches(
         keywords.length === 0
           ? []
           : branches.filter((b) => {
-              const hay = normalizeViSearch(`${b.district || ""} ${b.address || ""} ${b.name || ""}`);
+              const hay = normalizeViSearch(
+                `${b.district || ""} ${b.address || ""} ${b.name || ""} ${b.search_keywords || ""}`
+              );
               return keywords.some((kw) => hay.includes(kw));
             });
 

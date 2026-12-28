@@ -15,6 +15,78 @@ export function normalizeViSearch(input: string): string {
 }
 
 /**
+ * Chuẩn hóa địa chỉ & từ viết tắt tiếng Việt (Quận cũ / Phường cũ / viết tắt Q1..Q12, Q.TB, P.7...)
+ * để người dùng tìm theo bất kỳ cách gõ nào cũng khớp chính xác.
+ */
+export function canonicalizeViAddressSearch(input: string): string {
+  const base = normalizeViSearch(input)
+    .replace(/[.,/\\\-_()]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  if (!base) return "";
+
+  return base
+    .replace(/\b(?:quan|q)\s*0?(\d{1,2})\b/g, "quan_$1")
+    .replace(/\b(?:phuong|p)\s*0?(\d{1,2})\b/g, "phuong_$1")
+    .replace(/\bq\s*tb\b/g, "tan binh")
+    .replace(/\bq\s*tp\b/g, "tan phu")
+    .replace(/\bq\s*pn\b/g, "phu nhuan")
+    .replace(/\bq\s*bt\b/g, "binh thanh")
+    .replace(/\bq\s*gv\b/g, "go vap")
+    .replace(/\bq\s*td\b/g, "thu duc")
+    .replace(/\bq\s*bta\b/g, "binh tan")
+    .replace(/\b(?:tp\s*hcm|tphcm|hcm|sai\s*gon)\b/g, "tp hcm")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * Kiểm tra 1 chi nhánh có khớp với từ khóa tìm kiếm của khách không:
+ * - Ghép cả tên, địa chỉ, phường/khu vực, thành phố, SĐT và từ khóa tìm kiếm ẩn (`search_keywords`).
+ * - Hỗ trợ viết tắt (q11, q.10, q.tb, p7...), không dấu, đảo thứ tự từ ("q11 ly nam de").
+ * - Tránh khớp nhầm số quận ("q1" không khớp nhầm "quan_10" / "quan_11" / "quan_12").
+ */
+export function matchesBranchSearch(
+  branch: {
+    name?: string | null;
+    address?: string | null;
+    district?: string | null;
+    city?: string | null;
+    phone?: string | null;
+    search_keywords?: string | null;
+    searchKeywords?: string | null;
+  },
+  rawQuery: string
+): boolean {
+  const canonicalQuery = canonicalizeViAddressSearch(rawQuery);
+  if (!canonicalQuery) return true;
+
+  const combined = [
+    branch.name || "",
+    branch.address || "",
+    branch.district || "",
+    branch.city || "",
+    branch.phone || "",
+    branch.search_keywords || branch.searchKeywords || "",
+  ].join(" ");
+
+  const canonicalHay = canonicalizeViAddressSearch(combined);
+  if (!canonicalHay) return false;
+
+  const hayTokens = canonicalHay.split(" ");
+  const queryTokens = canonicalQuery.split(" ").filter(Boolean);
+
+  return queryTokens.every((token) => {
+    // Khớp chính xác cho mã quận/phường số (tránh "quan_1" khớp nhầm "quan_11")
+    if (/^(?:quan|phuong)_\d{1,2}$/.test(token)) {
+      return hayTokens.includes(token);
+    }
+    return canonicalHay.includes(token);
+  });
+}
+
+/**
  * Tự động tách tọa độ (lat, lng) từ các định dạng link Google Maps phổ biến:
  * - https://www.google.com/maps/place/.../@10.801234,106.641234,17z/...
  * - ...!3d10.801234!4d106.641234...
@@ -123,6 +195,13 @@ export function parseBranchesCsv(csvText: string): ParsedBranchCsvRow[] {
   const idxMaps = findCol(["maps_url", "maps", "google map", "link"]);
   const idxLat = findCol(["lat", "vi do"]);
   const idxLng = findCol(["lng", "lon", "kinh do"]);
+  const idxSearchKeywords = findCol([
+    "search_keywords",
+    "search keywords",
+    "tu khoa",
+    "quan cu",
+    "dia chi cu",
+  ]);
 
   const rows: ParsedBranchCsvRow[] = [];
 
@@ -138,6 +217,7 @@ export function parseBranchesCsv(csvText: string): ParsedBranchCsvRow[] {
     const hours = get(idxHours);
     const mapsUrl = get(idxMaps);
     const code = get(idxCode);
+    const searchKeywords = get(idxSearchKeywords);
 
     const parsedLat = idxLat >= 0 ? toOptionalCoord(get(idxLat), -90, 90) : null;
     const parsedLng = idxLng >= 0 ? toOptionalCoord(get(idxLng), -180, 180) : null;
@@ -172,6 +252,7 @@ export function parseBranchesCsv(csvText: string): ParsedBranchCsvRow[] {
       mapsUrl,
       lat,
       lng,
+      searchKeywords: searchKeywords || undefined,
       error: errors.length > 0 ? errors.join("; ") : undefined,
     });
   }

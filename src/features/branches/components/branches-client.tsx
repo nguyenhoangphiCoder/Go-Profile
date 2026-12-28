@@ -28,7 +28,12 @@ import {
   toggleBranchActiveAction,
   updateBranchAction,
 } from "../actions";
-import { extractLatLngFromMapsUrl, normalizeViSearch, parseBranchesCsv } from "../geo-utils";
+import {
+  extractLatLngFromMapsUrl,
+  matchesBranchSearch,
+  normalizeViSearch,
+  parseBranchesCsv,
+} from "../geo-utils";
 import { Select } from "@/components/ui/select";
 import { StatusBadge } from "@/components/ui/badge";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -71,6 +76,7 @@ export function BranchesClient({ initialBranches, canEdit }: BranchesClientProps
   const [hasAc, setHasAc] = useState<"unset" | "yes" | "no">("unset");
   const [hasCarParking, setHasCarParking] = useState<"unset" | "yes" | "no">("unset");
   const [note, setNote] = useState("");
+  const [searchKeywords, setSearchKeywords] = useState("");
   const [geocoding, setGeocoding] = useState(false);
 
   // Modal Import CSV
@@ -92,14 +98,19 @@ export function BranchesClient({ initialBranches, canEdit }: BranchesClientProps
   }, [initialBranches]);
 
   const filtered = useMemo(() => {
-    const q = normalizeViSearch(search);
     return initialBranches.filter((b) => {
       if (districtFilter !== "all" && b.district.trim() !== districtFilter) return false;
-      if (!q) return true;
-      const hay = normalizeViSearch(
-        `${b.name} ${b.address} ${b.district} ${b.code || ""} ${b.phone || ""}`
+      return matchesBranchSearch(
+        {
+          name: `${b.name} ${b.code || ""}`,
+          address: b.address,
+          district: b.district,
+          city: b.city,
+          phone: b.phone,
+          searchKeywords: b.searchKeywords,
+        },
+        search
       );
-      return hay.includes(q);
     });
   }, [initialBranches, search, districtFilter]);
 
@@ -117,6 +128,7 @@ export function BranchesClient({ initialBranches, canEdit }: BranchesClientProps
     setHasAc("unset");
     setHasCarParking("unset");
     setNote("");
+    setSearchKeywords("");
     setFormModal({ mode: "create" });
   };
 
@@ -136,6 +148,7 @@ export function BranchesClient({ initialBranches, canEdit }: BranchesClientProps
       b.hasCarParking === true ? "yes" : b.hasCarParking === false ? "no" : "unset"
     );
     setNote(b.note || "");
+    setSearchKeywords(b.searchKeywords || "");
     setFormModal({ mode: "edit", branch: b });
   };
 
@@ -199,6 +212,7 @@ export function BranchesClient({ initialBranches, canEdit }: BranchesClientProps
         hasAc: hasAc === "yes" ? true : hasAc === "no" ? false : null,
         hasCarParking: hasCarParking === "yes" ? true : hasCarParking === "no" ? false : null,
         note: note.trim() || null,
+        searchKeywords: searchKeywords.trim() || null,
         lat: lat.trim() === "" ? null : lat,
         lng: lng.trim() === "" ? null : lng,
       };
@@ -279,6 +293,7 @@ export function BranchesClient({ initialBranches, canEdit }: BranchesClientProps
           mapsUrl: r.mapsUrl || null,
           lat: r.lat,
           lng: r.lng,
+          searchKeywords: r.searchKeywords || null,
           isActive: true,
         })),
       });
@@ -671,6 +686,23 @@ export function BranchesClient({ initialBranches, canEdit }: BranchesClientProps
                     maxLength={200}
                     className="w-full px-3 py-2 text-xs rounded-xl border border-input bg-background"
                   />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
+                    Quận cũ / Từ khóa tìm kiếm ẩn (không hiện lên web)
+                  </label>
+                  <input
+                    type="text"
+                    value={searchKeywords}
+                    onChange={(e) => setSearchKeywords(e.target.value)}
+                    placeholder="VD: Quận 11, Phường 7 cũ, gần Đầm Sen..."
+                    maxLength={400}
+                    className="w-full px-3 py-2 text-xs rounded-xl border border-input bg-background"
+                  />
+                  <p className="mt-1 text-[10.5px] text-muted-foreground leading-relaxed">
+                    Chỉ dùng ngầm cho ô tìm kiếm (tự hiểu Q1–Q12, Q.TB, Q.TP, Q.PN, Q.BT, P.7...),
+                    không hiển thị lên thẻ địa chỉ khách hàng.
+                  </p>
                 </div>
               </div>
 

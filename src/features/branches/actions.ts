@@ -93,6 +93,7 @@ export async function createBranchAction(input: BranchFormInput) {
       has_ac: parsed.data.hasAc ?? null,
       has_car_parking: parsed.data.hasCarParking ?? null,
       note: parsed.data.note || null,
+      search_keywords: parsed.data.searchKeywords || null,
       position: nextPos,
       is_active: parsed.data.isActive,
     })
@@ -142,6 +143,7 @@ export async function updateBranchAction(input: UpdateBranchInput) {
       has_ac: parsed.data.hasAc ?? null,
       has_car_parking: parsed.data.hasCarParking ?? null,
       note: parsed.data.note || null,
+      search_keywords: parsed.data.searchKeywords || null,
       is_active: parsed.data.isActive,
     })
     .eq("id", parsed.data.id)
@@ -249,6 +251,7 @@ export async function importBranchesAction(input: ImportBranchesInput) {
       lat: coords.lat,
       lng: coords.lng,
       maps_url: r.mapsUrl || null,
+      search_keywords: r.searchKeywords || null,
       position: startPos + idx,
       is_active: r.isActive,
     };

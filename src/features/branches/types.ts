@@ -13,6 +13,7 @@ export interface BranchItem {
   hasAc?: boolean | null;
   hasCarParking?: boolean | null;
   note?: string | null;
+  searchKeywords?: string | null;
   position: number;
   isActive: boolean;
   updatedAt: string;
@@ -33,6 +34,7 @@ export interface PublicBranchItem {
   has_ac?: boolean | null;
   has_car_parking?: boolean | null;
   note?: string | null;
+  search_keywords?: string | null;
   position: number;
 }
 
@@ -48,5 +50,6 @@ export interface ParsedBranchCsvRow {
   lat: number | null;
   lng: number | null;
   code: string;
+  searchKeywords?: string;
   error?: string;
 }

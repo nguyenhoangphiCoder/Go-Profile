@@ -749,6 +749,7 @@ export type Database = {
           has_ac: boolean | null;
           has_car_parking: boolean | null;
           note: string | null;
+          search_keywords: string | null;
           position: number;
           is_active: boolean;
           archived_at: string | null;
@@ -771,6 +772,7 @@ export type Database = {
           has_ac?: boolean | null;
           has_car_parking?: boolean | null;
           note?: string | null;
+          search_keywords?: string | null;
           position?: number;
           is_active?: boolean;
           archived_at?: string | null;
@@ -793,6 +795,7 @@ export type Database = {
           has_ac?: boolean | null;
           has_car_parking?: boolean | null;
           note?: string | null;
+          search_keywords?: string | null;
           position?: number;
           is_active?: boolean;
           archived_at?: string | null;

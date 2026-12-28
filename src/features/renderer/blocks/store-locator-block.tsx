@@ -28,7 +28,7 @@ import type { StoreLocatorBlockPayload } from "@/features/pages/types";
 import type { PublicBranchItem } from "@/features/branches/types";
 import type { DirectionsResponseDTO } from "@/app/api/directions/route";
 import type { GeocodeResponseDTO, GeocodeResultDTO } from "@/app/api/geocode/route";
-import { normalizeViSearch } from "@/features/branches/geo-utils";
+import { matchesBranchSearch } from "@/features/branches/geo-utils";
 import {
   formatDistanceKm,
   rankBranchesByOrigin,
@@ -361,14 +361,9 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
   }, [allBranches.length, allDistrictsLabel, district, districts]);
 
   const baseFiltered = useMemo(() => {
-    const q = normalizeViSearch(search);
     return allBranches.filter((b) => {
       if (district !== "all" && (b.district?.trim().toLowerCase() || "") !== district) return false;
-      if (!q) return true;
-      const hay = normalizeViSearch(
-        `${b.name} ${b.address} ${b.district} ${b.city} ${b.phone || ""}`
-      );
-      return hay.includes(q);
+      return matchesBranchSearch(b, search);
     });
   }, [allBranches, district, search]);
 
