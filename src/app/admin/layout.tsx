@@ -14,13 +14,10 @@ export default async function AdminRootLayout({ children }: { children: React.Re
   if (!ctx) redirect("/login");
   return (
     <ToastProvider>
-      <div
-        className="min-h-full flex-1 flex flex-col font-sans"
-        style={{ fontFamily: "var(--font-be-vietnam-pro), system-ui, -apple-system, sans-serif" }}
-      >
+      <div className="min-h-full flex-1 flex flex-col font-sans">
         {children}
+        <AiGuideWidget workspaceName={ctx.workspace?.name ?? "Gờ Càfê"} />
       </div>
-      <AiGuideWidget workspaceName={ctx.workspace?.name ?? "Gờ Càfê"} />
     </ToastProvider>
   );
 }

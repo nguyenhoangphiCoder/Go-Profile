@@ -35,7 +35,7 @@ const SUPABASE_ORIGIN = (() => {
 })();
 
 const beVietnamPro = Be_Vietnam_Pro({
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700", "800"],
   subsets: ["latin", "vietnamese"],
   variable: "--font-be-vietnam-pro",
   display: "swap",

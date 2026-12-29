@@ -49,6 +49,7 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --font-sans: var(--font-be-vietnam-pro), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-be-vietnam-pro), system-ui, -apple-system, sans-serif;
 }
 
 @layer base {
@@ -71,6 +72,25 @@
       system-ui,
       -apple-system,
       sans-serif;
+  }
+
+  button,
+  input,
+  select,
+  textarea,
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: inherit;
+  }
+
+  code,
+  kbd,
+  samp,
+  pre,
+  .font-mono {
+    font-variant-numeric: tabular-nums;
   }
 }
 
