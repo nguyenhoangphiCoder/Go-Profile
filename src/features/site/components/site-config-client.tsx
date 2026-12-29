@@ -25,14 +25,10 @@ import {
   Tablet,
   Upload,
   Users,
-  ArrowUp,
-  ArrowDown,
   Pencil,
   Trash2,
   Save,
   Loader2,
-  ExternalLink,
-  X,
 } from "lucide-react";
 import type { PublicSiteShell } from "@/features/public/types";
 import type { SitePreviewSection } from "@/features/renderer/landing-shell";
@@ -40,6 +36,10 @@ import { SiteLivePreview, type SitePreviewDevice, type SitePreviewZoom } from ".
 import { SiteConfigSection, ToggleRow } from "./site-config-section";
 import { SiteNavTab } from "./site-nav-tab";
 import { SiteIntegrationsSection } from "./site-integrations-section";
+import { SiteFooterTab } from "./site-footer-tab";
+import { SiteFloatingSection } from "./site-floating-section";
+import { SiteConfigModals, type NavModalState } from "./site-config-modals";
+import { SiteNavbarCtaSections } from "./site-navbar-cta-sections";
 import type {
   SiteAnnouncementMode,
   SiteConfigEditorData,
@@ -48,7 +48,6 @@ import type {
   SiteCtaSecondaryStyle,
   SiteCtaSize,
   SiteDropdownRadius,
-  SiteFloatingButtonIcon,
   SiteFloatingCustomButton,
   SiteFloatingPageOverride,
   SiteFloatingSize,
@@ -77,7 +76,6 @@ import type {
   SiteNavTargetType,
   SiteNavWeight,
 } from "../types";
-import { SITE_HEADER_PRESETS } from "../header-presets";
 import {
   createNavItemAction,
   createPageAndLinkNavAction,
@@ -92,19 +90,12 @@ import {
 } from "../actions";
 import { MediaPickerField } from "@/components/admin/media-picker-field";
 import { Select } from "@/components/ui/select";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useToast } from "@/components/ui/toast";
-import { FONT_IDS, FONT_LABELS, FONT_STACKS, type FontId } from "@/config/theme-tokens";
+import type { FontId } from "@/config/theme-tokens";
 
 interface SiteConfigClientProps {
   initialData: SiteConfigEditorData;
 }
-
-type NavModalState =
-  | { mode: "create"; parentId: string | null }
-  | { mode: "edit"; item: SiteNavItemData }
-  | { mode: "create-page"; parentId: string | null }
-  | null;
 
 export function SiteConfigClient({ initialData }: SiteConfigClientProps) {
   const router = useRouter();
@@ -1676,1448 +1667,175 @@ export function SiteConfigClient({ initialData }: SiteConfigClientProps) {
                   </div>
                 </SiteConfigSection>
 
-                {/* BƯỚC 2: GIAO DIỆN THANH NAVBAR */}
-                <SiteConfigSection
-                  id="site-sec-navbar"
-                  step={2}
-                  title="Giao diện thanh Menu (Navbar)"
-                  description="Bố cục, màu sắc, font chữ, kích thước và hiệu ứng nền."
-                  highlighted={highlightedSectionKey === "navbar"}
-                  badge={
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-muted text-[10px] font-medium text-muted-foreground">
-                      <span
-                        className="w-2.5 h-2.5 rounded-full border border-black/15"
-                        style={{ backgroundColor: navBgColor || "#FFFFFF" }}
-                      />
-                      <span
-                        className="w-2.5 h-2.5 rounded-full border border-black/15"
-                        style={{ backgroundColor: navTextColor || "#111111" }}
-                      />
-                      <span
-                        className="w-2.5 h-2.5 rounded-full border border-black/15"
-                        style={{ backgroundColor: navActiveColor || "#B88A44" }}
-                      />
-                    </span>
-                  }
-                  open={Boolean(openHeaderSections.navbar)}
-                  onToggle={() => toggleHeaderSection("navbar")}
-                >
-                  {/* 6 Preset Header 1-Click */}
-                  <div className="space-y-2">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block">
-                      Mẫu thiết kế nhanh (1-Click Preset)
-                    </span>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                      {SITE_HEADER_PRESETS.map((preset) => (
-                        <button
-                          key={preset.id}
-                          type="button"
-                          disabled={!canEdit}
-                          onClick={() => {
-                            applyHeaderPreset(preset.config);
-                            toast.success(`Đã áp dụng mẫu "${preset.name}"`);
-                          }}
-                          className="p-2.5 rounded-xl border border-border/80 bg-background hover:border-foreground/40 hover:bg-muted/30 text-left transition-all cursor-pointer disabled:opacity-50 space-y-1.5"
-                        >
-                          <div className="flex items-center gap-1">
-                            {preset.swatches.map((color, idx) => (
-                              <span
-                                key={idx}
-                                className="w-3.5 h-3.5 rounded-full border border-black/15 shrink-0"
-                                style={{ backgroundColor: color }}
-                              />
-                            ))}
-                          </div>
-                          <div className="text-[11px] font-bold text-foreground leading-tight truncate">
-                            {preset.name}
-                          </div>
-                          <div className="text-[10px] text-muted-foreground leading-tight truncate">
-                            {preset.subtitle}
-                          </div>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="pt-3 border-t border-border/60 space-y-3">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block">
-                      Bố cục &amp; Khung Header
-                    </span>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                          Kiểu bố cục
-                        </label>
-                        <Select
-                          value={navLayout}
-                          disabled={!canEdit}
-                          onChange={(val) => setNavLayout(val as SiteNavLayout)}
-                          options={[
-                            { value: "classic", label: "Chuẩn (Logo trái • Menu giữa)" },
-                            { value: "left", label: "Hiện đại (Logo & Menu sát trái)" },
-                            { value: "centered-logo", label: "Luxury (Logo giữa • 2 tầng)" },
-                            { value: "floating-pill", label: "Thanh nổi bo tròn (Pill)" },
-                          ]}
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                          Độ rộng khung Header
-                        </label>
-                        <Select
-                          value={navMaxWidth}
-                          disabled={!canEdit}
-                          onChange={(val) => setNavMaxWidth(val as SiteNavMaxWidth)}
-                          options={[
-                            { value: "compact", label: "Gọn (1024px)" },
-                            { value: "default", label: "Chuẩn (1200px)" },
-                            { value: "wide", label: "Rộng (1440px)" },
-                            { value: "xl", label: "Rất rộng (1600px)" },
-                            { value: "full", label: "Tràn viền (100%)" },
-                          ]}
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                          Chiều cao Navbar
-                        </label>
-                        <Select
-                          value={navHeight}
-                          disabled={!canEdit}
-                          onChange={(val) => setNavHeight(val as SiteNavHeight)}
-                          options={[
-                            { value: "compact", label: "Gọn (56px)" },
-                            { value: "default", label: "Chuẩn (64px)" },
-                            { value: "tall", label: "Thoáng (80px)" },
-                            { value: "xtall", label: "Rất thoáng (100px)" },
-                          ]}
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                          Chiều cao Logo ({logoHeight}px)
-                        </label>
-                        <input
-                          type="range"
-                          min={24}
-                          max={96}
-                          step={2}
-                          disabled={!canEdit}
-                          value={logoHeight}
-                          onChange={(e) => setLogoHeight(Number(e.target.value))}
-                          className="w-full h-9 accent-primary"
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="pt-3 border-t border-border/60 space-y-3">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block">
-                      Nền, Hiệu ứng kính &amp; Màu sắc
-                    </span>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                          Hiệu ứng nền
-                        </label>
-                        <Select
-                          value={navBackdrop}
-                          disabled={!canEdit}
-                          onChange={(val) => setNavBackdrop(val as SiteNavBackdrop)}
-                          options={[
-                            { value: "glass", label: "Kính mờ (Glass)" },
-                            { value: "solid", label: "Nền đặc 100%" },
-                            {
-                              value: "transparent-top",
-                              label: "Trong suốt đầu trang (đổi nền khi cuộn)",
-                            },
-                          ]}
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                          Kiểu tô nền
-                        </label>
-                        <Select
-                          value={navBgMode}
-                          disabled={!canEdit}
-                          onChange={(val) => setNavBgMode(val as SiteNavBgMode)}
-                          options={[
-                            { value: "solid-color", label: "Màu đơn" },
-                            { value: "gradient", label: "Gradient 2 màu" },
-                          ]}
-                        />
-                      </div>
-                      {navBackdrop !== "solid" && (
-                        <>
-                          <div>
-                            <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                              Độ đậm nền ({navBgOpacity}%)
-                            </label>
-                            <input
-                              type="range"
-                              min={50}
-                              max={100}
-                              step={2}
-                              disabled={!canEdit}
-                              value={navBgOpacity}
-                              onChange={(e) => setNavBgOpacity(Number(e.target.value))}
-                              className="w-full h-9 accent-primary"
-                            />
-                          </div>
-                          <div>
-                            <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                              Độ nhòe kính (Blur)
-                            </label>
-                            <Select
-                              value={navBlur}
-                              disabled={!canEdit}
-                              onChange={(val) => setNavBlur(val as SiteNavBlur)}
-                              options={[
-                                { value: "none", label: "Không nhòe" },
-                                { value: "sm", label: "Nhẹ (sm)" },
-                                { value: "md", label: "Chuẩn (md)" },
-                                { value: "lg", label: "Mạnh (lg)" },
-                              ]}
-                            />
-                          </div>
-                        </>
-                      )}
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                      {(
-                        [
-                          { label: "Màu nền Navbar", val: navBgColor, set: setNavBgColor },
-                          ...(navBgMode === "gradient"
-                            ? [
-                                {
-                                  label: "Màu kết thúc Gradient",
-                                  val: navBgGradientEnd,
-                                  set: setNavBgGradientEnd,
-                                },
-                              ]
-                            : []),
-                          { label: "Màu chữ Menu", val: navTextColor, set: setNavTextColor },
-                          {
-                            label: "Màu tab đang chọn",
-                            val: navActiveColor,
-                            set: setNavActiveColor,
-                          },
-                        ] as const
-                      ).map(({ label, val, set }) => (
-                        <div key={label} className="space-y-1">
-                          <label className="block text-[11px] font-semibold text-muted-foreground">
-                            {label}
-                          </label>
-                          <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl border border-input bg-background">
-                            <input
-                              type="color"
-                              disabled={!canEdit}
-                              value={/^#[0-9a-f]{6}$/i.test(val) ? val : "#111111"}
-                              onChange={(e) => set(e.target.value)}
-                              className="w-5 h-5 rounded border-0 bg-transparent cursor-pointer shrink-0"
-                            />
-                            <input
-                              type="text"
-                              disabled={!canEdit}
-                              value={val}
-                              onChange={(e) => set(e.target.value)}
-                              className="w-full text-xs font-mono bg-transparent focus:outline-hidden"
-                            />
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-
-                    {navBgMode === "gradient" && (
-                      <div>
-                        <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                          Hướng Gradient
-                        </label>
-                        <Select
-                          value={String(navBgGradientAngle)}
-                          disabled={!canEdit}
-                          onChange={(val) => setNavBgGradientAngle(Number(val) as 90 | 135 | 180)}
-                          options={[
-                            { value: "90", label: "Trái → Phải (90°)" },
-                            { value: "135", label: "Chéo (135°)" },
-                            { value: "180", label: "Trên → Dưới (180°)" },
-                          ]}
-                        />
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="pt-3 border-t border-border/60 space-y-3">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block">
-                      Kiểu chữ, Dropdown &amp; Menu Mobile
-                    </span>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                          Font chữ Menu
-                        </label>
-                        <Select
-                          value={navFont}
-                          disabled={!canEdit}
-                          onChange={(val) => setNavFont(val as FontId)}
-                          options={FONT_IDS.map((f) => ({ value: f, label: FONT_LABELS[f] }))}
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                          Cỡ chữ ({navFontSize}px)
-                        </label>
-                        <input
-                          type="number"
-                          min={11}
-                          max={20}
-                          disabled={!canEdit}
-                          value={navFontSize}
-                          onChange={(e) => {
-                            const n = parseInt(e.target.value, 10);
-                            if (!isNaN(n)) setNavFontSize(Math.max(11, Math.min(20, n)));
-                          }}
-                          className="w-full h-9 px-3 text-xs font-mono rounded-xl border border-input bg-background"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                          Độ đậm chữ
-                        </label>
-                        <Select
-                          value={navWeight}
-                          disabled={!canEdit}
-                          onChange={(val) => setNavWeight(val as SiteNavWeight)}
-                          options={[
-                            { value: "500", label: "Vừa (Medium 500)" },
-                            { value: "600", label: "Bán đậm (SemiBold 600)" },
-                            { value: "700", label: "Đậm (Bold 700)" },
-                          ]}
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                          Giãn chữ (Letter Spacing)
-                        </label>
-                        <Select
-                          value={navLetterSpacing}
-                          disabled={!canEdit}
-                          onChange={(val) => setNavLetterSpacing(val as SiteNavLetterSpacing)}
-                          options={[
-                            { value: "normal", label: "Mặc định" },
-                            { value: "wide", label: "Hơi thoáng (0.06em)" },
-                            { value: "wider", label: "Rộng Luxury (0.12em)" },
-                          ]}
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                          Khoảng cách các tab
-                        </label>
-                        <Select
-                          value={navGap}
-                          disabled={!canEdit}
-                          onChange={(val) => setNavGap(val as SiteNavGap)}
-                          options={[
-                            { value: "compact", label: "Gọn (nhiều tab)" },
-                            { value: "normal", label: "Vừa" },
-                            { value: "wide", label: "Rộng thoáng" },
-                          ]}
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                          Kiểu tab đang chọn
-                        </label>
-                        <Select
-                          value={navActiveStyle}
-                          disabled={!canEdit}
-                          onChange={(val) => setNavActiveStyle(val as SiteNavActiveStyle)}
-                          options={[
-                            { value: "text", label: "Đổi màu chữ" },
-                            { value: "underline", label: "Gạch chân màu nhấn" },
-                            { value: "pill", label: "Nền viên thuốc" },
-                          ]}
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                          Đổ bóng Navbar
-                        </label>
-                        <Select
-                          value={navShadow}
-                          disabled={!canEdit}
-                          onChange={(val) => setNavShadow(val as SiteNavShadow)}
-                          options={[
-                            { value: "none", label: "Không đổ bóng" },
-                            { value: "sm", label: "Bóng nhẹ" },
-                            { value: "md", label: "Bóng rõ" },
-                          ]}
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                          Bo góc menu thả xuống
-                        </label>
-                        <Select
-                          value={dropdownRadius}
-                          disabled={!canEdit}
-                          onChange={(val) => setDropdownRadius(val as SiteDropdownRadius)}
-                          options={[
-                            { value: "md", label: "Vuông nhẹ" },
-                            { value: "xl", label: "Bo chuẩn" },
-                            { value: "2xl", label: "Bo lớn" },
-                          ]}
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                          Hướng mở Menu Mobile
-                        </label>
-                        <Select
-                          value={mobileDrawerSide}
-                          disabled={!canEdit}
-                          onChange={(val) => setMobileDrawerSide(val as SiteMobileDrawerSide)}
-                          options={[
-                            { value: "right", label: "Trượt từ phải" },
-                            { value: "left", label: "Trượt từ trái" },
-                            { value: "full", label: "Phủ toàn màn hình" },
-                          ]}
-                        />
-                      </div>
-                    </div>
-
-                    <div className="pt-2 space-y-2.5">
-                      <ToggleRow
-                        label="IN HOA toàn bộ chữ Menu"
-                        checked={navUppercase}
-                        disabled={!canEdit}
-                        onChange={setNavUppercase}
-                      />
-                      <ToggleRow
-                        label="Hiện đường viền ngăn cách phía dưới"
-                        checked={navBorder}
-                        disabled={!canEdit}
-                        onChange={setNavBorder}
-                      />
-                      <ToggleRow
-                        label="Hiện Hotline ở chân Menu Mobile"
-                        description="Tự lấy SĐT từ mục Cụm nút liên hệ nổi."
-                        checked={mobileDrawerShowContact}
-                        disabled={!canEdit}
-                        onChange={setMobileDrawerShowContact}
-                      />
-                    </div>
-                  </div>
-                </SiteConfigSection>
-
-                {/* BƯỚC 3: NÚT CTA & THANH THÔNG BÁO TRÊN CÙNG */}
-                <SiteConfigSection
-                  id="site-sec-cta"
-                  step={3}
-                  title="Nút kêu gọi (CTA) & Thanh thông báo"
-                  description="Nút hành động góc phải Header và dải thông báo ưu đãi đầu trang."
-                  highlighted={highlightedSectionKey === "cta"}
-                  badge={
-                    ctaEnabled || announcementEnabled ? (
-                      <span className="px-1.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-[10px] font-semibold">
-                        {[ctaEnabled && "CTA", announcementEnabled && "Thông báo"]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </span>
-                    ) : (
-                      <span className="px-1.5 py-0.5 rounded-md bg-muted text-muted-foreground text-[10px] font-medium">
-                        Đang tắt
-                      </span>
-                    )
-                  }
-                  open={Boolean(openHeaderSections.cta)}
-                  onToggle={() => toggleHeaderSection("cta")}
-                >
-                  {/* Khối nút CTA */}
-                  <div className="space-y-3">
-                    <ToggleRow
-                      label="Nút CTA nổi bật bên phải Header"
-                      description='VD: "Liên hệ ngay", "Đặt hàng", "Nhận báo giá".'
-                      checked={ctaEnabled}
-                      disabled={!canEdit}
-                      onChange={setCtaEnabled}
-                    />
-
-                    {ctaEnabled && (
-                      <div className="p-3 rounded-xl bg-muted/30 border border-border/60 space-y-3">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                          <div>
-                            <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                              Nhãn nút CTA
-                            </label>
-                            <input
-                              type="text"
-                              value={ctaLabel}
-                              disabled={!canEdit}
-                              onChange={(e) => setCtaLabel(e.target.value)}
-                              placeholder="VD: Liên hệ ngay"
-                              className="w-full px-3 py-2 text-xs rounded-xl border border-input bg-background"
-                            />
-                          </div>
-                          <div>
-                            <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                              Đường dẫn đích
-                            </label>
-                            <input
-                              type="text"
-                              value={ctaHref}
-                              disabled={!canEdit}
-                              onChange={(e) => setCtaHref(e.target.value)}
-                              placeholder="/lien-he hoặc tel:19009246"
-                              className="w-full px-3 py-2 text-xs rounded-xl border border-input bg-background"
-                            />
-                          </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                          <div className="space-y-1">
-                            <label className="block text-[11px] font-semibold text-muted-foreground">
-                              Màu nền nút
-                            </label>
-                            <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl border border-input bg-background">
-                              <input
-                                type="color"
-                                disabled={!canEdit}
-                                value={/^#[0-9a-f]{6}$/i.test(ctaBgColor) ? ctaBgColor : "#111111"}
-                                onChange={(e) => setCtaBgColor(e.target.value)}
-                                className="w-5 h-5 rounded border-0 bg-transparent cursor-pointer shrink-0"
-                              />
-                              <input
-                                type="text"
-                                disabled={!canEdit}
-                                value={ctaBgColor}
-                                onChange={(e) => setCtaBgColor(e.target.value)}
-                                className="w-full text-xs font-mono bg-transparent focus:outline-hidden"
-                              />
-                            </div>
-                          </div>
-
-                          <div className="space-y-1">
-                            <label className="block text-[11px] font-semibold text-muted-foreground">
-                              Màu chữ nút
-                            </label>
-                            <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl border border-input bg-background">
-                              <input
-                                type="color"
-                                disabled={!canEdit}
-                                value={
-                                  /^#[0-9a-f]{6}$/i.test(ctaTextColor) ? ctaTextColor : "#FFFFFF"
-                                }
-                                onChange={(e) => setCtaTextColor(e.target.value)}
-                                className="w-5 h-5 rounded border-0 bg-transparent cursor-pointer shrink-0"
-                              />
-                              <input
-                                type="text"
-                                disabled={!canEdit}
-                                value={ctaTextColor}
-                                onChange={(e) => setCtaTextColor(e.target.value)}
-                                className="w-full text-xs font-mono bg-transparent focus:outline-hidden"
-                              />
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                          <div>
-                            <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                              Bo góc nút CTA
-                            </label>
-                            <Select
-                              value={ctaRadius}
-                              disabled={!canEdit}
-                              onChange={(val) => setCtaRadius(val as SiteCtaRadius)}
-                              options={[
-                                { value: "md", label: "Vuông nhẹ" },
-                                { value: "xl", label: "Bo tròn chuẩn" },
-                                { value: "full", label: "Viên thuốc (Pill)" },
-                              ]}
-                            />
-                          </div>
-                          <div>
-                            <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                              Kích thước nút
-                            </label>
-                            <Select
-                              value={ctaSize}
-                              disabled={!canEdit}
-                              onChange={(val) => setCtaSize(val as SiteCtaSize)}
-                              options={[
-                                { value: "sm", label: "Gọn (32px)" },
-                                { value: "md", label: "Chuẩn (36px)" },
-                                { value: "lg", label: "Lớn (40px)" },
-                              ]}
-                            />
-                          </div>
-                        </div>
-
-                        <div>
-                          <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                            Icon kèm theo nút CTA
-                          </label>
-                          <Select
-                            value={ctaIcon}
-                            disabled={!canEdit}
-                            onChange={(val) => setCtaIcon(val as SiteCtaIcon)}
-                            options={[
-                              { value: "none", label: "Không có icon" },
-                              { value: "arrow-right", label: "Mũi tên phải →" },
-                              { value: "phone", label: "Điện thoại" },
-                              { value: "sparkles", label: "Ngôi sao nổi bật" },
-                              { value: "calendar", label: "Đặt lịch" },
-                              { value: "shopping-bag", label: "Giỏ hàng / Đặt món" },
-                              { value: "message", label: "Tin nhắn / Tư vấn" },
-                            ]}
-                          />
-                        </div>
-
-                        <ToggleRow
-                          label="Hiện nút CTA trực tiếp trên điện thoại"
-                          checked={ctaShowOnMobile}
-                          disabled={!canEdit}
-                          onChange={setCtaShowOnMobile}
-                        />
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Khối nút CTA phụ (Secondary) */}
-                  <div className="pt-3 border-t border-border/60 space-y-3">
-                    <ToggleRow
-                      label="Thêm nút CTA phụ (Secondary)"
-                      description='Đặt cạnh nút chính trên Desktop (VD: "Xem Menu", "Đăng nhập").'
-                      checked={ctaSecondaryEnabled}
-                      disabled={!canEdit}
-                      onChange={setCtaSecondaryEnabled}
-                    />
-
-                    {ctaSecondaryEnabled && (
-                      <div className="p-3 rounded-xl bg-muted/30 border border-border/60 space-y-2.5">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                          <input
-                            type="text"
-                            value={ctaSecondaryLabel}
-                            disabled={!canEdit}
-                            onChange={(e) => setCtaSecondaryLabel(e.target.value)}
-                            placeholder="Nhãn (VD: Xem Menu)"
-                            className="w-full px-3 py-2 text-xs rounded-xl border border-input bg-background"
-                          />
-                          <input
-                            type="text"
-                            value={ctaSecondaryHref}
-                            disabled={!canEdit}
-                            onChange={(e) => setCtaSecondaryHref(e.target.value)}
-                            placeholder="Link (VD: /menu)"
-                            className="w-full px-3 py-2 text-xs rounded-xl border border-input bg-background"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                            Kiểu nút phụ
-                          </label>
-                          <Select
-                            value={ctaSecondaryStyle}
-                            disabled={!canEdit}
-                            onChange={(val) => setCtaSecondaryStyle(val as SiteCtaSecondaryStyle)}
-                            options={[
-                              { value: "outline", label: "Viền mảnh (Outline)" },
-                              { value: "soft", label: "Nền nhạt (Soft)" },
-                              { value: "ghost", label: "Trong suốt (Ghost)" },
-                            ]}
-                          />
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Khối thanh thông báo trên cùng */}
-                  <div className="pt-3 border-t border-border/60 space-y-3">
-                    <ToggleRow
-                      label="Thanh thông báo trên cùng (Announcement Bar)"
-                      description="Dải thông báo ưu đãi / sự kiện nằm phía trên thanh Menu."
-                      checked={announcementEnabled}
-                      disabled={!canEdit}
-                      onChange={setAnnouncementEnabled}
-                    />
-
-                    {announcementEnabled && (
-                      <div className="p-3 rounded-xl bg-muted/30 border border-border/60 space-y-2.5">
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                          <input
-                            type="text"
-                            value={announcementBadge}
-                            disabled={!canEdit}
-                            onChange={(e) => setAnnouncementBadge(e.target.value)}
-                            placeholder="Nhãn (VD: HOT)"
-                            className="px-3 py-2 text-xs rounded-xl border border-input bg-background"
-                          />
-                          <input
-                            type="text"
-                            value={announcementText}
-                            disabled={!canEdit}
-                            onChange={(e) => setAnnouncementText(e.target.value)}
-                            placeholder="Nội dung thông báo ưu đãi..."
-                            className="sm:col-span-2 px-3 py-2 text-xs rounded-xl border border-input bg-background"
-                          />
-                        </div>
-                        <input
-                          type="text"
-                          value={announcementHref}
-                          disabled={!canEdit}
-                          onChange={(e) => setAnnouncementHref(e.target.value)}
-                          placeholder="Link khi bấm (VD: /xuong-rang-ca-phe)"
-                          className="w-full px-3 py-2 text-xs rounded-xl border border-input bg-background"
-                        />
-                        <div className="grid grid-cols-2 gap-2.5">
-                          <div>
-                            <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                              Hiệu ứng hiển thị
-                            </label>
-                            <Select
-                              size="sm"
-                              value={announcementMode}
-                              disabled={!canEdit}
-                              onChange={(val) => setAnnouncementMode(val as SiteAnnouncementMode)}
-                              options={[
-                                { value: "static", label: "Chữ tĩnh căn giữa" },
-                                { value: "marquee", label: "Chạy chữ ngang (Marquee)" },
-                              ]}
-                            />
-                          </div>
-                          <div>
-                            <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                              Cỡ chữ ({announcementFontSize}px)
-                            </label>
-                            <Select
-                              size="sm"
-                              value={String(announcementFontSize)}
-                              disabled={!canEdit}
-                              onChange={(val) => setAnnouncementFontSize(Number(val))}
-                              options={[
-                                { value: "11", label: "11px (Gọn)" },
-                                { value: "12", label: "12px (Chuẩn)" },
-                                { value: "13", label: "13px (Rõ)" },
-                                { value: "14", label: "14px (Lớn)" },
-                              ]}
-                            />
-                          </div>
-                        </div>
-                        <div className="grid grid-cols-2 gap-2.5">
-                          <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl border border-input bg-background">
-                            <span className="text-[11px] text-muted-foreground shrink-0">Nền</span>
-                            <input
-                              type="color"
-                              disabled={!canEdit}
-                              value={
-                                /^#[0-9a-f]{6}$/i.test(announcementBgColor)
-                                  ? announcementBgColor
-                                  : "#111111"
-                              }
-                              onChange={(e) => setAnnouncementBgColor(e.target.value)}
-                              className="w-5 h-5 rounded border-0 bg-transparent cursor-pointer shrink-0"
-                            />
-                            <input
-                              type="text"
-                              disabled={!canEdit}
-                              value={announcementBgColor}
-                              onChange={(e) => setAnnouncementBgColor(e.target.value)}
-                              className="w-full text-xs font-mono bg-transparent focus:outline-hidden"
-                            />
-                          </div>
-                          <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl border border-input bg-background">
-                            <span className="text-[11px] text-muted-foreground shrink-0">Chữ</span>
-                            <input
-                              type="color"
-                              disabled={!canEdit}
-                              value={
-                                /^#[0-9a-f]{6}$/i.test(announcementTextColor)
-                                  ? announcementTextColor
-                                  : "#FFFFFF"
-                              }
-                              onChange={(e) => setAnnouncementTextColor(e.target.value)}
-                              className="w-5 h-5 rounded border-0 bg-transparent cursor-pointer shrink-0"
-                            />
-                            <input
-                              type="text"
-                              disabled={!canEdit}
-                              value={announcementTextColor}
-                              onChange={(e) => setAnnouncementTextColor(e.target.value)}
-                              className="w-full text-xs font-mono bg-transparent focus:outline-hidden"
-                            />
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl border border-input bg-background">
-                          <span className="text-[11px] text-muted-foreground shrink-0">
-                            Màu Gradient 2 (tuỳ chọn)
-                          </span>
-                          <input
-                            type="color"
-                            disabled={!canEdit}
-                            value={
-                              /^#[0-9a-f]{6}$/i.test(announcementBgGradientEnd)
-                                ? announcementBgGradientEnd
-                                : "#B88A44"
-                            }
-                            onChange={(e) => setAnnouncementBgGradientEnd(e.target.value)}
-                            className="w-5 h-5 rounded border-0 bg-transparent cursor-pointer shrink-0"
-                          />
-                          <input
-                            type="text"
-                            disabled={!canEdit}
-                            value={announcementBgGradientEnd}
-                            onChange={(e) => setAnnouncementBgGradientEnd(e.target.value)}
-                            placeholder="Để trống nếu dùng màu đơn"
-                            className="w-full text-xs font-mono bg-transparent focus:outline-hidden"
-                          />
-                        </div>
-                        <ToggleRow
-                          label="Cho phép khách bấm nút × để đóng thông báo"
-                          checked={announcementDismissible}
-                          disabled={!canEdit}
-                          onChange={setAnnouncementDismissible}
-                        />
-                      </div>
-                    )}
-                  </div>
-                </SiteConfigSection>
+                {/* BƯỚC 2 & 3: GIAO DIỆN THANH NAVBAR + NÚT CTA & THANH THÔNG BÁO */}
+                <SiteNavbarCtaSections
+                  canEdit={canEdit}
+                  navbarHighlighted={highlightedSectionKey === "navbar"}
+                  navbarOpen={Boolean(openHeaderSections.navbar)}
+                  onToggleNavbar={() => toggleHeaderSection("navbar")}
+                  onApplyHeaderPreset={(presetCfg, presetName) => {
+                    applyHeaderPreset(presetCfg);
+                    toast.success(`Đã áp dụng mẫu "${presetName}"`);
+                  }}
+                  navLayout={navLayout}
+                  setNavLayout={setNavLayout}
+                  navMaxWidth={navMaxWidth}
+                  setNavMaxWidth={setNavMaxWidth}
+                  navHeight={navHeight}
+                  setNavHeight={setNavHeight}
+                  logoHeight={logoHeight}
+                  setLogoHeight={setLogoHeight}
+                  navBackdrop={navBackdrop}
+                  setNavBackdrop={setNavBackdrop}
+                  navBgMode={navBgMode}
+                  setNavBgMode={setNavBgMode}
+                  navBgOpacity={navBgOpacity}
+                  setNavBgOpacity={setNavBgOpacity}
+                  navBlur={navBlur}
+                  setNavBlur={setNavBlur}
+                  navBgColor={navBgColor}
+                  setNavBgColor={setNavBgColor}
+                  navBgGradientEnd={navBgGradientEnd}
+                  setNavBgGradientEnd={setNavBgGradientEnd}
+                  navBgGradientAngle={navBgGradientAngle}
+                  setNavBgGradientAngle={setNavBgGradientAngle}
+                  navTextColor={navTextColor}
+                  setNavTextColor={setNavTextColor}
+                  navActiveColor={navActiveColor}
+                  setNavActiveColor={setNavActiveColor}
+                  navFont={navFont}
+                  setNavFont={setNavFont}
+                  navFontSize={navFontSize}
+                  setNavFontSize={setNavFontSize}
+                  navWeight={navWeight}
+                  setNavWeight={setNavWeight}
+                  navLetterSpacing={navLetterSpacing}
+                  setNavLetterSpacing={setNavLetterSpacing}
+                  navGap={navGap}
+                  setNavGap={setNavGap}
+                  navActiveStyle={navActiveStyle}
+                  setNavActiveStyle={setNavActiveStyle}
+                  navShadow={navShadow}
+                  setNavShadow={setNavShadow}
+                  dropdownRadius={dropdownRadius}
+                  setDropdownRadius={setDropdownRadius}
+                  mobileDrawerSide={mobileDrawerSide}
+                  setMobileDrawerSide={setMobileDrawerSide}
+                  navUppercase={navUppercase}
+                  setNavUppercase={setNavUppercase}
+                  navBorder={navBorder}
+                  setNavBorder={setNavBorder}
+                  mobileDrawerShowContact={mobileDrawerShowContact}
+                  setMobileDrawerShowContact={setMobileDrawerShowContact}
+                  ctaHighlighted={highlightedSectionKey === "cta"}
+                  ctaOpen={Boolean(openHeaderSections.cta)}
+                  onToggleCta={() => toggleHeaderSection("cta")}
+                  ctaEnabled={ctaEnabled}
+                  setCtaEnabled={setCtaEnabled}
+                  ctaLabel={ctaLabel}
+                  setCtaLabel={setCtaLabel}
+                  ctaHref={ctaHref}
+                  setCtaHref={setCtaHref}
+                  ctaBgColor={ctaBgColor}
+                  setCtaBgColor={setCtaBgColor}
+                  ctaTextColor={ctaTextColor}
+                  setCtaTextColor={setCtaTextColor}
+                  ctaRadius={ctaRadius}
+                  setCtaRadius={setCtaRadius}
+                  ctaSize={ctaSize}
+                  setCtaSize={setCtaSize}
+                  ctaIcon={ctaIcon}
+                  setCtaIcon={setCtaIcon}
+                  ctaShowOnMobile={ctaShowOnMobile}
+                  setCtaShowOnMobile={setCtaShowOnMobile}
+                  ctaSecondaryEnabled={ctaSecondaryEnabled}
+                  setCtaSecondaryEnabled={setCtaSecondaryEnabled}
+                  ctaSecondaryLabel={ctaSecondaryLabel}
+                  setCtaSecondaryLabel={setCtaSecondaryLabel}
+                  ctaSecondaryHref={ctaSecondaryHref}
+                  setCtaSecondaryHref={setCtaSecondaryHref}
+                  ctaSecondaryStyle={ctaSecondaryStyle}
+                  setCtaSecondaryStyle={setCtaSecondaryStyle}
+                  announcementEnabled={announcementEnabled}
+                  setAnnouncementEnabled={setAnnouncementEnabled}
+                  announcementBadge={announcementBadge}
+                  setAnnouncementBadge={setAnnouncementBadge}
+                  announcementText={announcementText}
+                  setAnnouncementText={setAnnouncementText}
+                  announcementHref={announcementHref}
+                  setAnnouncementHref={setAnnouncementHref}
+                  announcementMode={announcementMode}
+                  setAnnouncementMode={setAnnouncementMode}
+                  announcementFontSize={announcementFontSize}
+                  setAnnouncementFontSize={setAnnouncementFontSize}
+                  announcementBgColor={announcementBgColor}
+                  setAnnouncementBgColor={setAnnouncementBgColor}
+                  announcementTextColor={announcementTextColor}
+                  setAnnouncementTextColor={setAnnouncementTextColor}
+                  announcementBgGradientEnd={announcementBgGradientEnd}
+                  setAnnouncementBgGradientEnd={setAnnouncementBgGradientEnd}
+                  announcementDismissible={announcementDismissible}
+                  setAnnouncementDismissible={setAnnouncementDismissible}
+                />
 
                 {/* BƯỚC 4: CỤM NÚT LIÊN HỆ NỔI */}
-                <SiteConfigSection
-                  id="site-sec-floating"
-                  step={4}
-                  title="Cụm nút liên hệ nổi (Floating Bar)"
-                  description="Nút Gọi Hotline, Zalo, Messenger và Lên đầu trang nổi ở góc màn hình."
+                <SiteFloatingSection
+                  canEdit={canEdit}
                   highlighted={highlightedSectionKey === "floating"}
-                  badge={
-                    floatingEnabled ? (
-                      <span className="px-1.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-[10px] font-semibold">
-                        Đang bật
-                      </span>
-                    ) : (
-                      <span className="px-1.5 py-0.5 rounded-md bg-muted text-muted-foreground text-[10px] font-medium">
-                        Đang tắt
-                      </span>
-                    )
-                  }
                   open={Boolean(openHeaderSections.floating)}
                   onToggle={() => toggleHeaderSection("floating")}
-                >
-                  <ToggleRow
-                    label="Hiển thị cụm nút liên hệ nổi"
-                    description="Cố định ở góc dưới mọi Landing Page dùng bộ Menu này."
-                    checked={floatingEnabled}
-                    disabled={!canEdit}
-                    onChange={setFloatingEnabled}
-                  />
-
-                  {floatingEnabled && (
-                    <div className="space-y-3 pt-2 border-t border-border/60">
-                      {/* 4 Chế độ hiển thị cụm nút nổi */}
-                      <div className="space-y-1.5">
-                        <label className="block text-[11px] font-semibold text-muted-foreground">
-                          Kiểu hiển thị cụm nút nổi
-                        </label>
-                        <div className="grid grid-cols-2 gap-2">
-                          {(
-                            [
-                              { id: "icon", title: "Icon tròn", desc: "Gọn gàng góc màn hình" },
-                              {
-                                id: "pill",
-                                title: "Viên thuốc có chữ",
-                                desc: "Rõ nhãn Gọi / Zalo",
-                              },
-                              {
-                                id: "bottom-bar",
-                                title: "Thanh đáy Mobile",
-                                desc: "Cố định đáy điện thoại",
-                              },
-                              {
-                                id: "speed-dial",
-                                title: "Nút gom mở quạt",
-                                desc: "Bấm mới bung danh sách",
-                              },
-                            ] as const
-                          ).map((opt) => {
-                            const active = floatingStyle === opt.id;
-                            return (
-                              <button
-                                key={opt.id}
-                                type="button"
-                                disabled={!canEdit}
-                                onClick={() => setFloatingStyle(opt.id)}
-                                className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
-                                  active
-                                    ? "border-foreground bg-foreground/5 ring-1 ring-foreground/20"
-                                    : "border-border/80 bg-background hover:bg-muted/40"
-                                }`}
-                              >
-                                <div className="text-xs font-bold text-foreground">{opt.title}</div>
-                                <div className="text-[10px] text-muted-foreground mt-0.5">
-                                  {opt.desc}
-                                </div>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div className="space-y-1.5">
-                          <ToggleRow
-                            label="Nút Gọi điện"
-                            checked={showCall}
-                            disabled={!canEdit}
-                            onChange={setShowCall}
-                          />
-                          <input
-                            type="text"
-                            value={floatingPhone}
-                            disabled={!canEdit || !showCall}
-                            onChange={(e) => setFloatingPhone(e.target.value)}
-                            placeholder="VD: 0779200020"
-                            className="w-full px-3 py-2 text-xs rounded-xl border border-input bg-background disabled:opacity-50"
-                          />
-                        </div>
-                        <div className="space-y-1.5">
-                          <ToggleRow
-                            label="Nút Nhắn Zalo"
-                            checked={showZalo}
-                            disabled={!canEdit}
-                            onChange={setShowZalo}
-                          />
-                          <input
-                            type="text"
-                            value={floatingZalo}
-                            disabled={!canEdit || !showZalo}
-                            onChange={(e) => setFloatingZalo(e.target.value)}
-                            placeholder="SĐT hoặc https://zalo.me/..."
-                            className="w-full px-3 py-2 text-xs rounded-xl border border-input bg-background disabled:opacity-50"
-                          />
-                        </div>
-                      </div>
-
-                      {/* Ghi đè SĐT / Zalo riêng theo từng trang */}
-                      {(showCall || showZalo) && (
-                        <div className="p-3 rounded-xl border border-amber-500/30 bg-amber-500/[0.04] space-y-2.5">
-                          <div className="flex items-center justify-between gap-2">
-                            <div>
-                              <div className="text-[11px] font-bold text-foreground">
-                                Số điện thoại / Zalo riêng theo từng trang
-                              </div>
-                              <p className="text-[10px] text-muted-foreground">
-                                VD: Xưởng rang dùng số Sale, Đặt bàn dùng số Quản lý. Trang không có
-                                trong danh sách sẽ dùng số mặc định phía trên.
-                              </p>
-                            </div>
-                            <button
-                              type="button"
-                              disabled={!canEdit || floatingPageOverrides.length >= 30}
-                              onClick={() => {
-                                const used = new Set(
-                                  floatingPageOverrides.map((o) => o.pageSlug.trim().toLowerCase())
-                                );
-                                const nextPage = initialData.availablePages.find(
-                                  (pg) => !used.has(pg.primarySlug.toLowerCase())
-                                );
-                                setFloatingPageOverrides((prev) => [
-                                  ...prev,
-                                  {
-                                    pageSlug: nextPage?.primarySlug || "",
-                                    phone: "",
-                                    zaloUrl: "",
-                                    callLabel: "",
-                                    zaloLabel: "",
-                                  },
-                                ]);
-                              }}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-foreground text-background hover:opacity-90 disabled:opacity-40 cursor-pointer shrink-0"
-                            >
-                              <Plus className="w-3 h-3" />
-                              Thêm trang
-                            </button>
-                          </div>
-
-                          {floatingPageOverrides.length > 0 && (
-                            <div className="space-y-2">
-                              {floatingPageOverrides.map((ov, idx) => (
-                                <div
-                                  key={idx}
-                                  className="p-2.5 rounded-xl border border-border/70 bg-background/90 space-y-2"
-                                >
-                                  <div className="flex items-center gap-2">
-                                    <select
-                                      value={ov.pageSlug}
-                                      disabled={!canEdit}
-                                      onChange={(e) =>
-                                        setFloatingPageOverrides((prev) =>
-                                          prev.map((item, i) =>
-                                            i === idx ? { ...item, pageSlug: e.target.value } : item
-                                          )
-                                        )
-                                      }
-                                      className="flex-1 min-w-0 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-input bg-background"
-                                    >
-                                      <option value="">-- Chọn trang áp dụng --</option>
-                                      {initialData.availablePages.map((pg) => (
-                                        <option key={pg.id} value={pg.primarySlug}>
-                                          {pg.internalName} (/{pg.primarySlug})
-                                        </option>
-                                      ))}
-                                      {ov.pageSlug &&
-                                        !initialData.availablePages.some(
-                                          (pg) => pg.primarySlug === ov.pageSlug
-                                        ) && <option value={ov.pageSlug}>/{ov.pageSlug}</option>}
-                                    </select>
-                                    <button
-                                      type="button"
-                                      disabled={!canEdit}
-                                      onClick={() =>
-                                        setFloatingPageOverrides((prev) =>
-                                          prev.filter((_, i) => i !== idx)
-                                        )
-                                      }
-                                      title="Xoá dòng này"
-                                      className="p-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 cursor-pointer"
-                                    >
-                                      <Trash2 className="w-3.5 h-3.5" />
-                                    </button>
-                                  </div>
-                                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                    <div>
-                                      <label className="block text-[10px] font-semibold text-muted-foreground mb-0.5">
-                                        SĐT gọi riêng
-                                      </label>
-                                      <input
-                                        type="text"
-                                        value={ov.phone || ""}
-                                        disabled={!canEdit}
-                                        onChange={(e) =>
-                                          setFloatingPageOverrides((prev) =>
-                                            prev.map((item, i) =>
-                                              i === idx ? { ...item, phone: e.target.value } : item
-                                            )
-                                          )
-                                        }
-                                        placeholder="VD: 0909123456"
-                                        className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-input bg-background"
-                                      />
-                                    </div>
-                                    <div>
-                                      <label className="block text-[10px] font-semibold text-muted-foreground mb-0.5">
-                                        Zalo riêng (để trống = dùng SĐT bên trái)
-                                      </label>
-                                      <input
-                                        type="text"
-                                        value={ov.zaloUrl || ""}
-                                        disabled={!canEdit}
-                                        onChange={(e) =>
-                                          setFloatingPageOverrides((prev) =>
-                                            prev.map((item, i) =>
-                                              i === idx
-                                                ? { ...item, zaloUrl: e.target.value }
-                                                : item
-                                            )
-                                          )
-                                        }
-                                        placeholder="SĐT hoặc https://zalo.me/..."
-                                        className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-input bg-background"
-                                      />
-                                    </div>
-                                  </div>
-                                </div>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      )}
-
-                      {/* Ảnh / Icon riêng cho nút Gọi & Zalo (hiện trực tiếp để dễ thấy) */}
-                      {(showCall || showZalo) && (
-                        <div className="space-y-2.5 pt-2 border-t border-border/50">
-                          {showCall && (
-                            <MediaPickerField
-                              label="Ảnh / Icon riêng cho nút Gọi (tuỳ chọn)"
-                              mediaId={null}
-                              mediaUrl={floatingCallIconUrl || null}
-                              availableMedia={mediaList}
-                              onMediaAdded={(m) => setMediaList((prev) => [m, ...prev])}
-                              onChange={(_mId, mUrl) => setFloatingCallIconUrl(mUrl || "")}
-                            />
-                          )}
-                          {showZalo && (
-                            <MediaPickerField
-                              label="Ảnh / Icon riêng cho nút Zalo (tuỳ chọn)"
-                              mediaId={null}
-                              mediaUrl={floatingZaloIconUrl || null}
-                              availableMedia={mediaList}
-                              onMediaAdded={(m) => setMediaList((prev) => [m, ...prev])}
-                              onChange={(_mId, mUrl) => setFloatingZaloIconUrl(mUrl || "")}
-                            />
-                          )}
-                        </div>
-                      )}
-
-                      <div className="pt-2 border-t border-border/50 space-y-3">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                          <div>
-                            <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                              Vị trí cụm nút nổi
-                            </label>
-                            <Select
-                              size="sm"
-                              value={floatingPosition}
-                              disabled={!canEdit}
-                              onChange={(v) => setFloatingPosition(v as "right" | "left")}
-                              options={[
-                                { value: "right", label: "Góc dưới bên phải" },
-                                { value: "left", label: "Góc dưới bên trái" },
-                              ]}
-                              className="w-full"
-                            />
-                          </div>
-                          <div>
-                            <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                              Hiển thị theo thiết bị
-                            </label>
-                            <Select
-                              size="sm"
-                              value={floatingVisibility}
-                              disabled={!canEdit}
-                              onChange={(v) => setFloatingVisibility(v as SiteFloatingVisibility)}
-                              options={[
-                                { value: "all", label: "Cả Desktop & Mobile" },
-                                { value: "mobile-only", label: "Chỉ hiện trên Mobile" },
-                                { value: "desktop-only", label: "Chỉ hiện trên Desktop" },
-                              ]}
-                              className="w-full"
-                            />
-                          </div>
-                        </div>
-                        <ToggleRow
-                          label="Hiện nút Lên đầu trang (Back-to-Top)"
-                          checked={showBackToTop}
-                          disabled={!canEdit}
-                          onChange={setShowBackToTop}
-                        />
-                        <ToggleRow
-                          label="Hiệu ứng nhịp sóng (Pulse) cho tất cả các nút"
-                          checked={floatingPulseCall}
-                          disabled={!canEdit}
-                          onChange={setFloatingPulseCall}
-                        />
-                      </div>
-
-                      {/* Tuỳ chỉnh nâng cao thu gọn */}
-                      <div className="pt-2 border-t border-border/50">
-                        <button
-                          type="button"
-                          onClick={() => setShowFloatingAdvanced((v) => !v)}
-                          className="w-full flex items-center justify-between py-1 text-[11px] font-semibold text-muted-foreground hover:text-foreground cursor-pointer"
-                        >
-                          <span>
-                            Tuỳ chỉnh nâng cao (màu nút, nhãn chữ, kích thước, khoảng cách lề)
-                          </span>
-                          <ChevronDown
-                            className={`w-3.5 h-3.5 transition-transform ${
-                              showFloatingAdvanced ? "rotate-180" : ""
-                            }`}
-                          />
-                        </button>
-
-                        {showFloatingAdvanced && (
-                          <div className="mt-2.5 p-3 rounded-xl bg-muted/30 border border-border/60 space-y-3">
-                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                              <div>
-                                <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                                  Kích thước nút
-                                </label>
-                                <Select
-                                  size="sm"
-                                  value={floatingSize}
-                                  disabled={!canEdit}
-                                  onChange={(v) => setFloatingSize(v as SiteFloatingSize)}
-                                  options={[
-                                    { value: "sm", label: "Nhỏ (40px)" },
-                                    { value: "md", label: "Chuẩn (48px)" },
-                                    { value: "lg", label: "Lớn (56px)" },
-                                  ]}
-                                />
-                              </div>
-                              <div>
-                                <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                                  Cách đáy ({floatingBottomOffset}px)
-                                </label>
-                                <input
-                                  type="range"
-                                  min={12}
-                                  max={96}
-                                  step={4}
-                                  disabled={!canEdit}
-                                  value={floatingBottomOffset}
-                                  onChange={(e) => setFloatingBottomOffset(Number(e.target.value))}
-                                  className="w-full h-8 accent-primary"
-                                />
-                              </div>
-                              <div>
-                                <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                                  Cách lề ngang ({floatingSideOffset}px)
-                                </label>
-                                <input
-                                  type="range"
-                                  min={12}
-                                  max={48}
-                                  step={4}
-                                  disabled={!canEdit}
-                                  value={floatingSideOffset}
-                                  onChange={(e) => setFloatingSideOffset(Number(e.target.value))}
-                                  className="w-full h-8 accent-primary"
-                                />
-                              </div>
-                            </div>
-
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-border/50">
-                              <div className="space-y-1.5">
-                                <label className="block text-[11px] font-semibold text-muted-foreground">
-                                  Nhãn &amp; màu nút Gọi
-                                </label>
-                                <input
-                                  type="text"
-                                  value={floatingCallLabel}
-                                  disabled={!canEdit}
-                                  onChange={(e) => setFloatingCallLabel(e.target.value)}
-                                  placeholder="Gọi ngay"
-                                  className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-input bg-background"
-                                />
-                                <div className="flex items-center gap-2">
-                                  <input
-                                    type="color"
-                                    disabled={!canEdit}
-                                    value={
-                                      /^#[0-9a-f]{6}$/i.test(floatingCallBg)
-                                        ? floatingCallBg
-                                        : "#111111"
-                                    }
-                                    onChange={(e) => setFloatingCallBg(e.target.value)}
-                                    title="Màu nền nút Gọi"
-                                    className="w-7 h-7 rounded border border-input bg-background cursor-pointer"
-                                  />
-                                  <input
-                                    type="color"
-                                    disabled={!canEdit}
-                                    value={
-                                      /^#[0-9a-f]{6}$/i.test(floatingCallText)
-                                        ? floatingCallText
-                                        : "#FFFFFF"
-                                    }
-                                    onChange={(e) => setFloatingCallText(e.target.value)}
-                                    title="Màu chữ nút Gọi"
-                                    className="w-7 h-7 rounded border border-input bg-background cursor-pointer"
-                                  />
-                                  <span className="text-[10px] text-muted-foreground">
-                                    Nền / Chữ
-                                  </span>
-                                </div>
-                              </div>
-
-                              <div className="space-y-1.5">
-                                <label className="block text-[11px] font-semibold text-muted-foreground">
-                                  Nhãn &amp; màu nút Zalo
-                                </label>
-                                <input
-                                  type="text"
-                                  value={floatingZaloLabel}
-                                  disabled={!canEdit}
-                                  onChange={(e) => setFloatingZaloLabel(e.target.value)}
-                                  placeholder="Nhắn Zalo"
-                                  className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-input bg-background"
-                                />
-                                <div className="flex items-center gap-2">
-                                  <input
-                                    type="color"
-                                    disabled={!canEdit}
-                                    value={
-                                      /^#[0-9a-f]{6}$/i.test(floatingZaloBg)
-                                        ? floatingZaloBg
-                                        : "#0068FF"
-                                    }
-                                    onChange={(e) => setFloatingZaloBg(e.target.value)}
-                                    title="Màu nền nút Zalo"
-                                    className="w-7 h-7 rounded border border-input bg-background cursor-pointer"
-                                  />
-                                  <input
-                                    type="color"
-                                    disabled={!canEdit}
-                                    value={
-                                      /^#[0-9a-f]{6}$/i.test(floatingZaloText)
-                                        ? floatingZaloText
-                                        : "#FFFFFF"
-                                    }
-                                    onChange={(e) => setFloatingZaloText(e.target.value)}
-                                    title="Màu chữ nút Zalo"
-                                    className="w-7 h-7 rounded border border-input bg-background cursor-pointer"
-                                  />
-                                  <span className="text-[10px] text-muted-foreground">
-                                    Nền / Chữ
-                                  </span>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Nút nổi mở rộng (dạng thẻ gọn 2 hàng thay vì 12-col chật) */}
-                      <div className="space-y-2 pt-2 border-t border-border/50">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-semibold text-foreground">
-                            Nút nổi mở rộng ({customFloatingButtons.length}/6)
-                          </span>
-                          {canEdit && customFloatingButtons.length < 6 && (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setCustomFloatingButtons((prev) => [
-                                  ...prev,
-                                  {
-                                    id: `fb-${Date.now()}`,
-                                    label: "Messenger",
-                                    href: "",
-                                    icon: "messenger",
-                                    imageUrl: "",
-                                    bgColor: "#0084FF",
-                                    textColor: "#FFFFFF",
-                                  },
-                                ])
-                              }
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-border text-[11px] font-semibold hover:bg-muted cursor-pointer"
-                            >
-                              <Plus className="w-3 h-3" />
-                              Thêm nút
-                            </button>
-                          )}
-                        </div>
-
-                        {customFloatingButtons.map((btn, idx) => (
-                          <div
-                            key={btn.id}
-                            className="p-2.5 rounded-xl border border-border/70 bg-muted/20 space-y-2"
-                          >
-                            <div className="flex items-center gap-2">
-                              <div className="w-32 shrink-0">
-                                <Select
-                                  size="sm"
-                                  value={btn.icon}
-                                  disabled={!canEdit}
-                                  onChange={(v) =>
-                                    setCustomFloatingButtons((prev) =>
-                                      prev.map((x, i) =>
-                                        i === idx ? { ...x, icon: v as SiteFloatingButtonIcon } : x
-                                      )
-                                    )
-                                  }
-                                  options={[
-                                    { value: "messenger", label: "Messenger" },
-                                    { value: "zalo", label: "Zalo" },
-                                    { value: "facebook", label: "Facebook" },
-                                    { value: "instagram", label: "Instagram" },
-                                    { value: "tiktok", label: "TikTok" },
-                                    { value: "shopee", label: "Shopee" },
-                                    { value: "youtube", label: "YouTube" },
-                                    { value: "phone", label: "Điện thoại" },
-                                    { value: "maps", label: "Google Maps" },
-                                    { value: "calendar", label: "Đặt lịch" },
-                                    { value: "shopping-bag", label: "Giỏ hàng" },
-                                    { value: "link", label: "Link khác" },
-                                  ]}
-                                  className="w-full"
-                                />
-                              </div>
-                              <input
-                                type="text"
-                                value={btn.label}
-                                disabled={!canEdit}
-                                onChange={(e) =>
-                                  setCustomFloatingButtons((prev) =>
-                                    prev.map((x, i) =>
-                                      i === idx ? { ...x, label: e.target.value } : x
-                                    )
-                                  )
-                                }
-                                placeholder="Tên nút"
-                                className="flex-1 min-w-0 px-2.5 py-1.5 text-xs rounded-lg border border-input bg-background"
-                              />
-                              <input
-                                type="color"
-                                value={btn.bgColor || "#111111"}
-                                disabled={!canEdit}
-                                onChange={(e) =>
-                                  setCustomFloatingButtons((prev) =>
-                                    prev.map((x, i) =>
-                                      i === idx ? { ...x, bgColor: e.target.value } : x
-                                    )
-                                  )
-                                }
-                                title="Màu nền nút"
-                                className="w-7 h-7 rounded border border-input cursor-pointer p-0.5 bg-background shrink-0"
-                              />
-                              {canEdit && (
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    setCustomFloatingButtons((prev) =>
-                                      prev.filter((_, i) => i !== idx)
-                                    )
-                                  }
-                                  aria-label="Xóa nút nổi"
-                                  className="p-1.5 rounded-lg text-muted-foreground hover:text-red-600 hover:bg-red-500/10 cursor-pointer shrink-0"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" />
-                                </button>
-                              )}
-                            </div>
-                            <input
-                              type="text"
-                              value={btn.href}
-                              disabled={!canEdit}
-                              onChange={(e) =>
-                                setCustomFloatingButtons((prev) =>
-                                  prev.map((x, i) =>
-                                    i === idx ? { ...x, href: e.target.value } : x
-                                  )
-                                )
-                              }
-                              placeholder="Đường dẫn đích: https://m.me/... hoặc /slug"
-                              className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-input bg-background"
-                            />
-                            <MediaPickerField
-                              label="Ảnh / Icon riêng (tuỳ chọn — thay thế icon mặc định)"
-                              mediaId={null}
-                              mediaUrl={btn.imageUrl || null}
-                              availableMedia={mediaList}
-                              onMediaAdded={(m) => setMediaList((prev) => [m, ...prev])}
-                              onChange={(_mId, mUrl) =>
-                                setCustomFloatingButtons((prev) =>
-                                  prev.map((x, i) =>
-                                    i === idx ? { ...x, imageUrl: mUrl || "" } : x
-                                  )
-                                )
-                              }
-                            />
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </SiteConfigSection>
+                  availablePages={initialData.availablePages}
+                  mediaList={mediaList}
+                  onMediaAdded={(m) => setMediaList((prev) => [m, ...prev])}
+                  floatingEnabled={floatingEnabled}
+                  setFloatingEnabled={setFloatingEnabled}
+                  floatingStyle={floatingStyle}
+                  setFloatingStyle={setFloatingStyle}
+                  showCall={showCall}
+                  setShowCall={setShowCall}
+                  floatingPhone={floatingPhone}
+                  setFloatingPhone={setFloatingPhone}
+                  showZalo={showZalo}
+                  setShowZalo={setShowZalo}
+                  floatingZalo={floatingZalo}
+                  setFloatingZalo={setFloatingZalo}
+                  floatingPageOverrides={floatingPageOverrides}
+                  setFloatingPageOverrides={setFloatingPageOverrides}
+                  floatingCallIconUrl={floatingCallIconUrl}
+                  setFloatingCallIconUrl={setFloatingCallIconUrl}
+                  floatingZaloIconUrl={floatingZaloIconUrl}
+                  setFloatingZaloIconUrl={setFloatingZaloIconUrl}
+                  floatingPosition={floatingPosition}
+                  setFloatingPosition={setFloatingPosition}
+                  floatingVisibility={floatingVisibility}
+                  setFloatingVisibility={setFloatingVisibility}
+                  showBackToTop={showBackToTop}
+                  setShowBackToTop={setShowBackToTop}
+                  floatingPulseCall={floatingPulseCall}
+                  setFloatingPulseCall={setFloatingPulseCall}
+                  showFloatingAdvanced={showFloatingAdvanced}
+                  setShowFloatingAdvanced={setShowFloatingAdvanced}
+                  floatingSize={floatingSize}
+                  setFloatingSize={setFloatingSize}
+                  floatingBottomOffset={floatingBottomOffset}
+                  setFloatingBottomOffset={setFloatingBottomOffset}
+                  floatingSideOffset={floatingSideOffset}
+                  setFloatingSideOffset={setFloatingSideOffset}
+                  floatingCallLabel={floatingCallLabel}
+                  setFloatingCallLabel={setFloatingCallLabel}
+                  floatingCallBg={floatingCallBg}
+                  setFloatingCallBg={setFloatingCallBg}
+                  floatingCallText={floatingCallText}
+                  setFloatingCallText={setFloatingCallText}
+                  floatingZaloLabel={floatingZaloLabel}
+                  setFloatingZaloLabel={setFloatingZaloLabel}
+                  floatingZaloBg={floatingZaloBg}
+                  setFloatingZaloBg={setFloatingZaloBg}
+                  floatingZaloText={floatingZaloText}
+                  setFloatingZaloText={setFloatingZaloText}
+                  customFloatingButtons={customFloatingButtons}
+                  setCustomFloatingButtons={setCustomFloatingButtons}
+                />
 
                 {/* BƯỚC 5: FAVICON & LIÊN KẾT PHÁP LÝ */}
                 <SiteConfigSection
@@ -3276,975 +1994,53 @@ export function SiteConfigClient({ initialData }: SiteConfigClientProps) {
 
             {/* TAB 3: FOOTER ĐỘNG (1–4 CỘT + GIAO DIỆN + PREVIEW) */}
             {activeTab === "footer" && (
-              <div className="space-y-5 max-w-4xl">
-                {/* Gợi ý đường dẫn nội bộ cho tất cả ô link trong Footer */}
-                <datalist id="site-footer-internal-links">
-                  {initialData.availablePages
-                    .filter((p) => p.status === "published")
-                    .map((p) => (
-                      <option key={p.id} value={`/${p.primarySlug}`}>
-                        {p.internalName}
-                      </option>
-                    ))}
-                </datalist>
-
-                {/* 1. GIAO DIỆN & XEM TRƯỚC FOOTER */}
-                <div className="p-5 rounded-2xl border border-border/80 bg-card space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <h2 className="text-sm font-bold text-foreground">
-                        Giao diện &amp; Bố cục Chân trang (Footer)
-                      </h2>
-                      <p className="text-xs text-muted-foreground mt-0.5">
-                        Chọn nhanh phong cách hoặc tùy chỉnh màu sắc, font chữ, khoảng đệm theo
-                        thương hiệu.
-                      </p>
-                    </div>
-                    {canEdit && (
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        {(
-                          [
-                            { name: "Kem Gờ", bg: "#F8F7F4", text: "#111111", accent: "#B88A44" },
-                            {
-                              name: "Đen sang trọng",
-                              bg: "#111111",
-                              text: "#FFFFFF",
-                              accent: "#B88A44",
-                            },
-                            {
-                              name: "Trắng tối giản",
-                              bg: "#FFFFFF",
-                              text: "#111111",
-                              accent: "#111111",
-                            },
-                            {
-                              name: "Nâu Espresso",
-                              bg: "#2C1E16",
-                              text: "#F7EFE5",
-                              accent: "#D4A373",
-                            },
-                            {
-                              name: "Xanh Rừng",
-                              bg: "#132A23",
-                              text: "#F2F7F5",
-                              accent: "#C9A25B",
-                            },
-                            {
-                              name: "Xanh Navy",
-                              bg: "#0F172A",
-                              text: "#F8FAFC",
-                              accent: "#38BDF8",
-                            },
-                            {
-                              name: "Đỏ Burgundy",
-                              bg: "#3A1219",
-                              text: "#FDF2F4",
-                              accent: "#E5B869",
-                            },
-                            { name: "Xám Khói", bg: "#F1F5F9", text: "#0F172A", accent: "#B88A44" },
-                          ] as const
-                        ).map((preset) => {
-                          const active =
-                            footerBgColor.toLowerCase() === preset.bg.toLowerCase() &&
-                            footerTextColor.toLowerCase() === preset.text.toLowerCase();
-                          return (
-                            <button
-                              key={preset.name}
-                              type="button"
-                              onClick={() => {
-                                setFooterBgColor(preset.bg);
-                                setFooterTextColor(preset.text);
-                                setFooterAccentColor(preset.accent);
-                              }}
-                              style={{ backgroundColor: preset.bg, color: preset.text }}
-                              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer transition-all hover:opacity-90 ${
-                                active
-                                  ? "ring-2 ring-amber-500 border-amber-500"
-                                  : "border-black/15"
-                              }`}
-                            >
-                              <span
-                                className="w-2.5 h-2.5 rounded-full shrink-0 border border-white/40"
-                                style={{ backgroundColor: preset.accent }}
-                              />
-                              <span>{preset.name}</span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
-                    <div className="sm:col-span-6 min-w-0">
-                      <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                        Kiểu bố cục
-                      </label>
-                      <Select
-                        value={footerLayout}
-                        disabled={!canEdit}
-                        onChange={(val) => setFooterLayout(val as SiteFooterLayout)}
-                        className="w-full"
-                        options={[
-                          { value: "columns", label: "Đa cột (1–4 cột)" },
-                          { value: "centered", label: "Căn giữa tối giản" },
-                        ]}
-                      />
-                    </div>
-                    <div className="sm:col-span-6 min-w-0">
-                      <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                        Độ thoáng (Padding)
-                      </label>
-                      <Select
-                        value={footerPadding}
-                        disabled={!canEdit}
-                        onChange={(val) => setFooterPadding(val as SiteFooterPadding)}
-                        className="w-full"
-                        options={[
-                          { value: "compact", label: "Gọn" },
-                          { value: "default", label: "Chuẩn" },
-                          { value: "spacious", label: "Rộng thoáng" },
-                        ]}
-                      />
-                    </div>
-                    <div className="sm:col-span-8 min-w-0">
-                      <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                        Font chữ Footer
-                      </label>
-                      <Select
-                        value={footerFont}
-                        disabled={!canEdit}
-                        onChange={(val) => setFooterFont(val as FontId)}
-                        className="w-full"
-                        options={FONT_IDS.map((f) => ({ value: f, label: FONT_LABELS[f] }))}
-                      />
-                    </div>
-                    <div className="sm:col-span-4 min-w-0">
-                      <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                        Cỡ chữ ({footerFontSize}px)
-                      </label>
-                      <input
-                        type="number"
-                        min={12}
-                        max={16}
-                        disabled={!canEdit}
-                        value={footerFontSize}
-                        onChange={(e) => {
-                          const n = parseInt(e.target.value, 10);
-                          if (!isNaN(n)) setFooterFontSize(Math.max(12, Math.min(16, n)));
-                        }}
-                        className="w-full h-9 px-3 text-xs font-mono rounded-xl border border-input bg-background"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    {(
-                      [
-                        { label: "Màu nền Footer", val: footerBgColor, set: setFooterBgColor },
-                        {
-                          label: "Màu chữ nội dung",
-                          val: footerTextColor,
-                          set: setFooterTextColor,
-                        },
-                        {
-                          label: "Màu tiêu đề cột",
-                          val: footerAccentColor,
-                          set: setFooterAccentColor,
-                        },
-                      ] as const
-                    ).map(({ label, val, set }) => (
-                      <div key={label} className="space-y-1">
-                        <label className="block text-[11px] font-semibold text-muted-foreground">
-                          {label}
-                        </label>
-                        <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl border border-input bg-background">
-                          <input
-                            type="color"
-                            disabled={!canEdit}
-                            value={/^#[0-9a-f]{6}$/i.test(val) ? val : "#111111"}
-                            onChange={(e) => set(e.target.value)}
-                            className="w-6 h-6 rounded border-0 bg-transparent cursor-pointer shrink-0"
-                          />
-                          <input
-                            type="text"
-                            disabled={!canEdit}
-                            value={val}
-                            onChange={(e) => set(e.target.value)}
-                            className="w-full text-xs font-mono bg-transparent focus:outline-hidden"
-                          />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-
-                  <label className="inline-flex items-center gap-2 text-xs font-semibold text-foreground cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={footerShowLogo}
-                      disabled={!canEdit}
-                      onChange={(e) => setFooterShowLogo(e.target.checked)}
-                      className="w-4 h-4 accent-foreground"
-                    />
-                    <span>Hiển thị Logo thương hiệu phía trên chân trang</span>
-                  </label>
-
-                  {/* Live Mini-Footer Preview */}
-                  <div
-                    className="rounded-2xl border border-border/80 p-5 space-y-4 overflow-hidden"
-                    style={{
-                      backgroundColor: footerBgColor || "#F8F7F4",
-                      color: footerTextColor || "#111111",
-                      fontFamily: FONT_STACKS[footerFont],
-                    }}
-                  >
-                    {footerShowLogo && (
-                      <div
-                        className={`flex items-center gap-2 text-xs font-bold ${
-                          footerLayout === "centered" ? "justify-center" : ""
-                        }`}
-                      >
-                        <span>● {siteName || "GỜ CAFÉ"}</span>
-                      </div>
-                    )}
-                    {footerLayout === "centered" ? (
-                      <div className="text-center space-y-2 text-[11px] opacity-85">
-                        <p className="line-clamp-2">
-                          {footerColumns[0]?.description || "Thông tin thương hiệu..."}
-                        </p>
-                        <div className="flex flex-wrap justify-center gap-3 font-medium">
-                          {footerColumns
-                            .flatMap((c) => c.links || [])
-                            .slice(0, 5)
-                            .map((l, idx) => (
-                              <span key={idx}>{l.label || "Liên kết"}</span>
-                            ))}
-                        </div>
-                      </div>
-                    ) : (
-                      <div
-                        className={`grid grid-cols-1 gap-4 ${
-                          footerColumns.length === 2
-                            ? "sm:grid-cols-2"
-                            : footerColumns.length === 3
-                              ? "sm:grid-cols-3"
-                              : footerColumns.length >= 4
-                                ? "sm:grid-cols-4"
-                                : ""
-                        }`}
-                      >
-                        {footerColumns.map((c, idx) => (
-                          <div key={idx} className="space-y-1 min-w-0">
-                            <div
-                              className="text-[10px] font-bold uppercase tracking-wider truncate"
-                              style={{ color: footerAccentColor || "#B88A44" }}
-                            >
-                              {c.title || `Cột ${idx + 1}`}
-                            </div>
-                            {c.description && (
-                              <p className="text-[11px] opacity-75 line-clamp-2 whitespace-pre-line">
-                                {c.description}
-                              </p>
-                            )}
-                            {(c.links || []).slice(0, 3).map((l, i) => (
-                              <div key={i} className="text-[11px] opacity-80 truncate">
-                                {l.label || "Liên kết"}
-                              </div>
-                            ))}
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                    <div className="pt-3 border-t border-current/15 flex items-center justify-between text-[10px] opacity-70">
-                      <span>
-                        {copyrightText || `© ${new Date().getFullYear()} ${siteName || "Gờ Café"}`}
-                      </span>
-                      <span>Xem trước Footer</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* 2. CÁC CỘT NỘI DUNG FOOTER (TỐI ĐA 4 CỘT) */}
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h2 className="text-sm font-bold text-foreground">
-                      Nội dung các cột Footer ({footerColumns.length}/4 cột)
-                    </h2>
-                    <p className="text-xs text-muted-foreground mt-0.5">
-                      Có thể thêm tới 4 cột, đổi thứ tự cột và gõ <code>/</code> trong ô link để
-                      chọn nhanh trang nội bộ.
-                    </p>
-                  </div>
-                  {canEdit && footerColumns.length < 4 && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setFooterColumns((prev) => [
-                          ...prev,
-                          { title: `Cột ${prev.length + 1}`, description: "", links: [] },
-                        ])
-                      }
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-card hover:bg-muted text-xs font-semibold cursor-pointer"
-                    >
-                      <Plus className="w-3.5 h-3.5" />
-                      <span>Thêm cột</span>
-                    </button>
-                  )}
-                </div>
-
-                <div className="space-y-4">
-                  {footerColumns.map((col, colIdx) => (
-                    <div
-                      key={colIdx}
-                      className="p-5 rounded-2xl border border-border/80 bg-card space-y-3.5"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-bold text-muted-foreground">
-                          Cột #{colIdx + 1}
-                        </span>
-                        {canEdit && (
-                          <div className="flex items-center gap-1">
-                            <button
-                              type="button"
-                              disabled={colIdx === 0}
-                              onClick={() =>
-                                setFooterColumns((prev) => {
-                                  const next = [...prev];
-                                  [next[colIdx - 1], next[colIdx]] = [
-                                    next[colIdx],
-                                    next[colIdx - 1],
-                                  ];
-                                  return next;
-                                })
-                              }
-                              title="Đưa cột lên trước"
-                              className="p-1.5 rounded-lg border border-border text-muted-foreground hover:text-foreground disabled:opacity-35 cursor-pointer"
-                            >
-                              <ArrowUp className="w-3.5 h-3.5" />
-                            </button>
-                            <button
-                              type="button"
-                              disabled={colIdx === footerColumns.length - 1}
-                              onClick={() =>
-                                setFooterColumns((prev) => {
-                                  const next = [...prev];
-                                  [next[colIdx + 1], next[colIdx]] = [
-                                    next[colIdx],
-                                    next[colIdx + 1],
-                                  ];
-                                  return next;
-                                })
-                              }
-                              title="Đưa cột xuống sau"
-                              className="p-1.5 rounded-lg border border-border text-muted-foreground hover:text-foreground disabled:opacity-35 cursor-pointer"
-                            >
-                              <ArrowDown className="w-3.5 h-3.5" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setFooterColumns((prev) => prev.filter((_, i) => i !== colIdx))
-                              }
-                              className="ml-2 text-xs font-semibold text-red-600 hover:underline cursor-pointer"
-                            >
-                              Xóa cột
-                            </button>
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                          <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                            Tiêu đề cột
-                          </label>
-                          <input
-                            type="text"
-                            value={col.title}
-                            disabled={!canEdit}
-                            onChange={(e) =>
-                              setFooterColumns((prev) =>
-                                prev.map((c, i) =>
-                                  i === colIdx ? { ...c, title: e.target.value } : c
-                                )
-                              )
-                            }
-                            placeholder="VD: Thông tin công ty / Liên kết nhanh / Liên hệ"
-                            className="w-full px-3.5 py-2 text-xs font-semibold rounded-xl border border-input bg-background"
-                          />
-                        </div>
-
-                        <div>
-                          <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                            Loại cột chân trang
-                          </label>
-                          <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl border border-input bg-muted/40">
-                            {(
-                              [
-                                { id: "default", label: "Nội dung & Link" },
-                                { id: "contact-form", label: "Form Liên hệ" },
-                              ] as const
-                            ).map((opt) => {
-                              const active = (col.type || "default") === opt.id;
-                              return (
-                                <button
-                                  key={opt.id}
-                                  type="button"
-                                  disabled={!canEdit}
-                                  onClick={() =>
-                                    setFooterColumns((prev) =>
-                                      prev.map((c, i) =>
-                                        i === colIdx ? { ...c, type: opt.id } : c
-                                      )
-                                    )
-                                  }
-                                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer ${
-                                    active
-                                      ? "bg-background text-foreground shadow-xs border border-border/80"
-                                      : "text-muted-foreground hover:text-foreground"
-                                  }`}
-                                >
-                                  {opt.label}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      </div>
-
-                      {col.type === "contact-form" ? (
-                        <div className="space-y-3 rounded-xl border border-amber-500/25 bg-amber-500/5 p-3.5">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="text-[11px] font-bold text-foreground">
-                              Cấu hình Form Liên hệ (lưu trực tiếp về Khách hàng / Leads)
-                            </span>
-                            <Link
-                              href="/admin/leads"
-                              className="text-[11px] font-semibold text-primary hover:underline"
-                            >
-                              Mở danh sách khách gửi (/admin/leads) →
-                            </Link>
-                          </div>
-
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div>
-                              <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                                Tên Form (phân loại trong Leads)
-                              </label>
-                              <input
-                                type="text"
-                                value={col.formName || ""}
-                                disabled={!canEdit}
-                                onChange={(e) =>
-                                  setFooterColumns((prev) =>
-                                    prev.map((c, i) =>
-                                      i === colIdx ? { ...c, formName: e.target.value } : c
-                                    )
-                                  )
-                                }
-                                placeholder="VD: Liên hệ trang chủ"
-                                className="w-full px-3 py-2 text-xs rounded-xl border border-input bg-background"
-                              />
-                            </div>
-                            <div>
-                              <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                                Chữ trên nút gửi
-                              </label>
-                              <input
-                                type="text"
-                                value={col.submitLabel || ""}
-                                disabled={!canEdit}
-                                onChange={(e) =>
-                                  setFooterColumns((prev) =>
-                                    prev.map((c, i) =>
-                                      i === colIdx ? { ...c, submitLabel: e.target.value } : c
-                                    )
-                                  )
-                                }
-                                placeholder="GỬI ĐI"
-                                className="w-full px-3 py-2 text-xs rounded-xl border border-input bg-background"
-                              />
-                            </div>
-                          </div>
-
-                          <div>
-                            <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                              Thông báo sau khi gửi thành công
-                            </label>
-                            <input
-                              type="text"
-                              value={col.successMessage || ""}
-                              disabled={!canEdit}
-                              onChange={(e) =>
-                                setFooterColumns((prev) =>
-                                  prev.map((c, i) =>
-                                    i === colIdx ? { ...c, successMessage: e.target.value } : c
-                                  )
-                                )
-                              }
-                              placeholder="Cảm ơn bạn đã liên hệ! Chúng tôi sẽ phản hồi sớm."
-                              className="w-full px-3 py-2 text-xs rounded-xl border border-input bg-background"
-                            />
-                          </div>
-
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                            <div>
-                              <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                                Placeholder ô Họ tên
-                              </label>
-                              <input
-                                type="text"
-                                value={col.namePlaceholder || ""}
-                                disabled={!canEdit}
-                                onChange={(e) =>
-                                  setFooterColumns((prev) =>
-                                    prev.map((c, i) =>
-                                      i === colIdx ? { ...c, namePlaceholder: e.target.value } : c
-                                    )
-                                  )
-                                }
-                                placeholder="Họ tên"
-                                className="w-full px-3 py-1.5 text-xs rounded-lg border border-input bg-background"
-                              />
-                            </div>
-                            <div>
-                              <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                                Placeholder ô Email
-                              </label>
-                              <input
-                                type="text"
-                                value={col.emailPlaceholder || ""}
-                                disabled={!canEdit}
-                                onChange={(e) =>
-                                  setFooterColumns((prev) =>
-                                    prev.map((c, i) =>
-                                      i === colIdx ? { ...c, emailPlaceholder: e.target.value } : c
-                                    )
-                                  )
-                                }
-                                placeholder="Email"
-                                className="w-full px-3 py-1.5 text-xs rounded-lg border border-input bg-background"
-                              />
-                            </div>
-                            <div>
-                              <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                                Placeholder ô Số điện thoại
-                              </label>
-                              <input
-                                type="text"
-                                value={col.phonePlaceholder || ""}
-                                disabled={!canEdit}
-                                onChange={(e) =>
-                                  setFooterColumns((prev) =>
-                                    prev.map((c, i) =>
-                                      i === colIdx ? { ...c, phonePlaceholder: e.target.value } : c
-                                    )
-                                  )
-                                }
-                                placeholder="Số điện thoại"
-                                className="w-full px-3 py-1.5 text-xs rounded-lg border border-input bg-background"
-                              />
-                            </div>
-                            <div>
-                              <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                                Placeholder ô Nội dung
-                              </label>
-                              <input
-                                type="text"
-                                value={col.notePlaceholder || ""}
-                                disabled={!canEdit}
-                                onChange={(e) =>
-                                  setFooterColumns((prev) =>
-                                    prev.map((c, i) =>
-                                      i === colIdx ? { ...c, notePlaceholder: e.target.value } : c
-                                    )
-                                  )
-                                }
-                                placeholder="Nội dung liên hệ"
-                                className="w-full px-3 py-1.5 text-xs rounded-lg border border-input bg-background"
-                              />
-                            </div>
-                          </div>
-
-                          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1 text-[11px] text-foreground">
-                            <label className="inline-flex items-center gap-1.5 cursor-pointer">
-                              <input
-                                type="checkbox"
-                                checked={col.showEmail !== false}
-                                disabled={!canEdit}
-                                onChange={(e) =>
-                                  setFooterColumns((prev) =>
-                                    prev.map((c, i) =>
-                                      i === colIdx ? { ...c, showEmail: e.target.checked } : c
-                                    )
-                                  )
-                                }
-                              />
-                              <span>Hiện Email</span>
-                            </label>
-                            <label className="inline-flex items-center gap-1.5 cursor-pointer">
-                              <input
-                                type="checkbox"
-                                checked={col.requireEmail !== false}
-                                disabled={!canEdit || col.showEmail === false}
-                                onChange={(e) =>
-                                  setFooterColumns((prev) =>
-                                    prev.map((c, i) =>
-                                      i === colIdx ? { ...c, requireEmail: e.target.checked } : c
-                                    )
-                                  )
-                                }
-                              />
-                              <span>Bắt buộc Email</span>
-                            </label>
-                            <label className="inline-flex items-center gap-1.5 cursor-pointer">
-                              <input
-                                type="checkbox"
-                                checked={col.showPhone !== false}
-                                disabled={!canEdit}
-                                onChange={(e) =>
-                                  setFooterColumns((prev) =>
-                                    prev.map((c, i) =>
-                                      i === colIdx ? { ...c, showPhone: e.target.checked } : c
-                                    )
-                                  )
-                                }
-                              />
-                              <span>Hiện SĐT</span>
-                            </label>
-                            <label className="inline-flex items-center gap-1.5 cursor-pointer">
-                              <input
-                                type="checkbox"
-                                checked={col.requirePhone !== false}
-                                disabled={!canEdit || col.showPhone === false}
-                                onChange={(e) =>
-                                  setFooterColumns((prev) =>
-                                    prev.map((c, i) =>
-                                      i === colIdx ? { ...c, requirePhone: e.target.checked } : c
-                                    )
-                                  )
-                                }
-                              />
-                              <span>Bắt buộc SĐT</span>
-                            </label>
-                            <label className="inline-flex items-center gap-1.5 cursor-pointer">
-                              <input
-                                type="checkbox"
-                                checked={col.showNote !== false}
-                                disabled={!canEdit}
-                                onChange={(e) =>
-                                  setFooterColumns((prev) =>
-                                    prev.map((c, i) =>
-                                      i === colIdx ? { ...c, showNote: e.target.checked } : c
-                                    )
-                                  )
-                                }
-                              />
-                              <span>Hiện ô Nội dung</span>
-                            </label>
-                          </div>
-                        </div>
-                      ) : (
-                        <>
-                          <div>
-                            <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                              Nội dung / Địa chỉ / Thông tin liên hệ (tuỳ chọn — nhấn Enter để xuống
-                              dòng)
-                            </label>
-                            <textarea
-                              rows={5}
-                              value={col.description || ""}
-                              disabled={!canEdit}
-                              onChange={(e) =>
-                                setFooterColumns((prev) =>
-                                  prev.map((c, i) =>
-                                    i === colIdx ? { ...c, description: e.target.value } : c
-                                  )
-                                )
-                              }
-                              placeholder="VD: Công ty TNHH Gờ Cafe&#10;Điện thoại: 1900-9246&#10;Email: info@go-cafe.com&#10;Địa chỉ: ..."
-                              className="w-full px-3.5 py-2.5 text-xs leading-relaxed rounded-xl border border-input bg-background resize-y"
-                            />
-                          </div>
-
-                          <div className="space-y-2 pt-1">
-                            <div className="flex items-center justify-between">
-                              <span className="text-[11px] font-semibold text-muted-foreground">
-                                Liên kết trong cột ({(col.links || []).length})
-                              </span>
-                              {canEdit && (
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    setFooterColumns((prev) =>
-                                      prev.map((c, i) =>
-                                        i === colIdx
-                                          ? {
-                                              ...c,
-                                              links: [...(c.links || []), { label: "", href: "/" }],
-                                            }
-                                          : c
-                                      )
-                                    )
-                                  }
-                                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline cursor-pointer"
-                                >
-                                  <Plus className="w-3 h-3" />
-                                  <span>Thêm liên kết</span>
-                                </button>
-                              )}
-                            </div>
-
-                            {(col.links || []).map((lnk, lIdx) => (
-                              <div key={lIdx} className="grid grid-cols-12 gap-2 items-center">
-                                <input
-                                  type="text"
-                                  value={lnk.label}
-                                  disabled={!canEdit}
-                                  onChange={(e) =>
-                                    setFooterColumns((prev) =>
-                                      prev.map((c, i) =>
-                                        i === colIdx
-                                          ? {
-                                              ...c,
-                                              links: (c.links || []).map((l, j) =>
-                                                j === lIdx ? { ...l, label: e.target.value } : l
-                                              ),
-                                            }
-                                          : c
-                                      )
-                                    )
-                                  }
-                                  placeholder="Tên liên kết"
-                                  className="col-span-5 px-2.5 py-2 text-xs rounded-lg border border-input bg-background"
-                                />
-                                <input
-                                  type="text"
-                                  list="site-footer-internal-links"
-                                  value={lnk.href}
-                                  disabled={!canEdit}
-                                  onChange={(e) =>
-                                    setFooterColumns((prev) =>
-                                      prev.map((c, i) =>
-                                        i === colIdx
-                                          ? {
-                                              ...c,
-                                              links: (c.links || []).map((l, j) =>
-                                                j === lIdx ? { ...l, href: e.target.value } : l
-                                              ),
-                                            }
-                                          : c
-                                      )
-                                    )
-                                  }
-                                  placeholder="/duong-dan hoặc https://..."
-                                  className="col-span-6 px-2.5 py-1.5 text-xs font-mono rounded-lg border border-input bg-background"
-                                />
-                                {canEdit && (
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      setFooterColumns((prev) =>
-                                        prev.map((c, i) =>
-                                          i === colIdx
-                                            ? {
-                                                ...c,
-                                                links: (c.links || []).filter((_, j) => j !== lIdx),
-                                              }
-                                            : c
-                                        )
-                                      )
-                                    }
-                                    className="col-span-1 p-1.5 text-muted-foreground hover:text-red-600 cursor-pointer justify-self-center"
-                                  >
-                                    <Trash2 className="w-3.5 h-3.5" />
-                                  </button>
-                                )}
-                              </div>
-                            ))}
-                          </div>
-                        </>
-                      )}
-                    </div>
-                  ))}
-                </div>
-
-                <div className="p-4 rounded-2xl border border-border/80 bg-card space-y-3.5">
-                  <div>
-                    <h3 className="text-xs font-bold text-foreground">
-                      Mạng xã hội hiển thị ở chân trang (tuỳ chọn)
-                    </h3>
-                    <p className="text-[11px] text-muted-foreground mt-0.5">
-                      Dán đường dẫn đầy đủ (<code>https://...</code>) và chọn hiển thị dạng icon
-                      logo gọn gàng ngay dưới cột Liên kết hoặc ở thanh bản quyền.
-                    </p>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-3 rounded-xl bg-muted/40 border border-border/60">
-                    <div>
-                      <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                        Kiểu hiển thị
-                      </label>
-                      <select
-                        value={socialDisplayStyle}
-                        disabled={!canEdit}
-                        onChange={(e) =>
-                          setSocialDisplayStyle(e.target.value as SiteSocialDisplayStyle)
-                        }
-                        className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-input bg-background"
-                      >
-                        <option value="icon">Chỉ Icon logo (gọn nhất)</option>
-                        <option value="icon-text">Icon logo + Chữ</option>
-                        <option value="text">Chỉ chữ (kiểu cũ)</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                        Màu sắc icon
-                      </label>
-                      <select
-                        value={socialColorMode}
-                        disabled={!canEdit || socialDisplayStyle === "text"}
-                        onChange={(e) => setSocialColorMode(e.target.value as SiteSocialColorMode)}
-                        className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-input bg-background disabled:opacity-50"
-                      >
-                        <option value="brand">Màu gốc thương hiệu</option>
-                        <option value="monochrome">Đơn sắc theo màu Footer</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                        Vị trí hiển thị
-                      </label>
-                      <select
-                        value={socialPlacement}
-                        disabled={!canEdit}
-                        onChange={(e) => setSocialPlacement(e.target.value as SiteSocialPlacement)}
-                        className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-input bg-background"
-                      >
-                        <option value="column">Nằm dưới 1 cột Footer</option>
-                        <option value="bottom">Thanh bản quyền dưới cùng</option>
-                      </select>
-                    </div>
-                    {socialPlacement === "column" && (
-                      <div>
-                        <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                          Đặt dưới cột nào
-                        </label>
-                        <select
-                          value={String(socialColumnIndex)}
-                          disabled={!canEdit}
-                          onChange={(e) => setSocialColumnIndex(Number(e.target.value))}
-                          className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-input bg-background"
-                        >
-                          {footerColumns.slice(0, 4).map((col, idx) => (
-                            <option key={idx} value={String(idx)}>
-                              Cột {idx + 1}: {col.title || `Cột ${idx + 1}`}
-                            </option>
-                          ))}
-                          {footerColumns.length === 0 && <option value="0">Cột 1</option>}
-                        </select>
-                      </div>
-                    )}
-                    {socialPlacement === "column" && (
-                      <div className="sm:col-span-2">
-                        <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                          Nhãn nhỏ phía trên icon (để trống nếu chỉ hiện icon)
-                        </label>
-                        <input
-                          type="text"
-                          value={socialHeading}
-                          disabled={!canEdit}
-                          onChange={(e) => setSocialHeading(e.target.value)}
-                          placeholder="VD: Kết nối với chúng tôi"
-                          className="w-full px-3 py-1.5 text-xs rounded-lg border border-input bg-background"
-                        />
-                      </div>
-                    )}
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    {(
-                      [
-                        {
-                          label: "Facebook",
-                          val: socialFacebook,
-                          set: setSocialFacebook,
-                          ph: "https://facebook.com/gocafe",
-                        },
-                        {
-                          label: "TikTok",
-                          val: socialTiktok,
-                          set: setSocialTiktok,
-                          ph: "https://tiktok.com/@gocafe",
-                        },
-                        {
-                          label: "Instagram",
-                          val: socialInstagram,
-                          set: setSocialInstagram,
-                          ph: "https://instagram.com/gocafe",
-                        },
-                        {
-                          label: "Shopee",
-                          val: socialShopee,
-                          set: setSocialShopee,
-                          ph: "https://shopee.vn/gocafe",
-                        },
-                        {
-                          label: "YouTube",
-                          val: socialYoutube,
-                          set: setSocialYoutube,
-                          ph: "https://youtube.com/@gocafe",
-                        },
-                      ] as const
-                    ).map(({ label, val, set, ph }) => (
-                      <div key={label}>
-                        <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                          {label}
-                        </label>
-                        <input
-                          type="url"
-                          value={val}
-                          disabled={!canEdit}
-                          onChange={(e) => set(e.target.value)}
-                          placeholder={ph}
-                          className="w-full px-3 py-1.5 text-xs rounded-xl border border-input bg-background"
-                        />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="p-4 rounded-2xl border border-border/80 bg-card space-y-2">
-                  <label className="block text-xs font-semibold text-muted-foreground">
-                    Dòng bản quyền cuối trang (Copyright)
-                  </label>
-                  <input
-                    type="text"
-                    value={copyrightText}
-                    disabled={!canEdit}
-                    onChange={(e) => setCopyrightText(e.target.value)}
-                    placeholder="VD: © 2026 GỜ CÀFÊ. All rights reserved."
-                    className="w-full px-3.5 py-2 text-xs rounded-xl border border-input bg-background"
-                  />
-                </div>
-
-                {canEdit && (
-                  <div className="flex justify-end">
-                    <button
-                      type="button"
-                      disabled={isPending}
-                      onClick={handleSaveSettings}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-foreground text-background text-xs font-semibold hover:opacity-90 disabled:opacity-50 cursor-pointer"
-                    >
-                      {isPending ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                      ) : (
-                        <Save className="w-4 h-4" />
-                      )}
-                      <span>Lưu cấu hình Footer</span>
-                    </button>
-                  </div>
-                )}
-              </div>
+              <SiteFooterTab
+                canEdit={canEdit}
+                isPending={isPending}
+                siteName={siteName}
+                availablePages={initialData.availablePages}
+                footerBgColor={footerBgColor}
+                setFooterBgColor={setFooterBgColor}
+                footerTextColor={footerTextColor}
+                setFooterTextColor={setFooterTextColor}
+                footerAccentColor={footerAccentColor}
+                setFooterAccentColor={setFooterAccentColor}
+                footerLayout={footerLayout}
+                setFooterLayout={setFooterLayout}
+                footerPadding={footerPadding}
+                setFooterPadding={setFooterPadding}
+                footerFont={footerFont}
+                setFooterFont={setFooterFont}
+                footerFontSize={footerFontSize}
+                setFooterFontSize={setFooterFontSize}
+                footerShowLogo={footerShowLogo}
+                setFooterShowLogo={setFooterShowLogo}
+                footerColumns={footerColumns}
+                setFooterColumns={setFooterColumns}
+                socialDisplayStyle={socialDisplayStyle}
+                setSocialDisplayStyle={setSocialDisplayStyle}
+                socialColorMode={socialColorMode}
+                setSocialColorMode={setSocialColorMode}
+                socialPlacement={socialPlacement}
+                setSocialPlacement={setSocialPlacement}
+                socialColumnIndex={socialColumnIndex}
+                setSocialColumnIndex={setSocialColumnIndex}
+                socialHeading={socialHeading}
+                setSocialHeading={setSocialHeading}
+                socialFacebook={socialFacebook}
+                setSocialFacebook={setSocialFacebook}
+                socialTiktok={socialTiktok}
+                setSocialTiktok={setSocialTiktok}
+                socialInstagram={socialInstagram}
+                setSocialInstagram={setSocialInstagram}
+                socialShopee={socialShopee}
+                setSocialShopee={setSocialShopee}
+                socialYoutube={socialYoutube}
+                setSocialYoutube={setSocialYoutube}
+                copyrightText={copyrightText}
+                setCopyrightText={setCopyrightText}
+                onSaveSettings={handleSaveSettings}
+              />
             )}
           </div>
         </div>
@@ -4382,302 +2178,40 @@ export function SiteConfigClient({ initialData }: SiteConfigClientProps) {
         </div>
       </div>
 
-      {/* MODAL NHẬP CẤU HÌNH JSON */}
-      {jsonModalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
-          onClick={() => setJsonModalOpen(false)}
-        >
-          <div
-            className="w-full max-w-lg rounded-2xl border border-border bg-card p-5 shadow-xl space-y-3.5"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between pb-2 border-b border-border/60">
-              <h3 className="text-sm font-bold text-foreground">Nhập cấu hình Site Shell (JSON)</h3>
-              <button
-                type="button"
-                onClick={() => setJsonModalOpen(false)}
-                className="p-1 rounded-lg text-muted-foreground hover:bg-muted cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Dán chuỗi JSON đã xuất từ một Bộ Menu khác để áp dụng nhanh Header &amp; Footer.
-            </p>
-            <textarea
-              rows={8}
-              value={jsonImportText}
-              onChange={(e) => setJsonImportText(e.target.value)}
-              placeholder='{"headerConfig": { ... }, "footerColumns": [ ... ]}'
-              className="w-full p-3 text-xs font-mono rounded-xl border border-input bg-background"
-            />
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setJsonModalOpen(false)}
-                className="px-3.5 py-2 rounded-xl border border-border text-xs font-semibold hover:bg-muted cursor-pointer"
-              >
-                Huỷ
-              </button>
-              <button
-                type="button"
-                onClick={handleImportShellJson}
-                className="px-4 py-2 rounded-xl bg-foreground text-background text-xs font-semibold hover:opacity-90 cursor-pointer"
-              >
-                Áp dụng JSON
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* MODAL THÊM / SỬA MỤC MENU */}
-      {navModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-xl space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-border/60">
-              <h3 className="text-sm font-bold text-foreground">
-                {navModal.mode === "create-page"
-                  ? "Tạo Landing Page mới cho Tab"
-                  : navModal.mode === "create"
-                    ? navModal.parentId
-                      ? "Thêm mục con (Cấp 2)"
-                      : "Thêm Tab cấp 1"
-                    : "Chỉnh sửa mục Menu"}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setNavModal(null)}
-                className="p-1 rounded-lg text-muted-foreground hover:bg-muted cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSubmitNavModal} className="space-y-3.5">
-              <div>
-                <label className="block text-xs font-semibold text-muted-foreground mb-1">
-                  Tên hiển thị trên Menu <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  required
-                  autoFocus
-                  value={formLabel}
-                  onChange={(e) =>
-                    navModal.mode === "create-page"
-                      ? handleLabelToSlug(e.target.value)
-                      : setFormLabel(e.target.value)
-                  }
-                  placeholder="VD: Nhượng quyền, Xưởng rang, Hệ thống quán"
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-input bg-background"
-                />
-              </div>
-
-              {navModal.mode === "create-page" ? (
-                <div>
-                  <label className="block text-xs font-semibold text-muted-foreground mb-1">
-                    Đường dẫn (Slug) cho trang mới <span className="text-red-500">*</span>
-                  </label>
-                  <div className="flex items-center rounded-xl border border-input bg-muted/30 overflow-hidden">
-                    <span className="px-2.5 text-xs text-muted-foreground">/</span>
-                    <input
-                      type="text"
-                      required
-                      value={formSlug}
-                      onChange={(e) => setFormSlug(e.target.value.toLowerCase().trim())}
-                      placeholder="nhuong-quyen"
-                      className="w-full py-2 pr-3 text-xs bg-transparent focus:outline-hidden"
-                    />
-                  </div>
-                  <p className="text-[11px] text-muted-foreground mt-1">
-                    Hệ thống sẽ tự khởi tạo 1 Landing Page mẫu Gờ Minimal Luxury và gắn thẳng vào
-                    menu.
-                  </p>
-                </div>
-              ) : (
-                <>
-                  <div>
-                    <label className="block text-xs font-semibold text-muted-foreground mb-1">
-                      Loại liên kết đích
-                    </label>
-                    <Select
-                      value={formTargetType}
-                      onChange={(val) => setFormTargetType(val as SiteNavTargetType)}
-                      options={[
-                        { value: "page", label: "Trang nội bộ trong hệ thống" },
-                        { value: "anchor", label: "Nhảy tới mục lục (#anchor)" },
-                        { value: "url", label: "Đường dẫn tuỳ chỉnh (https://...)" },
-                      ]}
-                    />
-                  </div>
-
-                  {formTargetType === "page" ? (
-                    <div>
-                      <label className="block text-xs font-semibold text-muted-foreground mb-1">
-                        Chọn trang đích
-                      </label>
-                      {initialData.availablePages.length === 0 ? (
-                        <p className="text-xs text-amber-600">
-                          Chưa có trang nào. Hãy dùng nút &quot;Tạo trang mới cho tab&quot;.
-                        </p>
-                      ) : (
-                        <Select
-                          value={formTargetPageId}
-                          onChange={(val) => setFormTargetPageId(val)}
-                          options={initialData.availablePages.map((p) => ({
-                            value: p.id,
-                            label: `${p.internalName} (/${p.primarySlug})${
-                              p.status !== "published" ? " • Nháp" : ""
-                            }`,
-                          }))}
-                        />
-                      )}
-                    </div>
-                  ) : (
-                    <div>
-                      <label className="block text-xs font-semibold text-muted-foreground mb-1">
-                        {formTargetType === "anchor" ? "Mã neo (#anchor)" : "Đường dẫn URL"}
-                      </label>
-                      <div className="relative">
-                        <input
-                          type="text"
-                          required
-                          value={formTargetValue}
-                          onChange={(e) => setFormTargetValue(e.target.value)}
-                          placeholder={
-                            formTargetType === "anchor" ? "#bang-gia" : "https://go-cafe.com"
-                          }
-                          className="w-full px-3 py-2 text-xs rounded-xl border border-input bg-background"
-                        />
-                        {formTargetType === "url" && (
-                          <ExternalLink className="w-3.5 h-3.5 text-muted-foreground absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                        )}
-                      </div>
-                    </div>
-                  )}
-                </>
-              )}
-
-              <div className="flex justify-end gap-2 pt-2 border-t border-border/60">
-                <button
-                  type="button"
-                  onClick={() => setNavModal(null)}
-                  className="px-3.5 py-2 text-xs font-medium rounded-xl border border-border hover:bg-muted cursor-pointer"
-                >
-                  Hủy
-                </button>
-                <button
-                  type="submit"
-                  disabled={isPending || !formLabel.trim()}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-foreground text-background hover:opacity-90 disabled:opacity-50 cursor-pointer"
-                >
-                  {isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                  <span>
-                    {navModal.mode === "create-page"
-                      ? "Tạo trang & gắn Tab"
-                      : navModal.mode === "create"
-                        ? "Thêm vào Menu"
-                        : "Lưu thay đổi"}
-                  </span>
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* MODAL TẠO / ĐỔI TÊN BỘ MENU (SITE SHELL) */}
-      {shellModal && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
-          onClick={() => setShellModal(null)}
-        >
-          <div
-            className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-xl space-y-4"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between pb-2 border-b border-border/60">
-              <h3 className="text-sm font-bold text-foreground">
-                {shellModal === "create"
-                  ? "Tạo bộ Menu / Website mới"
-                  : "Đổi tên bộ Menu / Website"}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShellModal(null)}
-                className="p-1 rounded-lg text-muted-foreground hover:bg-muted cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <form onSubmit={handleSubmitShellModal} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-muted-foreground mb-1">
-                  Tên bộ Menu / Website <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  required
-                  autoFocus
-                  value={shellNameInput}
-                  onChange={(e) => setShellNameInput(e.target.value)}
-                  placeholder="VD: Website Thương hiệu mới / Landing Nhượng quyền"
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-input bg-background"
-                />
-                <p className="text-[11px] text-muted-foreground mt-1">
-                  Mỗi bộ có thanh Menu 2 cấp, Logo, Màu sắc, Footer và Nút nổi hoàn toàn độc lập.
-                </p>
-              </div>
-              <div className="flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShellModal(null)}
-                  className="px-4 py-2 text-xs font-medium rounded-xl border border-border hover:bg-muted cursor-pointer"
-                >
-                  Hủy
-                </button>
-                <button
-                  type="submit"
-                  disabled={isPending || !shellNameInput.trim()}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-foreground text-background hover:opacity-90 disabled:opacity-50 cursor-pointer"
-                >
-                  {isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                  <span>{shellModal === "create" ? "Tạo bộ mới" : "Lưu tên"}</span>
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* CONFIRM DELETE SHELL */}
-      <ConfirmDialog
-        open={deleteShellConfirm}
-        variant="danger"
-        title="Xóa bộ Menu / Website này?"
-        description={`Bộ "${initialData.activeShellName}" cùng toàn bộ các tab Menu bên trong sẽ bị xóa. Các trang Landing Page đang gắn bộ này sẽ tự chuyển về bộ Menu mặc định.`}
-        confirmLabel="Xóa bộ này"
-        loading={isPending}
-        onConfirm={handleConfirmDeleteShell}
-        onCancel={() => setDeleteShellConfirm(false)}
-      />
-
-      {/* CONFIRM DELETE NAV ITEM */}
-      <ConfirmDialog
-        open={deleteTarget !== null}
-        variant="danger"
-        title="Xóa mục Menu?"
-        description={
-          deleteTarget
-            ? `Mục "${deleteTarget.label}" (và các mục con bên trong nếu có) sẽ bị xóa khỏi thanh điều hướng.`
-            : ""
-        }
-        confirmLabel="Xóa"
-        loading={isPending}
-        onConfirm={handleConfirmDelete}
-        onCancel={() => setDeleteTarget(null)}
+      <SiteConfigModals
+        isPending={isPending}
+        activeShellName={initialData.activeShellName}
+        availablePages={initialData.availablePages}
+        jsonModalOpen={jsonModalOpen}
+        setJsonModalOpen={setJsonModalOpen}
+        jsonImportText={jsonImportText}
+        setJsonImportText={setJsonImportText}
+        onImportShellJson={handleImportShellJson}
+        navModal={navModal}
+        setNavModal={setNavModal}
+        formLabel={formLabel}
+        setFormLabel={setFormLabel}
+        onLabelToSlug={handleLabelToSlug}
+        formSlug={formSlug}
+        setFormSlug={setFormSlug}
+        formTargetType={formTargetType}
+        setFormTargetType={setFormTargetType}
+        formTargetPageId={formTargetPageId}
+        setFormTargetPageId={setFormTargetPageId}
+        formTargetValue={formTargetValue}
+        setFormTargetValue={setFormTargetValue}
+        onSubmitNavModal={handleSubmitNavModal}
+        shellModal={shellModal}
+        setShellModal={setShellModal}
+        shellNameInput={shellNameInput}
+        setShellNameInput={setShellNameInput}
+        onSubmitShellModal={handleSubmitShellModal}
+        deleteShellConfirm={deleteShellConfirm}
+        setDeleteShellConfirm={setDeleteShellConfirm}
+        onConfirmDeleteShell={handleConfirmDeleteShell}
+        deleteTarget={deleteTarget}
+        setDeleteTarget={setDeleteTarget}
+        onConfirmDeleteNav={handleConfirmDelete}
       />
     </div>
   );
