@@ -78,11 +78,11 @@ export function MobileSidebar({ admin, nav, branding }: MobileSidebarProps) {
             />
 
             {/* Drawer Sidebar */}
-            <aside className="relative w-72 max-w-[85vw] bg-card border-r border-border/80 text-foreground flex flex-col h-dvh max-h-dvh shadow-2xl z-10 animate-in slide-in-from-left duration-200">
+            <aside className="relative w-72 max-w-[85vw] bg-gradient-to-b from-amber-50/45 via-card to-stone-50/60 dark:from-amber-950/15 dark:via-card dark:to-zinc-950/40 border-r border-amber-500/15 text-foreground flex flex-col h-dvh max-h-dvh shadow-2xl z-10 animate-in slide-in-from-left duration-200">
               {/* Header / Brand */}
-              <div className="h-16 flex items-center justify-between px-5 border-b border-border/60 shrink-0">
+              <div className="h-16 flex items-center justify-between px-5 border-b border-amber-500/15 bg-gradient-to-r from-amber-500/[0.08] via-amber-500/[0.03] to-transparent shrink-0">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-8 h-8 rounded-full overflow-hidden shadow-xs shrink-0 bg-black flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-full overflow-hidden ring-2 ring-amber-500/40 shadow-xs shrink-0 bg-black flex items-center justify-center">
                     {branding?.logoUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
@@ -105,7 +105,7 @@ export function MobileSidebar({ admin, nav, branding }: MobileSidebarProps) {
                     <span className="font-bold text-sm leading-none block text-foreground truncate">
                       {branding?.brandName || "Gờ Cafe CMS"}
                     </span>
-                    <span className="text-[10px] text-muted-foreground leading-none block mt-1">
+                    <span className="text-[10px] font-medium text-amber-700/80 dark:text-amber-400/80 leading-none block mt-1">
                       Quản trị nội dung
                     </span>
                   </div>
@@ -128,9 +128,9 @@ export function MobileSidebar({ admin, nav, branding }: MobileSidebarProps) {
               </div>
 
               {/* User Footer */}
-              <div className="p-4 pb-safe border-t border-border/70 bg-muted/30 space-y-2.5 shrink-0">
+              <div className="p-4 pb-safe border-t border-amber-500/15 bg-gradient-to-t from-amber-500/[0.07] to-transparent space-y-2.5 shrink-0">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-full bg-primary text-primary-foreground text-xs font-bold flex items-center justify-center shrink-0">
+                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-amber-500 to-amber-700 text-white text-xs font-bold flex items-center justify-center shrink-0 shadow-xs">
                     {admin.displayName ? admin.displayName.charAt(0).toUpperCase() : "A"}
                   </div>
                   <div className="min-w-0 flex-1">
@@ -142,9 +142,9 @@ export function MobileSidebar({ admin, nav, branding }: MobileSidebarProps) {
                     </span>
                   </div>
                 </div>
-                <div className="flex items-center justify-between pt-1.5 border-t border-border/50">
-                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
-                    <ShieldCheck className="w-3.5 h-3.5 text-foreground" />
+                <div className="flex items-center justify-between pt-1.5 border-t border-amber-500/15">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800 dark:text-amber-300">
+                    <ShieldCheck className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
                     <span>Quản trị</span>
                   </span>
                   <LogoutButton />
