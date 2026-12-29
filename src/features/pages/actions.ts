@@ -8,7 +8,11 @@ import { createSupabaseAdminClient } from "@/lib/supabase/privileged";
 import { toSafeDbErrorMessage } from "@/lib/errors";
 import type { Json } from "@/types/database.generated";
 import { getWorkspaceForAction } from "@/features/workspace/context";
-import { canUseWorkspaceFeature, FEATURE_DISABLED_MESSAGES } from "@/features/workspace/guards";
+import {
+  canUseWorkspaceFeature,
+  checkWorkspaceQuota,
+  FEATURE_DISABLED_MESSAGES,
+} from "@/features/workspace/guards";
 import { FORBIDDEN_ERROR } from "@/features/workspace/types";
 import {
   pageIdSchema,
@@ -701,6 +705,94 @@ export async function archivePageAction(pageId: string) {
   revalidateTag(PUBLIC_SITEMAP_TAG, "max");
   revalidateTag(PUBLIC_PAGES_TAG, "max");
   return { success: true };
+}
+
+/** Khôi phục một trang đã xóa mềm (`archived_at IS NOT NULL`) trở lại danh sách hoạt động. */
+export async function restorePageAction(
+  pageId: string,
+  options?: { republish?: boolean }
+): Promise<{ success: true; republished: boolean } | { success: false; error: string }> {
+  if (!pageIdSchema.safeParse(pageId).success) {
+    return { success: false, error: "ID trang không hợp lệ" };
+  }
+
+  const ctx = await getWorkspaceForAction("editor", { verifySession: true });
+  if (!ctx) return { success: false, error: FORBIDDEN_ERROR };
+
+  const privileged = createSupabaseAdminClient();
+
+  const { data: pageRow, error: fetchErr } = await privileged
+    .from("pages")
+    .select("id, page_kind, published_revision_id")
+    .eq("id", pageId)
+    .eq("workspace_id", ctx.workspace.id)
+    .not("archived_at", "is", null)
+    .maybeSingle();
+
+  if (fetchErr || !pageRow) {
+    return { success: false, error: "Trang không tồn tại trong mục Đã lưu trữ" };
+  }
+
+  if (pageRow.page_kind === "landing" && !canUseWorkspaceFeature(ctx, "landing")) {
+    return { success: false, error: FEATURE_DISABLED_MESSAGES.landing };
+  }
+
+  // Kiểm tra giới hạn số lượng trang của workspace trước khi khôi phục
+  const { count: activePageCount } = await privileged
+    .from("pages")
+    .select("id", { count: "exact", head: true })
+    .eq("workspace_id", ctx.workspace.id)
+    .is("archived_at", null);
+
+  const quota = checkWorkspaceQuota({
+    isPlatformAdmin: ctx.isPlatformAdmin,
+    current: activePageCount ?? 0,
+    max: ctx.workspace.maxPages,
+    resourceLabel: "trang",
+  });
+  if (!quota.ok) {
+    return { success: false, error: quota.error };
+  }
+
+  let canRepublish = false;
+  if (options?.republish && pageRow.published_revision_id) {
+    const { data: sealedRev } = await privileged
+      .from("page_revisions")
+      .select("id")
+      .eq("id", pageRow.published_revision_id)
+      .eq("page_id", pageId)
+      .eq("state", "sealed")
+      .maybeSingle();
+    canRepublish = Boolean(sealedRev?.id);
+  }
+
+  const { data: restored, error } = await privileged
+    .from("pages")
+    .update({
+      archived_at: null,
+      status: canRepublish ? "published" : "unpublished",
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", pageId)
+    .eq("workspace_id", ctx.workspace.id)
+    .not("archived_at", "is", null)
+    .select("id");
+
+  if (error) {
+    console.error("Lỗi khôi phục trang:", error);
+    return { success: false, error: toSafeDbErrorMessage(error, "Không thể khôi phục trang") };
+  }
+
+  if (!restored || restored.length === 0) {
+    return { success: false, error: "Trang không tồn tại hoặc đã được khôi phục trước đó" };
+  }
+
+  revalidatePath("/admin/pages");
+  revalidatePath(`/admin/pages/${pageId}`);
+  revalidatePath("/", "layout");
+  revalidateTag(PUBLIC_SITEMAP_TAG, "max");
+  revalidateTag(PUBLIC_PAGES_TAG, "max");
+  return { success: true, republished: canRepublish };
 }
 
 export interface PageRevisionSummary {

@@ -9,13 +9,14 @@ import {
   Edit3,
   Copy,
   Archive,
+  RotateCcw,
   Globe,
   FileText,
   Smartphone,
   LayoutTemplate,
 } from "lucide-react";
 import type { PageKind, PageListItem } from "../types";
-import { duplicatePageAction, archivePageAction } from "../actions";
+import { duplicatePageAction, archivePageAction, restorePageAction } from "../actions";
 import { TablePagination } from "@/components/admin/table-pagination";
 import { TableActionMenu } from "@/components/admin/table-action-menu";
 import { StatusBadge } from "@/components/ui/badge";
@@ -31,15 +32,19 @@ interface PagesTableProps {
   /** false với người xem (viewer): ẩn các thao tác sửa — server cũng chặn. */
   canEdit?: boolean;
   initialPages: PageListItem[];
+  archivedPages?: PageListItem[];
 }
 
 type PendingAction =
-  { type: "duplicate"; page: PageListItem } | { type: "archive"; page: PageListItem } | null;
+  | { type: "duplicate"; page: PageListItem }
+  | { type: "archive"; page: PageListItem }
+  | { type: "restore"; page: PageListItem; republish: boolean }
+  | null;
 
-export function PagesTable({ initialPages, canEdit = true }: PagesTableProps) {
+export function PagesTable({ initialPages, archivedPages = [], canEdit = true }: PagesTableProps) {
   const toast = useToast();
   const [search, setSearch] = useState("");
-  const [kindFilter, setKindFilter] = useState<"all" | PageKind>("all");
+  const [kindFilter, setKindFilter] = useState<"all" | PageKind | "archived">("all");
   const [statusFilter, setStatusFilter] = useState<"all" | "published" | "draft">("all");
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -47,16 +52,19 @@ export function PagesTable({ initialPages, canEdit = true }: PagesTableProps) {
   const [pendingAction, setPendingAction] = useState<PendingAction>(null);
   const [isPending, startTransition] = useTransition();
 
+  const isArchivedView = kindFilter === "archived";
   const profileCount = initialPages.filter((p) => p.pageKind !== "landing").length;
   const landingCount = initialPages.filter((p) => p.pageKind === "landing").length;
+  const sourceList = isArchivedView ? archivedPages : initialPages;
 
-  const filteredPages = initialPages.filter((p) => {
+  const filteredPages = sourceList.filter((p) => {
     const q = search.trim().toLowerCase();
     const matchesSearch =
       !q ||
       p.internalName.toLowerCase().includes(q) ||
       p.primarySlug.toLowerCase().includes(q) ||
       p.aliases.some((a) => a.toLowerCase().includes(q));
+    if (isArchivedView) return matchesSearch;
     const matchesKind = kindFilter === "all" || p.pageKind === kindFilter;
     const matchesStatus =
       statusFilter === "all" ||
@@ -79,13 +87,27 @@ export function PagesTable({ initialPages, canEdit = true }: PagesTableProps) {
         } else {
           toast.error(res.error || "Không thể nhân bản trang");
         }
-      } else {
+      } else if (action.type === "archive") {
         const res = await archivePageAction(action.page.id);
         setPendingAction(null);
         if (res.success) {
-          toast.success(`Đã lưu trữ trang "${action.page.internalName}"`);
+          toast.success(
+            `Đã chuyển "${action.page.internalName}" vào mục Đã lưu trữ (có thể khôi phục bất cứ lúc nào)`
+          );
         } else {
           toast.error(res.error || "Không thể lưu trữ trang");
+        }
+      } else {
+        const res = await restorePageAction(action.page.id, { republish: action.republish });
+        setPendingAction(null);
+        if (res.success) {
+          toast.success(
+            res.republished
+              ? `Đã khôi phục và xuất bản lại "${action.page.internalName}"`
+              : `Đã khôi phục "${action.page.internalName}" về danh sách (trạng thái Bản nháp)`
+          );
+        } else {
+          toast.error(res.error || "Không thể khôi phục trang");
         }
       }
     });
@@ -109,6 +131,12 @@ export function PagesTable({ initialPages, canEdit = true }: PagesTableProps) {
                   Icon: LayoutTemplate,
                 },
                 { key: "profile", label: "Profile", count: profileCount, Icon: Smartphone },
+                {
+                  key: "archived",
+                  label: "Đã lưu trữ",
+                  count: archivedPages.length,
+                  Icon: Archive,
+                },
               ] as const
             ).map(({ key, label, count, Icon }) => {
               const active = kindFilter === key;
@@ -156,33 +184,45 @@ export function PagesTable({ initialPages, canEdit = true }: PagesTableProps) {
               />
             </div>
 
-            <div className="inline-flex items-center p-0.5 rounded-lg border border-border bg-muted/60 self-start sm:self-auto shrink-0">
-              {(
-                [
-                  ["all", "Tất cả"],
-                  ["published", "Xuất bản"],
-                  ["draft", "Nháp"],
-                ] as const
-              ).map(([val, label]) => (
-                <button
-                  key={val}
-                  type="button"
-                  onClick={() => {
-                    setStatusFilter(val);
-                    setCurrentPage(1);
-                  }}
-                  className={`h-7 px-2.5 rounded-md text-xs font-medium transition-all cursor-pointer whitespace-nowrap ${
-                    statusFilter === val
-                      ? "bg-card text-foreground shadow-2xs font-semibold"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
+            {!isArchivedView && (
+              <div className="inline-flex items-center p-0.5 rounded-lg border border-border bg-muted/60 self-start sm:self-auto shrink-0">
+                {(
+                  [
+                    ["all", "Tất cả"],
+                    ["published", "Xuất bản"],
+                    ["draft", "Nháp"],
+                  ] as const
+                ).map(([val, label]) => (
+                  <button
+                    key={val}
+                    type="button"
+                    onClick={() => {
+                      setStatusFilter(val);
+                      setCurrentPage(1);
+                    }}
+                    className={`h-7 px-2.5 rounded-md text-xs font-medium transition-all cursor-pointer whitespace-nowrap ${
+                      statusFilter === val
+                        ? "bg-card text-foreground shadow-2xs font-semibold"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
+
+        {isArchivedView && (
+          <div className="px-5 py-2.5 border-b border-border/60 bg-amber-500/5 text-xs text-muted-foreground flex items-center gap-2">
+            <Archive className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+            <span>
+              Các trang đã xóa mềm được giữ nguyên toàn bộ nội dung, lịch sử phiên bản và đường dẫn.
+              Bấm <strong>Khôi phục</strong> để đưa trang hoạt động trở lại.
+            </span>
+          </div>
+        )}
 
         {/* Clean 5-Column Table */}
         <div className="overflow-x-auto min-h-[260px]">
@@ -192,7 +232,9 @@ export function PagesTable({ initialPages, canEdit = true }: PagesTableProps) {
                 <th className="py-2.5 px-5">Trang &amp; Đường dẫn</th>
                 <th className="py-2.5 px-3 whitespace-nowrap hidden md:table-cell">Loại</th>
                 <th className="py-2.5 px-3 whitespace-nowrap hidden sm:table-cell">Trạng thái</th>
-                <th className="py-2.5 px-3 whitespace-nowrap hidden lg:table-cell">Cập nhật</th>
+                <th className="py-2.5 px-3 whitespace-nowrap hidden lg:table-cell">
+                  {isArchivedView ? "Ngày lưu trữ" : "Cập nhật"}
+                </th>
                 <th className="py-2.5 px-5 text-right whitespace-nowrap">Thao tác</th>
               </tr>
             </thead>
@@ -203,10 +245,12 @@ export function PagesTable({ initialPages, canEdit = true }: PagesTableProps) {
                     <div className="flex flex-col items-center justify-center gap-2">
                       <FileText className="w-8 h-8 opacity-30" />
                       <p className="text-sm font-medium text-foreground">
-                        Không tìm thấy trang nào
+                        {isArchivedView ? "Thùng rác trống" : "Không tìm thấy trang nào"}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        Thử thay đổi từ khoá tìm kiếm hoặc bộ lọc phía trên.
+                        {isArchivedView
+                          ? "Chưa có trang nào bị lưu trữ trong workspace này."
+                          : "Thử thay đổi từ khoá tìm kiếm hoặc bộ lọc phía trên."}
                       </p>
                     </div>
                   </td>
@@ -217,12 +261,18 @@ export function PagesTable({ initialPages, canEdit = true }: PagesTableProps) {
                     {/* 1. Trang & Slug */}
                     <td className="py-3 px-5">
                       <div className="flex flex-col gap-0.5 min-w-0 max-w-[calc(100vw-9rem)] sm:max-w-md lg:max-w-lg">
-                        <Link
-                          href={`/admin/pages/${page.id}`}
-                          className="font-semibold text-foreground hover:text-primary transition-colors truncate"
-                        >
-                          {page.internalName}
-                        </Link>
+                        {isArchivedView ? (
+                          <span className="font-semibold text-foreground/80 truncate">
+                            {page.internalName}
+                          </span>
+                        ) : (
+                          <Link
+                            href={`/admin/pages/${page.id}`}
+                            className="font-semibold text-foreground hover:text-primary transition-colors truncate"
+                          >
+                            {page.internalName}
+                          </Link>
+                        )}
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <span className="font-mono text-[11px] text-muted-foreground">
                             /{page.primarySlug}
@@ -236,10 +286,20 @@ export function PagesTable({ initialPages, canEdit = true }: PagesTableProps) {
                             </span>
                           )}
                           <StatusBadge
-                            tone={page.status === "published" ? "success" : "warning"}
+                            tone={
+                              isArchivedView
+                                ? "neutral"
+                                : page.status === "published"
+                                  ? "success"
+                                  : "warning"
+                            }
                             className="sm:hidden text-[10px] px-1.5 py-0"
                           >
-                            {page.status === "published" ? "Xuất bản" : "Nháp"}
+                            {isArchivedView
+                              ? "Đã lưu trữ"
+                              : page.status === "published"
+                                ? "Xuất bản"
+                                : "Nháp"}
                           </StatusBadge>
                         </div>
                       </div>
@@ -265,25 +325,33 @@ export function PagesTable({ initialPages, canEdit = true }: PagesTableProps) {
 
                     {/* 3. Trạng thái + Phiên bản gọn gàng */}
                     <td className="py-3 px-3 whitespace-nowrap hidden sm:table-cell">
-                      <div className="flex items-center gap-2">
-                        <StatusBadge tone={page.status === "published" ? "success" : "warning"}>
-                          {page.status === "published" ? "Đã xuất bản" : "Bản nháp"}
-                        </StatusBadge>
-                        {page.hasDraft && (
-                          <span
-                            className="inline-flex items-center gap-1 text-[11px] text-amber-600 dark:text-amber-400 font-medium"
-                            title="Trang có thay đổi bản nháp chưa xuất bản"
-                          >
-                            <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-                            <span>Có nháp</span>
-                          </span>
-                        )}
-                      </div>
+                      {isArchivedView ? (
+                        <StatusBadge tone="neutral">Đã lưu trữ</StatusBadge>
+                      ) : (
+                        <div className="flex items-center gap-2">
+                          <StatusBadge tone={page.status === "published" ? "success" : "warning"}>
+                            {page.status === "published" ? "Đã xuất bản" : "Bản nháp"}
+                          </StatusBadge>
+                          {page.hasDraft && (
+                            <span
+                              className="inline-flex items-center gap-1 text-[11px] text-amber-600 dark:text-amber-400 font-medium"
+                              title="Trang có thay đổi bản nháp chưa xuất bản"
+                            >
+                              <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                              <span>Có nháp</span>
+                            </span>
+                          )}
+                        </div>
+                      )}
                     </td>
 
-                    {/* 4. Cập nhật */}
+                    {/* 4. Cập nhật / Ngày lưu trữ */}
                     <td className="py-3 px-3 whitespace-nowrap text-xs text-muted-foreground hidden lg:table-cell tabular-nums">
-                      <span>{new Date(page.updatedAt).toLocaleDateString("vi-VN")}</span>
+                      <span>
+                        {new Date(
+                          isArchivedView && page.archivedAt ? page.archivedAt : page.updatedAt
+                        ).toLocaleDateString("vi-VN")}
+                      </span>
                       {page.publishedRevisionNo ? (
                         <span className="ml-2 text-[11px] text-muted-foreground/70">
                           v{page.publishedRevisionNo}
@@ -291,101 +359,145 @@ export function PagesTable({ initialPages, canEdit = true }: PagesTableProps) {
                       ) : null}
                     </td>
 
-                    {/* 5. Thao tác nhanh (Sửa / Xem + Menu mở rộng) */}
+                    {/* 5. Thao tác nhanh (Sửa / Xem + Menu mở rộng hoặc Khôi phục) */}
                     <td className="py-3 px-5 text-right whitespace-nowrap">
-                      <div className="inline-flex items-center justify-end gap-1">
-                        {canEdit && (
-                          <Link
-                            href={`/admin/pages/${page.id}`}
-                            className="hidden sm:inline-flex items-center gap-1 h-8 px-2.5 rounded-lg border border-border bg-background hover:bg-muted text-xs font-medium text-foreground transition-colors"
-                            title="Chỉnh sửa nội dung"
-                          >
-                            <Edit3 className="w-3.5 h-3.5 text-muted-foreground" />
-                            <span>Sửa</span>
-                          </Link>
-                        )}
+                      {isArchivedView ? (
+                        canEdit ? (
+                          <div className="inline-flex items-center justify-end gap-1.5">
+                            <button
+                              type="button"
+                              disabled={isPending}
+                              onClick={() =>
+                                setPendingAction({
+                                  type: "restore",
+                                  page,
+                                  republish: false,
+                                })
+                              }
+                              className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border border-border bg-background hover:bg-muted text-xs font-medium text-foreground transition-colors cursor-pointer disabled:opacity-50"
+                              title="Khôi phục về trạng thái Bản nháp"
+                            >
+                              <RotateCcw className="w-3.5 h-3.5 text-muted-foreground" />
+                              <span>Khôi phục</span>
+                            </button>
+                            {page.publishedRevisionNo !== null && (
+                              <button
+                                type="button"
+                                disabled={isPending}
+                                onClick={() =>
+                                  setPendingAction({
+                                    type: "restore",
+                                    page,
+                                    republish: true,
+                                  })
+                                }
+                                className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-foreground text-background hover:opacity-90 text-xs font-semibold transition-opacity cursor-pointer disabled:opacity-50"
+                                title="Khôi phục và bật hiển thị công khai lại ngay"
+                              >
+                                <Globe className="w-3.5 h-3.5" />
+                                <span className="hidden sm:inline">Khôi phục &amp; Xuất bản</span>
+                                <span className="sm:hidden">Xuất bản lại</span>
+                              </button>
+                            )}
+                          </div>
+                        ) : (
+                          <span className="text-xs text-muted-foreground">—</span>
+                        )
+                      ) : (
+                        <div className="inline-flex items-center justify-end gap-1">
+                          {canEdit && (
+                            <Link
+                              href={`/admin/pages/${page.id}`}
+                              className="hidden sm:inline-flex items-center gap-1 h-8 px-2.5 rounded-lg border border-border bg-background hover:bg-muted text-xs font-medium text-foreground transition-colors"
+                              title="Chỉnh sửa nội dung"
+                            >
+                              <Edit3 className="w-3.5 h-3.5 text-muted-foreground" />
+                              <span>Sửa</span>
+                            </Link>
+                          )}
 
-                        {page.status === "published" && (
-                          <a
-                            href={`/${page.primarySlug}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="hidden sm:inline-flex items-center justify-center w-8 h-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-                            title={`Mở /${page.primarySlug}`}
-                            aria-label="Xem trang công khai"
-                          >
-                            <ExternalLink className="w-3.5 h-3.5" />
-                          </a>
-                        )}
+                          {page.status === "published" && (
+                            <a
+                              href={`/${page.primarySlug}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="hidden sm:inline-flex items-center justify-center w-8 h-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                              title={`Mở /${page.primarySlug}`}
+                              aria-label="Xem trang công khai"
+                            >
+                              <ExternalLink className="w-3.5 h-3.5" />
+                            </a>
+                          )}
 
-                        {canEdit && (
-                          <TableActionMenu title="Thao tác khác">
-                            {(close) => (
-                              <>
-                                <Link
-                                  href={`/admin/pages/${page.id}`}
-                                  onClick={close}
-                                  className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-muted font-medium text-foreground transition-colors cursor-pointer"
-                                >
-                                  <Edit3 className="w-4 h-4 text-muted-foreground shrink-0" />
-                                  <span>Chỉnh sửa nội dung</span>
-                                </Link>
-
-                                {page.status === "published" && (
-                                  <a
-                                    href={`/${page.primarySlug}`}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
+                          {canEdit && (
+                            <TableActionMenu title="Thao tác khác">
+                              {(close) => (
+                                <>
+                                  <Link
+                                    href={`/admin/pages/${page.id}`}
                                     onClick={close}
                                     className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-muted font-medium text-foreground transition-colors cursor-pointer"
                                   >
-                                    <ExternalLink className="w-4 h-4 text-muted-foreground shrink-0" />
-                                    <span>Xem trang công khai</span>
-                                  </a>
-                                )}
+                                    <Edit3 className="w-4 h-4 text-muted-foreground shrink-0" />
+                                    <span>Chỉnh sửa nội dung</span>
+                                  </Link>
 
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setSelectedPageForSlug(page);
-                                    close();
-                                  }}
-                                  className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-muted font-medium text-foreground transition-colors cursor-pointer text-left"
-                                >
-                                  <Globe className="w-4 h-4 text-muted-foreground shrink-0" />
-                                  <span>Đổi đường dẫn (Slug)</span>
-                                </button>
+                                  {page.status === "published" && (
+                                    <a
+                                      href={`/${page.primarySlug}`}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      onClick={close}
+                                      className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-muted font-medium text-foreground transition-colors cursor-pointer"
+                                    >
+                                      <ExternalLink className="w-4 h-4 text-muted-foreground shrink-0" />
+                                      <span>Xem trang công khai</span>
+                                    </a>
+                                  )}
 
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setPendingAction({ type: "duplicate", page });
-                                    close();
-                                  }}
-                                  className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-muted font-medium text-foreground transition-colors cursor-pointer text-left"
-                                >
-                                  <Copy className="w-4 h-4 text-muted-foreground shrink-0" />
-                                  <span>Nhân bản trang</span>
-                                </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setSelectedPageForSlug(page);
+                                      close();
+                                    }}
+                                    className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-muted font-medium text-foreground transition-colors cursor-pointer text-left"
+                                  >
+                                    <Globe className="w-4 h-4 text-muted-foreground shrink-0" />
+                                    <span>Đổi đường dẫn (Slug)</span>
+                                  </button>
 
-                                <div className="my-1 border-t border-border/60" />
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setPendingAction({ type: "duplicate", page });
+                                      close();
+                                    }}
+                                    className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-muted font-medium text-foreground transition-colors cursor-pointer text-left"
+                                  >
+                                    <Copy className="w-4 h-4 text-muted-foreground shrink-0" />
+                                    <span>Nhân bản trang</span>
+                                  </button>
 
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setPendingAction({ type: "archive", page });
-                                    close();
-                                  }}
-                                  className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-red-500/10 font-medium text-red-600 dark:text-red-400 transition-colors cursor-pointer text-left"
-                                >
-                                  <Archive className="w-4 h-4 shrink-0" />
-                                  <span>Lưu trữ trang</span>
-                                </button>
-                              </>
-                            )}
-                          </TableActionMenu>
-                        )}
-                      </div>
+                                  <div className="my-1 border-t border-border/60" />
+
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setPendingAction({ type: "archive", page });
+                                      close();
+                                    }}
+                                    className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-red-500/10 font-medium text-red-600 dark:text-red-400 transition-colors cursor-pointer text-left"
+                                  >
+                                    <Archive className="w-4 h-4 shrink-0" />
+                                    <span>Lưu trữ trang</span>
+                                  </button>
+                                </>
+                              )}
+                            </TableActionMenu>
+                          )}
+                        </div>
+                      )}
                     </td>
                   </tr>
                 ))
@@ -420,15 +532,35 @@ export function PagesTable({ initialPages, canEdit = true }: PagesTableProps) {
       <ConfirmDialog
         open={pendingAction !== null}
         variant={pendingAction?.type === "archive" ? "danger" : "default"}
-        title={pendingAction?.type === "archive" ? "Lưu trữ trang?" : "Nhân bản trang?"}
+        title={
+          pendingAction?.type === "archive"
+            ? "Lưu trữ trang?"
+            : pendingAction?.type === "restore"
+              ? pendingAction.republish
+                ? "Khôi phục & Xuất bản lại trang?"
+                : "Khôi phục trang?"
+              : "Nhân bản trang?"
+        }
         description={
           pendingAction?.type === "archive"
-            ? `Trang "${pendingAction.page.internalName}" sẽ ngừng hiển thị công khai và được ẩn khỏi danh sách.`
-            : pendingAction
-              ? `Tạo một bản sao nháp mới từ trang "${pendingAction.page.internalName}" để bạn tuỳ chỉnh riêng.`
-              : ""
+            ? `Trang "${pendingAction.page.internalName}" sẽ ngừng hiển thị công khai và được chuyển vào mục Đã lưu trữ (bạn có thể khôi phục lại bất cứ lúc nào).`
+            : pendingAction?.type === "restore"
+              ? pendingAction.republish
+                ? `Trang "${pendingAction.page.internalName}" (/${pendingAction.page.primarySlug}) sẽ được đưa trở lại danh sách và hiển thị công khai ngay lập tức.`
+                : `Trang "${pendingAction.page.internalName}" sẽ được khôi phục về danh sách hoạt động ở trạng thái Bản nháp để bạn kiểm tra trước khi xuất bản.`
+              : pendingAction
+                ? `Tạo một bản sao nháp mới từ trang "${pendingAction.page.internalName}" để bạn tuỳ chỉnh riêng.`
+                : ""
         }
-        confirmLabel={pendingAction?.type === "archive" ? "Lưu trữ" : "Nhân bản"}
+        confirmLabel={
+          pendingAction?.type === "archive"
+            ? "Lưu trữ"
+            : pendingAction?.type === "restore"
+              ? pendingAction.republish
+                ? "Khôi phục & Xuất bản"
+                : "Khôi phục"
+              : "Nhân bản"
+        }
         loading={isPending}
         onConfirm={executePendingAction}
         onCancel={() => setPendingAction(null)}

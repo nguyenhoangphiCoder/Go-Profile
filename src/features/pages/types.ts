@@ -602,6 +602,7 @@ export interface PageListItem {
   linksCount: number;
   updatedAt: string;
   createdAt: string;
+  archivedAt?: string | null;
 }
 
 export interface PageSlugItem {

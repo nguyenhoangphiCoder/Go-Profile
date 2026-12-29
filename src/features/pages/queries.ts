@@ -24,6 +24,7 @@ interface PageListQueryRow {
   published_revision_id: string | null;
   created_at: string;
   updated_at: string;
+  archived_at?: string | null;
   page_slugs: {
     slug: string;
     is_current: boolean;
@@ -107,48 +108,7 @@ interface MediaAssetQueryRow {
   object_path: string;
 }
 
-export async function getPagesList(): Promise<PageListItem[]> {
-  const { workspace } = await requireWorkspace();
-  const supabase = await createSupabaseServerClient();
-
-  const { data: pages, error } = await supabase
-    .from("pages")
-    .select(
-      `
-      id,
-      internal_name,
-      page_kind,
-      status,
-      lock_version,
-      published_revision_id,
-      created_at,
-      updated_at,
-      page_slugs (
-        slug,
-        is_current
-      ),
-      page_revisions!page_revisions_page_id_fkey (
-        id,
-        revision_no,
-        state
-      ),
-      page_links (
-        id,
-        archived_at
-      )
-    `
-    )
-    .eq("workspace_id", workspace.id)
-    .is("archived_at", null)
-    .order("updated_at", { ascending: false });
-
-  if (error) {
-    console.error("Lỗi khi tải danh sách trang:", error.message || error);
-    return [];
-  }
-
-  const typedPages = (pages || []) as unknown as PageListQueryRow[];
-
+function mapPageListRows(typedPages: PageListQueryRow[]): PageListItem[] {
   return typedPages.map((p) => {
     const slugs = p.page_slugs || [];
     const currentSlug = slugs.find((s) => s.is_current)?.slug || "chua-co-slug";
@@ -173,8 +133,72 @@ export async function getPagesList(): Promise<PageListItem[]> {
       linksCount: activeLinksCount,
       updatedAt: p.updated_at,
       createdAt: p.created_at,
+      archivedAt: p.archived_at ?? null,
     };
   });
+}
+
+const PAGE_LIST_SELECT = `
+      id,
+      internal_name,
+      page_kind,
+      status,
+      lock_version,
+      published_revision_id,
+      created_at,
+      updated_at,
+      archived_at,
+      page_slugs (
+        slug,
+        is_current
+      ),
+      page_revisions!page_revisions_page_id_fkey (
+        id,
+        revision_no,
+        state
+      ),
+      page_links (
+        id,
+        archived_at
+      )
+    `;
+
+export async function getPagesList(): Promise<PageListItem[]> {
+  const { workspace } = await requireWorkspace();
+  const supabase = await createSupabaseServerClient();
+
+  const { data: pages, error } = await supabase
+    .from("pages")
+    .select(PAGE_LIST_SELECT)
+    .eq("workspace_id", workspace.id)
+    .is("archived_at", null)
+    .order("updated_at", { ascending: false });
+
+  if (error) {
+    console.error("Lỗi khi tải danh sách trang:", error.message || error);
+    return [];
+  }
+
+  return mapPageListRows((pages || []) as unknown as PageListQueryRow[]);
+}
+
+export async function getArchivedPagesList(): Promise<PageListItem[]> {
+  const { workspace } = await requireWorkspace();
+  const supabase = await createSupabaseServerClient();
+
+  const { data: pages, error } = await supabase
+    .from("pages")
+    .select(PAGE_LIST_SELECT)
+    .eq("workspace_id", workspace.id)
+    .not("archived_at", "is", null)
+    .order("archived_at", { ascending: false });
+
+  if (error) {
+    console.error("Lỗi khi tải danh sách trang đã lưu trữ:", error.message || error);
+    return [];
+  }
+
+  return mapPageListRows((pages || []) as unknown as PageListQueryRow[]);
 }
 
 export async function getPageEditorData(pageId: string): Promise<PageEditorData | null> {
