@@ -1,8 +1,11 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
+import { z } from "zod";
 import { createSupabaseAdminClient } from "@/lib/supabase/privileged";
+import { toSafeDbErrorMessage } from "@/lib/errors";
 import { getWorkspaceForAction } from "@/features/workspace/context";
 import { FORBIDDEN_ERROR } from "@/features/workspace/types";
 import { detectImageMimeFromBytes, mediaUploadSchema } from "./schemas";
@@ -73,7 +76,7 @@ export async function uploadMediaAction(
 
     const bucketId = "public_media";
     const cleanFilename = file.name.replace(/[^a-zA-Z0-9.-]/g, "_").toLowerCase();
-    const uniqueKey = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const uniqueKey = `${Date.now()}-${randomUUID().slice(0, 8)}`;
     const objectPath = `uploads/${uniqueKey}-${cleanFilename}`;
 
     // 1. Tạo bản ghi trạng thái pending trong media_assets
@@ -97,7 +100,7 @@ export async function uploadMediaAction(
       console.error("Error creating pending media asset:", insertError);
       return {
         success: false,
-        error: "Không thể khởi tạo bản ghi tài nguyên: " + (insertError?.message || ""),
+        error: toSafeDbErrorMessage(insertError, "Không thể khởi tạo bản ghi tài nguyên."),
       };
     }
 
@@ -117,7 +120,7 @@ export async function uploadMediaAction(
 
       return {
         success: false,
-        error: "Tải tệp lên bộ nhớ lưu trữ thất bại: " + storageError.message,
+        error: "Tải tệp lên bộ nhớ lưu trữ thất bại. Vui lòng thử lại.",
       };
     }
 
@@ -159,7 +162,10 @@ export async function uploadMediaDirectAction(formData: FormData): Promise<Media
 
 export async function deleteMediaAction(id: string): Promise<{ success: boolean; error?: string }> {
   try {
-    const ctx = await getWorkspaceForAction("editor");
+    if (!z.uuid().safeParse(id).success) {
+      return { success: false, error: "ID hình ảnh không hợp lệ." };
+    }
+    const ctx = await getWorkspaceForAction("editor", { verifySession: true });
     if (!ctx) return { success: false, error: FORBIDDEN_ERROR };
     const adminClient = createSupabaseAdminClient();
 

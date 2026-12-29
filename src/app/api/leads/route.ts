@@ -5,7 +5,9 @@ import { after, NextRequest, NextResponse } from "next/server";
 import { serverEnv } from "@/lib/env.server";
 import { createSupabaseAdminClient } from "@/lib/supabase/privileged";
 import { sendLeadNotificationEmail } from "@/lib/email-mailer";
+import { getTrustedClientIp } from "@/lib/rate-limit";
 import { submitLeadSchema } from "@/features/leads/schemas";
+import { getWorkspaceNotificationSecrets } from "@/features/site/notification-secrets";
 import { resolveTenantByHost } from "@/features/workspace/domains";
 import { GO_CAFE_WORKSPACE_ID, normalizeWorkspaceFeatures } from "@/features/workspace/types";
 
@@ -15,25 +17,6 @@ const TELEGRAM_CHAT_ID_RE = /^(?:-?\d{5,20}|@[a-zA-Z][a-zA-Z0-9_]{4,31})$/;
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10 phút
 const RATE_LIMIT_MAX_REQUESTS = 5;
 const OUTBOUND_NOTIFY_TIMEOUT_MS = 5000;
-
-/**
- * SEC-03: Lấy IP khách đáng tin từ proxy/CDN (tránh tin phần tử trái nhất của X-Forwarded-For vốn client tự giả mạo được).
- */
-function getClientIp(req: NextRequest): string {
-  const vercelFwd = req.headers.get("x-vercel-forwarded-for");
-  if (vercelFwd) {
-    const last = vercelFwd.split(",").pop()?.trim();
-    if (last) return last;
-  }
-  const realIp = req.headers.get("x-real-ip")?.trim();
-  if (realIp) return realIp;
-  const forwarded = req.headers.get("x-forwarded-for");
-  if (forwarded) {
-    const last = forwarded.split(",").pop()?.trim();
-    if (last) return last;
-  }
-  return "unknown";
-}
 
 let warnedMissingSalt = false;
 
@@ -317,7 +300,7 @@ export async function POST(req: NextRequest) {
 
   // Tầng chống spam 2: Atomic rate limit + insert theo (workspace_id, ip_hash)
   // Dùng pg_advisory_xact_lock trong PostgreSQL để chặn triệt để TOCTOU / Race Condition (CWE-362)
-  const ipHash = hashIp(getClientIp(req));
+  const ipHash = hashIp(getTrustedClientIp(req));
   const { data: rpcData, error: rpcErr } = await admin.rpc("submit_lead_atomic", {
     p_workspace_id: pageMeta.workspace_id,
     p_page_id: pageMeta.id,
@@ -353,7 +336,8 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  // Đọc cấu hình Telegram/Webhook riêng của Workspace (từ bộ Site Shell mặc định)
+  // Đọc cấu hình Telegram/Webhook riêng của Workspace từ bảng bí mật `workspace_notification_secrets`
+  // (có fallback đọc header_config cũ nếu chưa áp dụng migration Phase 2)
   const { data: defaultShell } = await admin
     .from("site_shells")
     .select("header_config")
@@ -363,16 +347,17 @@ export async function POST(req: NextRequest) {
     .limit(1)
     .maybeSingle();
 
-  const leadNotifications = (
-    (defaultShell?.header_config || {}) as {
+  const leadNotifications = await getWorkspaceNotificationSecrets(
+    pageMeta.workspace_id,
+    (defaultShell?.header_config || null) as {
       leadNotifications?: {
         notifyEmails?: string;
         telegramBotToken?: string;
         telegramChatId?: string;
         webhookUrl?: string;
       };
-    }
-  ).leadNotifications;
+    } | null
+  );
 
   // Gửi thông báo Telegram / Webhook riêng của Tenant sau khi trả response (dùng after() để không bị cắt trên Vercel Serverless)
   after(async () => {

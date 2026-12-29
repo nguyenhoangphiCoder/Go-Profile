@@ -2,6 +2,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getPublicMediaUrl } from "@/features/media/queries";
 import { requireWorkspace } from "@/features/workspace/context";
 import { hasRole } from "@/features/workspace/types";
+import { getWorkspaceNotificationSecrets } from "./notification-secrets";
 import type {
   SiteConfigEditorData,
   SiteFloatingContactConfig,
@@ -156,10 +157,15 @@ export async function getSiteConfigData(requestedShellId?: string): Promise<Site
   }) || {}) as SiteHeaderConfig & { copyrightText?: string };
 
   const canEdit = hasRole(role, "editor");
-  // Không trả secret tích hợp (telegramBotToken, webhookUrl...) về cho vai trò chỉ xem (viewer)
-  const headerConfig: SiteHeaderConfig & { copyrightText?: string } = canEdit
-    ? rawHeaderConfig
-    : { ...rawHeaderConfig, leadNotifications: undefined };
+  const canManageSecrets = hasRole(role, "owner");
+  // Chỉ Owner / Platform Admin mới được đọc cấu hình secret tích hợp (telegramBotToken, webhookUrl...)
+  const leadNotifications = canManageSecrets
+    ? await getWorkspaceNotificationSecrets(workspace.id, rawHeaderConfig)
+    : undefined;
+  const headerConfig: SiteHeaderConfig & { copyrightText?: string } = {
+    ...rawHeaderConfig,
+    leadNotifications,
+  };
 
   const availableMedia = ((mediaData || []) as unknown as MediaRow[]).map((m) => ({
     id: m.id,

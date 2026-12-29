@@ -49,7 +49,7 @@ beforeAll(async () => {
       [otherWsId]
     )
   ).rows[0].id;
-});
+}, 30_000);
 
 afterAll(() => db?.close());
 
@@ -154,5 +154,91 @@ describe("Atomic RPCs (Giai đoạn 3)", () => {
       )
     ).rows;
     expect(rows.map((r) => r.id)).toEqual([nav2, nav1]);
+
+    // Chặn vòng lặp tự tham chiếu (parent_id = id)
+    await expect(
+      asUser(db, adminId, (tx) =>
+        tx.query("SELECT public.reorder_site_nav_items_atomic($1, $2::jsonb)", [
+          GO_CAFE,
+          JSON.stringify([{ id: nav1, parentId: nav1, position: 0 }]),
+        ])
+      )
+    ).rejects.toThrow();
+  });
+
+  it("Security Phase 2: trigger tự động strip leadNotifications khỏi site_shells và cô lập workspace_notification_secrets khỏi viewer/editor", async () => {
+    const shellId = (
+      await db.query<{ id: string }>(
+        "SELECT id FROM public.site_shells WHERE workspace_id = $1 LIMIT 1",
+        [GO_CAFE]
+      )
+    ).rows[0].id;
+
+    // 1. Ghi thử leadNotifications vào site_shells.header_config -> trigger phải tự strip ngay
+    await db.query(
+      "UPDATE public.site_shells SET header_config = jsonb_build_object('sticky', true, 'leadNotifications', jsonb_build_object('telegramBotToken', '123456:SECRET')) WHERE id = $1",
+      [shellId]
+    );
+    const shellAfter = (
+      await db.query<{ header_config: Record<string, unknown> }>(
+        "SELECT header_config FROM public.site_shells WHERE id = $1",
+        [shellId]
+      )
+    ).rows[0];
+    expect(shellAfter.header_config.leadNotifications).toBeUndefined();
+    expect(shellAfter.header_config.sticky).toBe(true);
+
+    // 2. Lưu secret vào bảng riêng workspace_notification_secrets
+    await db.query(
+      `INSERT INTO public.workspace_notification_secrets (workspace_id, notify_emails, telegram_bot_token)
+       VALUES ($1, 'owner@gocafe.vn', 'enc:v1:secret-token')
+       ON CONFLICT (workspace_id) DO UPDATE SET telegram_bot_token = EXCLUDED.telegram_bot_token`,
+      [GO_CAFE]
+    );
+
+    // Tạo 1 user viewer và 1 user editor trong workspace Gờ Cafe
+    const viewerId = (
+      await db.query<{ id: string }>(
+        "INSERT INTO auth.users (id, email) VALUES (gen_random_uuid(), 'viewer-sec@gocafe.vn') RETURNING id"
+      )
+    ).rows[0].id;
+    const editorId = (
+      await db.query<{ id: string }>(
+        "INSERT INTO auth.users (id, email) VALUES (gen_random_uuid(), 'editor-sec@gocafe.vn') RETURNING id"
+      )
+    ).rows[0].id;
+    await db.query(
+      "INSERT INTO public.workspace_members (workspace_id, user_id, role) VALUES ($1, $2, 'viewer'), ($1, $3, 'editor')",
+      [GO_CAFE, viewerId, editorId]
+    );
+
+    // Viewer & Editor không đọc được bất kỳ dòng nào trong workspace_notification_secrets
+    const viewerRows = (
+      await asUser(db, viewerId, (tx) =>
+        tx.query("SELECT * FROM public.workspace_notification_secrets WHERE workspace_id = $1", [
+          GO_CAFE,
+        ])
+      )
+    ).rows;
+    expect(viewerRows).toHaveLength(0);
+
+    const editorRows = (
+      await asUser(db, editorId, (tx) =>
+        tx.query("SELECT * FROM public.workspace_notification_secrets WHERE workspace_id = $1", [
+          GO_CAFE,
+        ])
+      )
+    ).rows;
+    expect(editorRows).toHaveLength(0);
+
+    // Platform Admin / Owner đọc được bình thường
+    const adminRows = (
+      await asUser(db, adminId, (tx) =>
+        tx.query("SELECT * FROM public.workspace_notification_secrets WHERE workspace_id = $1", [
+          GO_CAFE,
+        ])
+      )
+    ).rows;
+    expect(adminRows).toHaveLength(1);
   });
 });

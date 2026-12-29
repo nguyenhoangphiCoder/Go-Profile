@@ -117,14 +117,17 @@ function sanitizeStyleAttr(rawStyle: string): string {
   return safeParts.join("; ");
 }
 
+function safeFromCodePoint(cp: number): string {
+  if (!Number.isInteger(cp) || cp < 0 || cp > 0x10ffff) return "";
+  return String.fromCodePoint(cp);
+}
+
 function sanitizeHref(rawHref: string): string | null {
   const decoded = rawHref
     .replace(/&#x([0-9a-f]+);?/gi, (_, hex: string) =>
-      String.fromCodePoint(Number.parseInt(hex, 16) || 0)
+      safeFromCodePoint(Number.parseInt(hex, 16) || 0)
     )
-    .replace(/&#([0-9]+);?/g, (_, dec: string) =>
-      String.fromCodePoint(Number.parseInt(dec, 10) || 0)
-    )
+    .replace(/&#([0-9]+);?/g, (_, dec: string) => safeFromCodePoint(Number.parseInt(dec, 10) || 0))
     .replace(/[\u0000-\u001f\u007f]+/g, "")
     .trim();
   if (/^(https?:\/\/|mailto:|tel:)/i.test(decoded)) {

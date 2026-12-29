@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath, revalidateTag } from "next/cache";
+import { z } from "zod";
 import { PUBLIC_PAGES_TAG } from "@/features/public/queries";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { sendLeadNotificationEmail } from "@/lib/email-mailer";
@@ -13,7 +14,11 @@ import {
   checkWorkspaceQuota,
   FEATURE_DISABLED_MESSAGES,
 } from "@/features/workspace/guards";
-import { FORBIDDEN_ERROR } from "@/features/workspace/types";
+import { FORBIDDEN_ERROR, hasRole } from "@/features/workspace/types";
+import {
+  getWorkspaceNotificationSecrets,
+  saveWorkspaceNotificationSecrets,
+} from "./notification-secrets";
 import {
   createNavItemSchema,
   createPageForNavSchema,
@@ -147,7 +152,8 @@ export async function renameSiteShellAction(shellId: string, name: string) {
     .eq("workspace_id", ctx.workspace.id);
 
   if (error) {
-    return { success: false, error: error.message || "Không thể đổi tên bộ Menu" };
+    console.error("Lỗi đổi tên bộ Menu:", error);
+    return { success: false, error: toSafeDbErrorMessage(error, "Không thể đổi tên bộ Menu") };
   }
 
   revalidateSite();
@@ -155,8 +161,14 @@ export async function renameSiteShellAction(shellId: string, name: string) {
 }
 
 export async function setDefaultSiteShellAction(shellId: string) {
+  if (!z.uuid().safeParse(shellId).success) {
+    return { success: false, error: "ID bộ Menu không hợp lệ" };
+  }
   const ctx = await getWorkspaceForAction("editor");
   if (!ctx) return { success: false, error: FORBIDDEN_ERROR };
+  if (!canUseWorkspaceFeature(ctx, "landing")) {
+    return { success: false, error: FEATURE_DISABLED_MESSAGES.landing };
+  }
 
   const supabase = await createSupabaseServerClient();
   // Bỏ mặc định cũ trước rồi đặt mặc định mới (tuân thủ unique partial index)
@@ -173,7 +185,11 @@ export async function setDefaultSiteShellAction(shellId: string) {
     .eq("workspace_id", ctx.workspace.id);
 
   if (error) {
-    return { success: false, error: error.message || "Không thể đặt bộ Menu mặc định" };
+    console.error("Lỗi đặt bộ Menu mặc định:", error);
+    return {
+      success: false,
+      error: toSafeDbErrorMessage(error, "Không thể đặt bộ Menu mặc định"),
+    };
   }
 
   revalidateSite();
@@ -181,8 +197,14 @@ export async function setDefaultSiteShellAction(shellId: string) {
 }
 
 export async function deleteSiteShellAction(shellId: string) {
-  const ctx = await getWorkspaceForAction("editor");
+  if (!z.uuid().safeParse(shellId).success) {
+    return { success: false, error: "ID bộ Menu không hợp lệ" };
+  }
+  const ctx = await getWorkspaceForAction("editor", { verifySession: true });
   if (!ctx) return { success: false, error: FORBIDDEN_ERROR };
+  if (!canUseWorkspaceFeature(ctx, "landing")) {
+    return { success: false, error: FEATURE_DISABLED_MESSAGES.landing };
+  }
 
   const supabase = await createSupabaseServerClient();
   const { data: allShells } = await supabase
@@ -207,7 +229,8 @@ export async function deleteSiteShellAction(shellId: string) {
     .eq("workspace_id", ctx.workspace.id);
 
   if (error) {
-    return { success: false, error: error.message || "Không thể xóa bộ Menu" };
+    console.error("Lỗi xóa bộ Menu:", error);
+    return { success: false, error: toSafeDbErrorMessage(error, "Không thể xóa bộ Menu") };
   }
 
   // Nếu vừa xóa bộ mặc định -> tự đặt bộ đầu tiên còn lại làm mặc định
@@ -248,10 +271,13 @@ export async function saveSiteSettingsAction(input: SaveSiteSettingsInput) {
     return { success: false, error: "Không tìm thấy bộ Menu để lưu cấu hình" };
   }
 
+  // Tách `leadNotifications` ra khỏi `site_shells.header_config` để không bao giờ lưu secret vào bảng cho phép viewer đọc
+  const { leadNotifications, ...publicHeaderConfig } = parsed.data.headerConfig;
+
   // Nếu gói của Workspace tắt Marketing Pixels (tracking), xóa sạch tracking IDs trước khi lưu
   const headerConfigToSave = canUseWorkspaceFeature(ctx, "tracking")
-    ? parsed.data.headerConfig
-    : { ...parsed.data.headerConfig, tracking: undefined };
+    ? publicHeaderConfig
+    : { ...publicHeaderConfig, tracking: undefined };
 
   const { error } = await supabase
     .from("site_shells")
@@ -271,6 +297,14 @@ export async function saveSiteSettingsAction(input: SaveSiteSettingsInput) {
       success: false,
       error: toSafeDbErrorMessage(error, "Không thể lưu cấu hình website"),
     };
+  }
+
+  // Chỉ Owner / Platform Admin mới được cập nhật cấu hình bí mật thông báo Lead (mã hóa AES-256-GCM)
+  if (leadNotifications && hasRole(ctx.role, "owner")) {
+    const secretSave = await saveWorkspaceNotificationSecrets(ctx.workspace.id, leadNotifications);
+    if (!secretSave.ok) {
+      return { success: false, error: secretSave.error };
+    }
   }
 
   revalidateSite();
@@ -392,6 +426,9 @@ export async function updateNavItemAction(input: UpdateNavItemInput) {
 }
 
 export async function deleteNavItemAction(navItemId: string) {
+  if (!z.uuid().safeParse(navItemId).success) {
+    return { success: false, error: "ID mục menu không hợp lệ" };
+  }
   const ctx = await getWorkspaceForAction("editor");
   if (!ctx) return { success: false, error: FORBIDDEN_ERROR };
 
@@ -470,7 +507,10 @@ export async function createPageAndLinkNavAction(input: CreatePageForNavInput) {
 
   if (createErr || !created) {
     console.error("Lỗi tạo trang mới cho tab:", createErr);
-    return { success: false, error: createErr?.message || "Không thể tạo trang mới" };
+    return {
+      success: false,
+      error: toSafeDbErrorMessage(createErr, "Không thể tạo trang mới"),
+    };
   }
 
   const pageId = (created as { page_id?: string }).page_id;
@@ -506,7 +546,8 @@ export async function createPageAndLinkNavAction(input: CreatePageForNavInput) {
 
 /** Gửi 1 email kiểm tra kết nối SMTP ngay từ màn hình Cấu hình Website (không lưu vào bảng leads). */
 export async function sendTestLeadEmailAction(notifyEmails?: string) {
-  const ctx = await getWorkspaceForAction("editor");
+  // Chỉ Owner / Platform Admin (xác thực phiên trực tiếp) mới được gửi email kiểm tra để chống lạm dụng SMTP relay
+  const ctx = await getWorkspaceForAction("owner", { verifySession: true });
   if (!ctx) return { success: false, error: FORBIDDEN_ERROR };
   if (!canUseWorkspaceFeature(ctx, "leads")) {
     return { success: false, error: FEATURE_DISABLED_MESSAGES.leads };
@@ -520,6 +561,32 @@ export async function sendTestLeadEmailAction(notifyEmails?: string) {
     };
   }
 
+  // Chỉ cho phép gửi tới email đã lưu trong cấu hình workspace hoặc email của chính quản trị viên đang đăng nhập
+  const savedSecrets = await getWorkspaceNotificationSecrets(ctx.workspace.id);
+  const allowedEmails = new Set<string>();
+  if (ctx.user.email) allowedEmails.add(ctx.user.email.trim().toLowerCase());
+  for (const e of (savedSecrets?.notifyEmails || "").split(",")) {
+    const clean = e.trim().toLowerCase();
+    if (clean) allowedEmails.add(clean);
+  }
+
+  const requestedList = (notifyEmails || "")
+    .split(",")
+    .map((e) => e.trim())
+    .filter(Boolean);
+  const filteredRecipients =
+    requestedList.length > 0
+      ? requestedList.filter((e) => allowedEmails.has(e.toLowerCase()))
+      : Array.from(allowedEmails);
+
+  if (filteredRecipients.length === 0) {
+    return {
+      success: false,
+      error:
+        "Vui lòng lưu cấu hình email nhận thông báo trước khi gửi thư kiểm tra (chỉ cho phép gửi tới email đã lưu hoặc email tài khoản của bạn).",
+    };
+  }
+
   const res = await sendLeadNotificationEmail(
     {
       formName: "Kiểm tra gửi Email (Admin Test)",
@@ -529,7 +596,7 @@ export async function sendTestLeadEmailAction(notifyEmails?: string) {
       note: "Đây là email kiểm tra kết nối Google Workspace SMTP từ trang Cấu hình Website.",
       pageSlug: "trang-chu",
     },
-    notifyEmails
+    filteredRecipients.join(", ")
   );
 
   if (!res.sent) {

@@ -5,6 +5,7 @@ import { z } from "zod";
 import { PUBLIC_PAGES_TAG } from "@/features/public/queries";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { toSafeDbErrorMessage } from "@/lib/errors";
+import { createSlidingWindowRateLimiter } from "@/lib/rate-limit";
 import { getWorkspaceForAction } from "@/features/workspace/context";
 import {
   canUseWorkspaceFeature,
@@ -21,6 +22,11 @@ import {
   type ImportBranchesInput,
   type UpdateBranchInput,
 } from "./schemas";
+
+const branchGeocodeRateLimiter = createSlidingWindowRateLimiter({
+  maxRequests: 20,
+  windowMs: 5 * 60 * 1000, // 20 lượt / 5 phút mỗi user
+});
 
 function revalidateBranches() {
   revalidatePath("/admin/branches");
@@ -327,10 +333,24 @@ export async function geocodeBranchAddressAction(rawAddress: string): Promise<
 > {
   const ctx = await getWorkspaceForAction("editor");
   if (!ctx) return { success: false, error: FORBIDDEN_ERROR };
+  if (!canUseWorkspaceFeature(ctx, "branches")) {
+    return { success: false, error: FEATURE_DISABLED_MESSAGES.branches };
+  }
+
+  const rate = branchGeocodeRateLimiter.check(ctx.user.userId);
+  if (!rate.allowed) {
+    return {
+      success: false,
+      error: "Bạn đang tra cứu tọa độ quá nhanh. Vui lòng thử lại sau ít phút.",
+    };
+  }
 
   const address = rawAddress.trim();
-  if (address.length < 4) {
-    return { success: false, error: "Vui lòng nhập địa chỉ rõ hơn (ít nhất 4 ký tự)." };
+  if (address.length < 4 || address.length > 200) {
+    return {
+      success: false,
+      error: "Vui lòng nhập địa chỉ hợp lệ (từ 4 đến 200 ký tự).",
+    };
   }
 
   const apiKey = process.env.GOONG_API_KEY?.trim();

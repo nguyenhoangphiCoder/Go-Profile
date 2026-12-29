@@ -110,7 +110,7 @@ export async function inviteMemberAction(input: InviteMemberInput): Promise<Resu
   const parsed = inviteMemberSchema.safeParse(input);
   if (!parsed.success) return { success: false, error: firstIssue(parsed.error) };
 
-  const ctx = await getWorkspaceForAction("owner");
+  const ctx = await getWorkspaceForAction("owner", { verifySession: true });
   if (!ctx) return { success: false, error: FORBIDDEN_ERROR };
 
   const { members } = await getWorkspaceMembers(ctx.workspace.id);
@@ -146,7 +146,7 @@ export async function revokeInvitationAction(invitationId: string): Promise<Resu
   if (!z.uuid().safeParse(invitationId).success) {
     return { success: false, error: "ID lời mời không hợp lệ" };
   }
-  const ctx = await getWorkspaceForAction("owner");
+  const ctx = await getWorkspaceForAction("owner", { verifySession: true });
   if (!ctx) return { success: false, error: FORBIDDEN_ERROR };
 
   const db = createSupabaseAdminClient();
@@ -179,7 +179,7 @@ export async function updateMemberRoleAction(input: {
 }): Promise<Result> {
   const parsed = updateMemberRoleSchema.safeParse(input);
   if (!parsed.success) return { success: false, error: firstIssue(parsed.error) };
-  const ctx = await getWorkspaceForAction("owner");
+  const ctx = await getWorkspaceForAction("owner", { verifySession: true });
   if (!ctx) return { success: false, error: FORBIDDEN_ERROR };
 
   const db = createSupabaseAdminClient();
@@ -218,7 +218,7 @@ export async function removeMemberAction(userId: string): Promise<Result> {
   if (!z.uuid().safeParse(userId).success) {
     return { success: false, error: "ID thành viên không hợp lệ" };
   }
-  const ctx = await getWorkspaceForAction("owner");
+  const ctx = await getWorkspaceForAction("owner", { verifySession: true });
   if (!ctx) return { success: false, error: FORBIDDEN_ERROR };
 
   const db = createSupabaseAdminClient();

@@ -46,7 +46,7 @@ export async function deleteLeadAction(id: string) {
     return { success: false, error: "ID khách hàng không hợp lệ" };
   }
 
-  const ctx = await getWorkspaceForAction("editor");
+  const ctx = await getWorkspaceForAction("editor", { verifySession: true });
   if (!ctx) return { success: false, error: FORBIDDEN_ERROR };
   if (!canUseWorkspaceFeature(ctx, "leads")) {
     return { success: false, error: FEATURE_DISABLED_MESSAGES.leads };

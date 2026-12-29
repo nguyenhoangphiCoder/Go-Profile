@@ -110,6 +110,15 @@ export async function resetPlatformUserPasswordAction(
     return { success: false, error: error?.message || "Không đổi được mật khẩu." };
   }
 
+  // Thu hồi toàn bộ phiên đăng nhập cũ trên mọi thiết bị sau khi đặt lại mật khẩu
+  if (typeof db.auth?.admin?.signOut === "function") {
+    try {
+      await db.auth.admin.signOut(parsed.data.userId, "global");
+    } catch (signOutErr) {
+      console.warn("[users] Không thể thu hồi phiên sau khi đặt lại mật khẩu:", signOutErr);
+    }
+  }
+
   await logPlatformAudit({
     actorUserId: ctx.user.userId,
     actorEmail: ctx.user.email,
@@ -145,6 +154,15 @@ export async function togglePlatformUserBanAction(
   });
   if (error || !data.user) {
     return { success: false, error: error?.message || "Không cập nhật được trạng thái khóa." };
+  }
+
+  // Khi khóa tài khoản -> thu hồi ngay mọi phiên đang hoạt động trên toàn hệ thống
+  if (banned && typeof db.auth?.admin?.signOut === "function") {
+    try {
+      await db.auth.admin.signOut(userId, "global");
+    } catch (signOutErr) {
+      console.warn("[users] Không thể thu hồi phiên khi khóa tài khoản:", signOutErr);
+    }
   }
 
   await logPlatformAudit({

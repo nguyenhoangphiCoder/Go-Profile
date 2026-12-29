@@ -147,12 +147,29 @@ export async function requireWorkspace(
 /**
  * Dùng trong server action: trả về ngữ cảnh nếu đủ quyền, ngược lại null (không redirect).
  * Server action dùng service role (bỏ qua RLS) PHẢI kiểm tra bản ghi thuộc ctx.workspace.id.
+ *
+ * Khi `options.verifySession = true` (nên bật cho mọi thao tác nhạy cảm: quản lý thành viên,
+ * lưu secret tích hợp, xóa dữ liệu), xác thực trực tiếp với Supabase Auth server bằng `getUser()`
+ * để chặn ngay tài khoản đã bị khóa (banned) hoặc phiên đã bị thu hồi trước khi JWT hết hạn.
  */
 export async function getWorkspaceForAction(
-  minRole: WorkspaceRole
+  minRole: WorkspaceRole,
+  options?: { verifySession?: boolean }
 ): Promise<ActiveWorkspaceContext | null> {
   const ctx = await getWorkspaceContext();
   if (!ctx?.workspace || !ctx.role || !hasRole(ctx.role, minRole)) return null;
+
+  if (options?.verifySession) {
+    const supabase = await createSupabaseServerClient();
+    if (typeof supabase.auth.getUser === "function") {
+      const {
+        data: { user },
+        error,
+      } = await supabase.auth.getUser();
+      if (error || !user || user.id !== ctx.user.userId) return null;
+    }
+  }
+
   return ctx as ActiveWorkspaceContext;
 }
 

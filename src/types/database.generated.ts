@@ -1004,6 +1004,44 @@ export type Database = {
         };
         Relationships: [];
       };
+      workspace_notification_secrets: {
+        Row: {
+          workspace_id: string;
+          notify_emails: string | null;
+          telegram_bot_token: string | null;
+          telegram_chat_id: string | null;
+          webhook_url: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          workspace_id: string;
+          notify_emails?: string | null;
+          telegram_bot_token?: string | null;
+          telegram_chat_id?: string | null;
+          webhook_url?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          workspace_id?: string;
+          notify_emails?: string | null;
+          telegram_bot_token?: string | null;
+          telegram_chat_id?: string | null;
+          webhook_url?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "workspace_notification_secrets_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: true;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       workspace_domains: {
         Row: {
           id: string;

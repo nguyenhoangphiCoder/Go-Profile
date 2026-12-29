@@ -4,11 +4,7 @@ import { getWorkspaceContext } from "@/features/workspace/context";
 import { aiGuideRequestSchema, type AiGuideResponse } from "@/features/ai-assistant/schemas";
 import { buildSystemInstruction, extractQuickLinks } from "@/features/ai-assistant/knowledge-base";
 
-const DEFAULT_GEMINI_MODELS = [
-  "gemini-3.5-flash-lite",
-  "gemini-2.5-flash-lite",
-  "gemini-2.5-flash",
-] as const;
+const DEFAULT_GEMINI_MODELS = ["gemini-2.5-flash-lite", "gemini-2.5-flash"] as const;
 const RATE_LIMIT_MAX_REQUESTS = 30;
 const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000; // 1 giờ
 
@@ -56,9 +52,11 @@ interface GeminiResponsePayload {
 
 export async function POST(request: Request) {
   const ctx = await getWorkspaceContext();
-  if (!ctx) {
+  if (!ctx || (!ctx.workspace && !ctx.isPlatformAdmin)) {
     return NextResponse.json(
-      { error: "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại." },
+      {
+        error: "Phiên đăng nhập đã hết hạn hoặc chưa thuộc workspace nào. Vui lòng đăng nhập lại.",
+      },
       { status: 401 }
     );
   }

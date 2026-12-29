@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
+import { z } from "zod";
 import { createSupabaseAdminClient } from "@/lib/supabase/privileged";
 import { toSafeDbErrorMessage } from "@/lib/errors";
 import { getWorkspaceForAction } from "@/features/workspace/context";
@@ -93,7 +94,7 @@ export async function upsertLinkAction(
         };
       }
 
-      const { error: updateError } = await adminClient
+      const { data: updatedRows, error: updateError } = await adminClient
         .from("links")
         .update({
           default_label: defaultLabel,
@@ -104,13 +105,23 @@ export async function upsertLinkAction(
           updated_at: new Date().toISOString(),
         })
         .eq("id", id)
-        .eq("workspace_id", workspaceId);
+        .eq("workspace_id", workspaceId)
+        .eq("lock_version", lockVersion)
+        .select("id");
 
       if (updateError) {
         console.error("Update link error:", updateError);
         return {
           success: false,
           error: toSafeDbErrorMessage(updateError, "Không thể cập nhật liên kết."),
+        };
+      }
+
+      if (!updatedRows || updatedRows.length === 0) {
+        return {
+          success: false,
+          error:
+            "Dữ liệu liên kết đã bị thay đổi bởi người khác. Vui lòng tải lại trang và thử lại.",
         };
       }
     } else {
@@ -151,6 +162,9 @@ export async function toggleLinkStatusAction(
   expectedVersion: number
 ): Promise<{ success: boolean; error?: string }> {
   try {
+    if (!z.uuid().safeParse(id).success) {
+      return { success: false, error: "ID liên kết không hợp lệ." };
+    }
     const ctx = await getWorkspaceForAction("editor");
     if (!ctx) return { success: false, error: FORBIDDEN_ERROR };
     const adminClient = createSupabaseAdminClient();
@@ -195,6 +209,9 @@ export async function archiveLinkAction(
   expectedVersion: number
 ): Promise<{ success: boolean; error?: string }> {
   try {
+    if (!z.uuid().safeParse(id).success) {
+      return { success: false, error: "ID liên kết không hợp lệ." };
+    }
     const ctx = await getWorkspaceForAction("editor");
     if (!ctx) return { success: false, error: FORBIDDEN_ERROR };
     const adminClient = createSupabaseAdminClient();

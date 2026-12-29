@@ -5,6 +5,7 @@ import { PUBLIC_SITEMAP_TAG } from "@/features/public/sitemap-data";
 import { PUBLIC_PAGES_TAG } from "@/features/public/queries";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/privileged";
+import { toSafeDbErrorMessage } from "@/lib/errors";
 import type { Json } from "@/types/database.generated";
 import { getWorkspaceForAction } from "@/features/workspace/context";
 import { canUseWorkspaceFeature, FEATURE_DISABLED_MESSAGES } from "@/features/workspace/guards";
@@ -519,6 +520,10 @@ export async function duplicatePageAction(sourcePageId: string) {
     return { success: false, error: "Không tìm thấy trang nguồn để nhân bản" };
   }
 
+  if (sourcePage.page_kind === "landing" && !canUseWorkspaceFeature(ctx, "landing")) {
+    return { success: false, error: FEATURE_DISABLED_MESSAGES.landing };
+  }
+
   const slugs = (sourcePage.page_slugs || []) as unknown as SourceSlugRow[];
   const primarySlug = slugs.find((s) => s.is_current)?.slug || "trang";
   const newInternalName = `${sourcePage.internal_name} (Bản sao)`;
@@ -665,9 +670,8 @@ export async function archivePageAction(pageId: string) {
     return { success: false, error: "ID trang không hợp lệ" };
   }
 
-  // Bắt buộc kiểm tra quyền: action này dùng service-role (bỏ qua RLS) và có thể được gọi
-  // trực tiếp qua HTTP POST mà không cần đi qua giao diện admin.
-  const ctx = await getWorkspaceForAction("editor");
+  // Bắt buộc kiểm tra quyền (xác thực phiên trực tiếp): action này dùng service-role (bỏ qua RLS)
+  const ctx = await getWorkspaceForAction("editor", { verifySession: true });
   if (!ctx) return { success: false, error: FORBIDDEN_ERROR };
 
   const privileged = createSupabaseAdminClient();
@@ -916,7 +920,10 @@ export async function updatePageSiteShellAction(
 
   if (error) {
     console.error("Lỗi gán bộ Menu cho trang:", error);
-    return { success: false, error: error.message || "Không thể đổi bộ Menu cho trang" };
+    return {
+      success: false,
+      error: toSafeDbErrorMessage(error, "Không thể đổi bộ Menu cho trang"),
+    };
   }
 
   revalidatePath(`/admin/pages/${pageId}`);
