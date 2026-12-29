@@ -1,5 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { getDashboardSummary, getPrimaryPublicSlug } from "@/features/dashboard/queries";
+import {
+  buildDailyClickSeries,
+  getDashboardSummary,
+  getPrimaryPublicSlug,
+} from "@/features/dashboard/queries";
 
 type Row = Record<string, unknown>;
 const WS = "ws-1";
@@ -115,5 +119,25 @@ describe("Dashboard Module: Real-time Metrics & Slug Resolution", () => {
 
     tables.pages.push(page("p1", "published", "gocafe"));
     expect(await getPrimaryPublicSlug(WS)).toBe("gocafe");
+  });
+
+  it("buildDailyClickSeries buckets clicks across the last 7 days accurately", () => {
+    const now = new Date("2026-12-29T12:00:00");
+    const { series, total7d } = buildDailyClickSeries(
+      [
+        { created_at: "2026-12-29T08:00:00" },
+        { created_at: "2026-12-29T10:30:00" },
+        { created_at: "2026-12-27T09:00:00" },
+        { created_at: "2026-12-20T09:00:00" }, // outside 7-day window
+        { created_at: null },
+      ],
+      now
+    );
+
+    expect(series).toHaveLength(7);
+    expect(total7d).toBe(3);
+    expect(series[6]?.isToday).toBe(true);
+    expect(series[6]?.clicks).toBe(2);
+    expect(series[4]?.clicks).toBe(1);
   });
 });
