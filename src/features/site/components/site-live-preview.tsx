@@ -120,10 +120,10 @@ export const SiteLivePreview = memo(function SiteLivePreview({
   const isPhoneView = frameWidth <= 460;
 
   // Tính zoom tự động khớp trọn không gian Stage (đặc biệt tối ưu cho Desktop 1280px)
-  const horizontalMargin = 72; // chừa chỗ cho 2 tay kéo trái/phải + padding
-  const topToolbarSpace = 54; // chừa chỗ cho DevTools width bar
+  const horizontalMargin = 48; // chừa chỗ cho 2 tay kéo trái/phải + padding gọn
+  const topToolbarSpace = 96; // chừa chỗ cho floating bar + DevTools width bar
   const usableWidth = Math.max(320, stageSize.w - horizontalMargin);
-  const usableHeight = Math.max(420, stageSize.h - topToolbarSpace - 24);
+  const usableHeight = Math.max(420, stageSize.h - topToolbarSpace - 12);
 
   const fitZoom = Math.min(1, usableWidth / frameWidth);
   const effectiveZoom =
@@ -146,10 +146,10 @@ export const SiteLivePreview = memo(function SiteLivePreview({
   return (
     <div
       ref={stageRef}
-      className="flex flex-col items-center justify-center h-full w-full p-2 lg:px-5 lg:pt-14 lg:pb-4 select-none relative overflow-hidden"
+      className="flex flex-col items-center justify-start h-full w-full p-2 lg:px-3 lg:pt-12 lg:pb-2 select-none relative overflow-hidden"
     >
       {/* DevTools Responsive Controls Toolbar (giống hệt Page Editor LivePreview) */}
-      <div className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-background/90 backdrop-blur-md border border-border/80 text-xs shadow-md z-30 mb-3 shrink-0">
+      <div className="hidden lg:flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 backdrop-blur-md border border-slate-300/90 text-xs shadow-xs z-30 mb-2.5 shrink-0">
         <div className="flex items-center gap-1 font-mono text-[11px] font-bold text-foreground bg-muted/80 px-2 py-0.5 rounded-md">
           <span>{frameWidth}</span>
           <span className="text-[10px] text-muted-foreground font-normal">px</span>

@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useMemo, useState, useRef } from "react";
+import { memo, useEffect, useMemo, useState, useRef } from "react";
 import { PageRenderer } from "@/features/renderer/page-renderer";
 import { LandingShell, type SitePreviewSection } from "@/features/renderer/landing-shell";
 import type { PreviewFocusHint } from "@/features/renderer/types";
@@ -51,15 +51,39 @@ export const LivePreview = memo(function LivePreview({
     previewMode === "mobile" ? 375 : previewMode === "tablet" ? 768 : isLanding ? 1280 : 620;
   const [frameWidth, setFrameWidth] = useState<number>(defaultWidth);
   const [isDragging, setIsDragging] = useState<"left" | "right" | null>(null);
+  const [stageSize, setStageSize] = useState<{ w: number; h: number }>({ w: 960, h: 760 });
+  const stageRef = useRef<HTMLDivElement>(null);
   const dragStartXRef = useRef(0);
   const startWidthRef = useRef(frameWidth);
   const renderBlocks = useMemo(() => fromEditorBlocks(blocks), [blocks]);
-  // Khi đổi Mobile / Tablet / Desktop ở thanh tiêu đề, PageEditor truyền key={previewMode} để component
-  // khởi tạo lại với độ rộng mặc định (thay cho useEffect + setState gây render lặp).
 
-  const maxFrameWidth = isLanding ? 1280 : 960;
-  const effectiveZoom =
-    isLanding && frameWidth > 860 ? Number((zoomScale * (760 / frameWidth)).toFixed(3)) : zoomScale;
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const update = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        setStageSize({ w: rect.width, h: rect.height });
+      }
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const maxFrameWidth = isLanding ? 1440 : 960;
+  const isPhoneView = frameWidth <= 460;
+  const horizontalMargin = 48;
+  const topToolbarSpace = 96; // floating header + width preset bar
+  const usableWidth = Math.max(320, stageSize.w - horizontalMargin);
+  const usableHeight = Math.max(420, stageSize.h - topToolbarSpace - 16);
+  const fitZoom = Math.min(1, usableWidth / frameWidth);
+  const effectiveZoom = Number(Math.max(0.45, Math.min(zoomScale, fitZoom)).toFixed(3));
+  const targetVisualHeight = isPhoneView ? Math.min(760, usableHeight) : usableHeight;
+  const baseFrameHeight = Math.max(520, Math.round(targetVisualHeight / effectiveZoom));
+  const scaledWidth = Math.round(frameWidth * effectiveZoom);
+  const scaledHeight = Math.round(baseFrameHeight * effectiveZoom);
 
   const onPointerDownHandle = (e: React.PointerEvent, side: "left" | "right") => {
     e.preventDefault();
@@ -89,12 +113,13 @@ export const LivePreview = memo(function LivePreview({
     }
   };
 
-  const isPhoneView = frameWidth <= 460;
-
   return (
-    <div className="flex flex-col items-center justify-center h-full w-full p-0 lg:p-4 select-none relative">
+    <div
+      ref={stageRef}
+      className="flex flex-col items-center justify-start h-full w-full p-0 lg:px-3 lg:pt-12 lg:pb-3 select-none relative overflow-hidden"
+    >
       {/* DevTools Responsive Controls Toolbar (chỉ desktop: trên điện thoại bản xem trước đã đúng kích thước thật) */}
-      <div className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-background/90 backdrop-blur-md border border-border/80 text-xs shadow-md z-30 mb-3">
+      <div className="hidden lg:flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 backdrop-blur-md border border-slate-300/90 text-xs shadow-xs z-30 mb-2.5 shrink-0">
         <div className="flex items-center gap-1 font-mono text-[11px] font-bold text-foreground bg-muted/80 px-2 py-0.5 rounded-md">
           <span>{frameWidth}</span>
           <span className="text-[10px] text-muted-foreground font-normal">px</span>
@@ -131,120 +156,134 @@ export const LivePreview = memo(function LivePreview({
         </button>
       </div>
 
-      {/* Device frame container with zoom scaling and DevTools Drag Handles */}
-      <div
-        className="transition-transform duration-200 ease-out origin-center flex items-center justify-center relative group w-full h-full lg:w-auto lg:h-auto lg:[transform:var(--preview-zoom)]"
-        style={{ ["--preview-zoom" as string]: `scale(${effectiveZoom})` }}
-      >
-        {/* Left Drag Handle */}
+      {/* Device frame container with auto-fit scaling and DevTools Drag Handles */}
+      <div className="relative flex items-center justify-center group w-full flex-1 min-h-0 lg:flex-none lg:w-auto lg:h-auto">
         <div
-          onPointerDown={(e) => onPointerDownHandle(e, "left")}
-          onPointerMove={onPointerMoveHandle}
-          onPointerUp={onPointerUpHandle}
-          onDoubleClick={() => setFrameWidth(375)}
-          className={`absolute -left-5 z-40 hidden lg:flex items-center justify-center w-3.5 h-14 rounded-full border border-slate-300 bg-white hover:border-blue-600 hover:bg-blue-600 hover:text-white text-slate-400 shadow-sm cursor-ew-resize transition-all duration-150 touch-none select-none ${
-            isDragging === "left"
-              ? "border-blue-600 bg-blue-600 text-white scale-110 ring-2 ring-blue-500/30"
-              : "opacity-75 group-hover:opacity-100"
-          }`}
-          title="Kéo sang ngang để thu nhỏ / phóng to (nhấp đúp để đặt lại 375px)"
+          className="relative w-full h-full lg:w-[var(--scaled-w)] lg:h-[var(--scaled-h)]"
+          style={{
+            ["--scaled-w" as string]: `${scaledWidth}px`,
+            ["--scaled-h" as string]: `${scaledHeight}px`,
+          }}
         >
-          <GripVertical className="w-3 h-3" />
-        </div>
-
-        {/* Device frame */}
-        <div
-          className={`transition-all duration-75 overflow-hidden relative w-full h-full flex flex-col rounded-2xl border border-slate-300/90 bg-white shadow-sm lg:w-[var(--frame-w)] lg:max-w-full lg:h-[720px] lg:max-h-[calc(100vh-150px)] ${
-            isPhoneView
-              ? "lg:rounded-[44px] lg:border-[8px] lg:border-slate-800 lg:bg-slate-800 lg:shadow-[0_24px_60px_-12px_rgba(15,23,42,0.28)] lg:ring-1 lg:ring-slate-950/10"
-              : "lg:rounded-2xl lg:border lg:border-slate-300/90 lg:bg-white lg:shadow-[0_20px_50px_-12px_rgba(15,23,42,0.16)]"
-          }`}
-          style={{ ["--frame-w" as string]: `${frameWidth}px` }}
-          suppressHydrationWarning
-        >
-          {/* While dragging, show floating width badge */}
-          {isDragging && (
-            <div className="absolute top-4 left-1/2 -translate-x-1/2 z-50 px-3 py-1 rounded-full bg-primary text-primary-foreground text-xs font-bold shadow-lg animate-in fade-in zoom-in-95 pointer-events-none tabular-nums">
-              {frameWidth} px
-            </div>
-          )}
-
-          {/* Desktop/Tablet Browser Bar (Crisp Light Studio Chrome) */}
-          {!isPhoneView && (
-            <div className="hidden lg:flex items-center gap-3 px-3.5 py-2 bg-slate-50 border-b border-slate-200/90 shrink-0">
-              <div className="flex items-center gap-1.5 shrink-0">
-                <span className="w-2.5 h-2.5 rounded-full bg-red-400/90" />
-                <span className="w-2.5 h-2.5 rounded-full bg-amber-400/90" />
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400/90" />
-              </div>
-              <div className="flex-1 flex items-center justify-center gap-2 bg-white border border-slate-200/90 rounded-lg px-3 py-1 text-[11px] text-slate-600 font-medium shadow-2xs min-w-0">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
-                <span className="truncate">
-                  https://{resolveDisplayDomain()}/
-                  {currentSlug || title.toLowerCase().replace(/[^a-z0-9]/g, "") || "profile"}
-                </span>
-              </div>
-              <span className="px-2 py-0.5 rounded-md bg-slate-200/80 text-slate-700 text-[10px] font-semibold tabular-nums shrink-0">
-                {frameWidth}px
-              </span>
-            </div>
-          )}
-
-          {/* Device screen: dùng chung bộ render với trang công khai để xem trước đúng như thật */}
+          {/* Left Drag Handle */}
           <div
-            data-preview-root=""
-            className={`flex-1 w-full overflow-y-auto overscroll-contain bg-white ${
-              isPhoneView ? "lg:rounded-[36px]" : ""
-            } relative select-none scrollbar-thin scrollbar-thumb-slate-400/20`}
-            suppressHydrationWarning
+            onPointerDown={(e) => onPointerDownHandle(e, "left")}
+            onPointerMove={onPointerMoveHandle}
+            onPointerUp={onPointerUpHandle}
+            onDoubleClick={() => setFrameWidth(defaultWidth)}
+            className={`absolute -left-5 top-1/2 -translate-y-1/2 z-40 hidden lg:flex items-center justify-center w-3.5 h-14 rounded-full border border-slate-300 bg-white hover:border-blue-600 hover:bg-blue-600 hover:text-white text-slate-400 shadow-sm cursor-ew-resize transition-all duration-150 touch-none select-none ${
+              isDragging === "left"
+                ? "border-blue-600 bg-blue-600 text-white scale-110 ring-2 ring-blue-500/30"
+                : "opacity-75 group-hover:opacity-100"
+            }`}
+            title="Kéo sang ngang để thu nhỏ / phóng to (nhấp đúp để đặt lại)"
           >
-            {(() => {
-              const useShell = isLanding && showSiteShell && Boolean(siteShell);
-              const rendered = (
-                <PageRenderer
-                  mode="preview"
-                  pageKind={pageKind}
-                  currentSlug={currentSlug}
-                  branches={branches}
-                  title={title}
-                  theme={themeConfig}
-                  blocks={renderBlocks}
-                  showFooterBadge={useShell ? false : showFooterBadge}
-                  footerBadgeText={footerBadgeText}
-                  selectedBlockId={selectedBlockId}
-                  onSelectBlock={onSelectBlock}
-                />
-              );
-              return useShell && siteShell ? (
-                <LandingShell
-                  mode="preview"
-                  siteShell={siteShell}
-                  currentSlug={currentSlug}
-                  onSelectSection={onSelectSiteSection}
-                >
-                  {rendered}
-                </LandingShell>
-              ) : (
-                rendered
-              );
-            })()}
+            <GripVertical className="w-3 h-3" />
           </div>
-        </div>
 
-        {/* Right Drag Handle */}
-        <div
-          onPointerDown={(e) => onPointerDownHandle(e, "right")}
-          onPointerMove={onPointerMoveHandle}
-          onPointerUp={onPointerUpHandle}
-          onDoubleClick={() => setFrameWidth(375)}
-          className={`absolute -right-5 z-40 hidden lg:flex items-center justify-center w-3.5 h-14 rounded-full border border-slate-300 bg-white hover:border-blue-600 hover:bg-blue-600 hover:text-white text-slate-400 shadow-sm cursor-ew-resize transition-all duration-150 touch-none select-none ${
-            isDragging === "right"
-              ? "border-blue-600 bg-blue-600 text-white scale-110 ring-2 ring-blue-500/30"
-              : "opacity-75 group-hover:opacity-100"
-          }`}
-          title="Kéo sang ngang để thu nhỏ / phóng to (nhấp đúp để đặt lại 375px)"
-        >
-          <GripVertical className="w-3 h-3" />
+          {/* Scaled inner box */}
+          <div
+            className="w-full h-full lg:origin-top-left lg:transition-transform lg:duration-150 lg:ease-out lg:w-[var(--frame-w)] lg:h-[var(--frame-h)] lg:[transform:var(--preview-zoom)]"
+            style={{
+              ["--frame-w" as string]: `${frameWidth}px`,
+              ["--frame-h" as string]: `${baseFrameHeight}px`,
+              ["--preview-zoom" as string]: `scale(${effectiveZoom})`,
+            }}
+          >
+            {/* Device frame */}
+            <div
+              className={`transition-all duration-75 overflow-hidden relative w-full h-full flex flex-col rounded-2xl border border-slate-300/90 bg-white shadow-sm ${
+                isPhoneView
+                  ? "lg:rounded-[44px] lg:border-[8px] lg:border-slate-800 lg:bg-slate-800 lg:shadow-[0_24px_60px_-12px_rgba(15,23,42,0.28)] lg:ring-1 lg:ring-slate-950/10"
+                  : "lg:rounded-2xl lg:border lg:border-slate-300/90 lg:bg-white lg:shadow-[0_20px_50px_-12px_rgba(15,23,42,0.16)]"
+              }`}
+              suppressHydrationWarning
+            >
+              {/* While dragging, show floating width badge */}
+              {isDragging && (
+                <div className="absolute top-4 left-1/2 -translate-x-1/2 z-50 px-3 py-1 rounded-full bg-primary text-primary-foreground text-xs font-bold shadow-lg animate-in fade-in zoom-in-95 pointer-events-none tabular-nums">
+                  {frameWidth} px
+                </div>
+              )}
+
+              {/* Desktop/Tablet Browser Bar (Crisp Light Studio Chrome) */}
+              {!isPhoneView && (
+                <div className="hidden lg:flex items-center gap-3 px-3.5 py-2 bg-slate-50 border-b border-slate-200/90 shrink-0">
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <span className="w-2.5 h-2.5 rounded-full bg-red-400/90" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-amber-400/90" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-400/90" />
+                  </div>
+                  <div className="flex-1 flex items-center justify-center gap-2 bg-white border border-slate-200/90 rounded-lg px-3 py-1 text-[11px] text-slate-600 font-medium shadow-2xs min-w-0">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+                    <span className="truncate">
+                      https://{resolveDisplayDomain()}/
+                      {currentSlug || title.toLowerCase().replace(/[^a-z0-9]/g, "") || "profile"}
+                    </span>
+                  </div>
+                  <span className="px-2 py-0.5 rounded-md bg-slate-200/80 text-slate-700 text-[10px] font-semibold tabular-nums shrink-0">
+                    {frameWidth}px
+                  </span>
+                </div>
+              )}
+
+              {/* Device screen: dùng chung bộ render với trang công khai để xem trước đúng như thật */}
+              <div
+                data-preview-root=""
+                className={`flex-1 w-full overflow-y-auto overscroll-contain bg-white ${
+                  isPhoneView ? "lg:rounded-[36px]" : ""
+                } relative select-none scrollbar-thin scrollbar-thumb-slate-400/20`}
+                suppressHydrationWarning
+              >
+                {(() => {
+                  const useShell = isLanding && showSiteShell && Boolean(siteShell);
+                  const rendered = (
+                    <PageRenderer
+                      mode="preview"
+                      pageKind={pageKind}
+                      currentSlug={currentSlug}
+                      branches={branches}
+                      title={title}
+                      theme={themeConfig}
+                      blocks={renderBlocks}
+                      showFooterBadge={useShell ? false : showFooterBadge}
+                      footerBadgeText={footerBadgeText}
+                      selectedBlockId={selectedBlockId}
+                      onSelectBlock={onSelectBlock}
+                    />
+                  );
+                  return useShell && siteShell ? (
+                    <LandingShell
+                      mode="preview"
+                      siteShell={siteShell}
+                      currentSlug={currentSlug}
+                      onSelectSection={onSelectSiteSection}
+                    >
+                      {rendered}
+                    </LandingShell>
+                  ) : (
+                    rendered
+                  );
+                })()}
+              </div>
+            </div>
+          </div>
+
+          {/* Right Drag Handle */}
+          <div
+            onPointerDown={(e) => onPointerDownHandle(e, "right")}
+            onPointerMove={onPointerMoveHandle}
+            onPointerUp={onPointerUpHandle}
+            onDoubleClick={() => setFrameWidth(defaultWidth)}
+            className={`absolute -right-5 top-1/2 -translate-y-1/2 z-40 hidden lg:flex items-center justify-center w-3.5 h-14 rounded-full border border-slate-300 bg-white hover:border-blue-600 hover:bg-blue-600 hover:text-white text-slate-400 shadow-sm cursor-ew-resize transition-all duration-150 touch-none select-none ${
+              isDragging === "right"
+                ? "border-blue-600 bg-blue-600 text-white scale-110 ring-2 ring-blue-500/30"
+                : "opacity-75 group-hover:opacity-100"
+            }`}
+            title="Kéo sang ngang để thu nhỏ / phóng to (nhấp đúp để đặt lại)"
+          >
+            <GripVertical className="w-3 h-3" />
+          </div>
         </div>
       </div>
     </div>

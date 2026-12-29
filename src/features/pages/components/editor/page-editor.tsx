@@ -1676,7 +1676,7 @@ export function PageEditor({ initialData, isNew = false }: PageEditorProps) {
 
         {/* Right Panel: Live Studio Preview */}
         <div
-          className={`flex-1 bg-[#e6ecf4] flex flex-col items-center justify-center p-2 sm:p-4 lg:p-6 overflow-hidden relative ${
+          className={`flex-1 bg-[#e6ecf4] flex flex-col items-center justify-center p-2 sm:p-3 lg:p-2 overflow-hidden relative ${
             mobileViewMode === "edit" ? "hidden lg:flex" : "flex"
           }`}
         >
