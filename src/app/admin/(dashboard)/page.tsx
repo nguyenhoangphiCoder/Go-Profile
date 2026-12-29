@@ -219,10 +219,10 @@ export default async function AdminDashboardPage() {
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-medium uppercase tracking-wider text-slate-500">
-                    <th className="py-2.5 pl-4 sm:pl-5 pr-3">Trang</th>
-                    <th className="py-2.5 px-3 hidden sm:table-cell">Trạng thái</th>
-                    <th className="py-2.5 px-3 hidden md:table-cell">Cập nhật</th>
-                    <th className="py-2.5 pl-3 pr-4 sm:pr-5 text-right">Thao tác</th>
+                    <th className="py-2 pl-3.5 pr-2.5">Trang</th>
+                    <th className="py-2 px-2.5 hidden sm:table-cell">Trạng thái</th>
+                    <th className="py-2 px-2.5 hidden md:table-cell">Cập nhật</th>
+                    <th className="py-2 pl-2.5 pr-3.5 text-right">Thao tác</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 text-[13px]">
@@ -230,7 +230,7 @@ export default async function AdminDashboardPage() {
                     const isPublished = p.status === "published";
                     return (
                       <tr key={p.id} className="hover:bg-slate-50/80 transition-colors">
-                        <td className="py-3 pl-4 sm:pl-5 pr-3 max-w-[260px]">
+                        <td className="py-2 pl-3.5 pr-2.5 max-w-[260px]">
                           <Link
                             href={`/admin/pages/${p.id}`}
                             className="font-medium text-slate-900 hover:text-blue-600 transition-colors block truncate"
@@ -251,21 +251,21 @@ export default async function AdminDashboardPage() {
                           </div>
                         </td>
 
-                        <td className="py-3 px-3 whitespace-nowrap hidden sm:table-cell">
+                        <td className="py-2 px-2.5 whitespace-nowrap hidden sm:table-cell">
                           <StatusBadge tone={isPublished ? "success" : "warning"}>
                             {isPublished ? "Đã xuất bản" : "Bản nháp"}
                           </StatusBadge>
                         </td>
 
-                        <td className="py-3 px-3 whitespace-nowrap text-xs text-slate-500 tabular-nums hidden md:table-cell">
+                        <td className="py-2 px-2.5 whitespace-nowrap text-xs text-slate-500 tabular-nums hidden md:table-cell">
                           {new Date(p.updatedAt).toLocaleDateString("vi-VN")}
                         </td>
 
-                        <td className="py-3 pl-3 pr-4 sm:pr-5 text-right whitespace-nowrap">
-                          <div className="inline-flex items-center justify-end gap-1.5">
+                        <td className="py-2 pl-2.5 pr-3.5 text-right whitespace-nowrap">
+                          <div className="inline-flex items-center justify-end gap-1">
                             <Link
                               href={`/admin/pages/${p.id}`}
-                              className="h-8 px-3 rounded-lg border border-blue-200/90 bg-blue-50 text-blue-700 hover:bg-blue-600 hover:text-white hover:border-blue-600 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+                              className="h-7 px-2.5 rounded-lg border border-blue-200/90 bg-blue-50 text-blue-700 hover:bg-blue-600 hover:text-white hover:border-blue-600 text-xs font-semibold inline-flex items-center gap-1 transition-colors"
                             >
                               <Pencil className="w-3.5 h-3.5" />
                               <span>Sửa</span>
@@ -275,7 +275,7 @@ export default async function AdminDashboardPage() {
                                 href={`/${p.slug}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="w-8 h-8 rounded-lg border border-sky-200/90 bg-sky-50/70 text-sky-700 hover:bg-sky-600 hover:text-white hover:border-sky-600 inline-flex items-center justify-center transition-colors"
+                                className="w-7 h-7 rounded-lg border border-sky-200/90 bg-sky-50/70 text-sky-700 hover:bg-sky-600 hover:text-white hover:border-sky-600 inline-flex items-center justify-center transition-colors"
                                 title={`Mở /${p.slug}`}
                                 aria-label="Xem trang công khai"
                               >
@@ -283,7 +283,7 @@ export default async function AdminDashboardPage() {
                               </a>
                             ) : (
                               <span
-                                className="w-8 h-8 rounded-lg border border-slate-200/70 bg-slate-50 text-slate-300 inline-flex items-center justify-center cursor-not-allowed"
+                                className="w-7 h-7 rounded-lg border border-slate-200/70 bg-slate-50 text-slate-300 inline-flex items-center justify-center cursor-not-allowed"
                                 title="Trang chưa xuất bản"
                                 aria-hidden="true"
                               >

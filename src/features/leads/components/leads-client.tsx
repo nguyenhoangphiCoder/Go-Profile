@@ -423,18 +423,18 @@ export function LeadsClient({ initialLeads, canEdit }: LeadsClientProps) {
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-border bg-muted/40 text-muted-foreground uppercase text-[11px] tracking-wider">
-                  <th className="py-3 px-4 font-semibold">Khách hàng</th>
-                  <th className="py-3 px-4 font-semibold">Nhu cầu & Ghi chú</th>
-                  <th className="py-3 px-4 font-semibold">Nguồn / Form</th>
-                  <th className="py-3 px-4 font-semibold">Thời gian</th>
-                  <th className="py-3 px-4 font-semibold w-44">Trạng thái</th>
-                  {canEdit && <th className="py-3 px-4 font-semibold text-right w-16">Xóa</th>}
+                  <th className="py-2 px-3 font-semibold">Khách hàng</th>
+                  <th className="py-2 px-3 font-semibold">Nhu cầu & Ghi chú</th>
+                  <th className="py-2 px-3 font-semibold">Nguồn / Form</th>
+                  <th className="py-2 px-3 font-semibold">Thời gian</th>
+                  <th className="py-2 px-3 font-semibold w-44">Trạng thái</th>
+                  {canEdit && <th className="py-2 px-3 font-semibold text-right w-14">Xóa</th>}
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/70">
                 {filteredLeads.map((lead) => (
                   <tr key={lead.id} className="hover:bg-muted/20 transition-colors align-top">
-                    <td className="py-3.5 px-4 space-y-1">
+                    <td className="py-2 px-3 space-y-0.5">
                       <div className="font-bold text-sm text-foreground">{lead.fullName}</div>
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground">
                         <a
@@ -456,7 +456,7 @@ export function LeadsClient({ initialLeads, canEdit }: LeadsClientProps) {
                       </div>
                     </td>
 
-                    <td className="py-3.5 px-4 max-w-xs">
+                    <td className="py-2 px-3 max-w-xs">
                       {lead.note ? (
                         <p className="text-foreground/90 whitespace-pre-wrap leading-relaxed">
                           {lead.note}
@@ -466,7 +466,7 @@ export function LeadsClient({ initialLeads, canEdit }: LeadsClientProps) {
                       )}
                     </td>
 
-                    <td className="py-3.5 px-4 space-y-1">
+                    <td className="py-2 px-3 space-y-0.5">
                       <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-muted font-semibold text-foreground">
                         <Tag className="w-3 h-3 text-amber-600" />
                         {lead.formName}
@@ -494,14 +494,14 @@ export function LeadsClient({ initialLeads, canEdit }: LeadsClientProps) {
                       )}
                     </td>
 
-                    <td className="py-3.5 px-4 whitespace-nowrap text-muted-foreground">
+                    <td className="py-2 px-3 whitespace-nowrap text-muted-foreground">
                       <span className="inline-flex items-center gap-1">
                         <Calendar className="w-3 h-3" />
                         {formatDateTime(lead.createdAt)}
                       </span>
                     </td>
 
-                    <td className="py-3.5 px-4">
+                    <td className="py-2 px-3">
                       {canEdit ? (
                         <Select
                           value={lead.status}
@@ -521,14 +521,14 @@ export function LeadsClient({ initialLeads, canEdit }: LeadsClientProps) {
                     </td>
 
                     {canEdit && (
-                      <td className="py-3.5 px-4 text-right">
+                      <td className="py-2 px-3 text-right">
                         <button
                           type="button"
                           onClick={() => setDeleteTarget(lead)}
                           aria-label={`Xóa ${lead.fullName}`}
-                          className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-red-200/90 bg-red-50/70 text-red-600 hover:bg-red-600 hover:text-white hover:border-red-600 transition-colors cursor-pointer"
+                          className="inline-flex items-center justify-center w-7 h-7 rounded-lg border border-red-200/90 bg-red-50/70 text-red-600 hover:bg-red-600 hover:text-white hover:border-red-600 transition-colors cursor-pointer"
                         >
-                          <Trash2 className="w-4 h-4" />
+                          <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       </td>
                     )}

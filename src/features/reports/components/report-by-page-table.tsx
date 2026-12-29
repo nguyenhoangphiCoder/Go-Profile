@@ -31,10 +31,10 @@ export function ReportByPageTable({ data, totalClicks }: ReportByPageTableProps)
         <table className="w-full text-left border-collapse text-xs">
           <thead>
             <tr className="border-b border-border/60 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider bg-muted/40">
-              <th className="py-2.5 px-3.5 sm:px-4">Tên trang</th>
-              <th className="py-2.5 px-3.5 sm:px-4 hidden sm:table-cell">Đường dẫn (Slug)</th>
-              <th className="py-2.5 px-3.5 sm:px-4 text-right">Lượt click</th>
-              <th className="py-2.5 px-3.5 sm:px-4 text-right w-40 hidden sm:table-cell">Tỷ lệ</th>
+              <th className="py-2 px-3">Tên trang</th>
+              <th className="py-2 px-3 hidden sm:table-cell">Đường dẫn (Slug)</th>
+              <th className="py-2 px-3 text-right">Lượt click</th>
+              <th className="py-2 px-3 text-right w-36 hidden sm:table-cell">Tỷ lệ</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border/50 text-xs">
@@ -44,13 +44,13 @@ export function ReportByPageTable({ data, totalClicks }: ReportByPageTableProps)
 
               return (
                 <tr key={item.page_id} className="hover:bg-muted/30 transition-colors">
-                  <td className="py-2.5 px-3.5 sm:px-4 font-medium text-foreground">
+                  <td className="py-1.5 px-3 font-medium text-foreground">
                     <div className="flex items-center gap-2">
                       <FileText className="w-3.5 h-3.5 text-muted-foreground/80 shrink-0" />
                       <span className="font-semibold">{item.internal_name}</span>
                     </div>
                   </td>
-                  <td className="py-2.5 px-3.5 sm:px-4 font-mono text-[11px] text-muted-foreground hidden sm:table-cell">
+                  <td className="py-1.5 px-3 font-mono text-[11px] text-muted-foreground hidden sm:table-cell">
                     {item.slug ? (
                       <Link
                         href={`/${item.slug}`}
@@ -64,10 +64,10 @@ export function ReportByPageTable({ data, totalClicks }: ReportByPageTableProps)
                       <span className="text-muted-foreground/60 italic">Chưa có slug</span>
                     )}
                   </td>
-                  <td className="py-2.5 px-3.5 sm:px-4 text-right font-mono tabular-nums font-bold text-foreground">
+                  <td className="py-1.5 px-3 text-right font-mono tabular-nums font-bold text-foreground">
                     {item.clicks.toLocaleString("vi-VN")}
                   </td>
-                  <td className="py-2.5 px-3.5 sm:px-4 text-right hidden sm:table-cell">
+                  <td className="py-1.5 px-3 text-right hidden sm:table-cell">
                     <div className="flex items-center justify-end gap-2.5">
                       <div className="w-20 h-1.5 rounded-full bg-muted overflow-hidden">
                         <div

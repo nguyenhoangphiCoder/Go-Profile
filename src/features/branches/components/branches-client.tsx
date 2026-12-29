@@ -362,12 +362,12 @@ export function BranchesClient({ initialBranches, canEdit }: BranchesClientProps
           <table className="w-full text-left text-[13px]">
             <thead>
               <tr className="border-b border-border/70 bg-muted/40 text-xs font-semibold text-muted-foreground">
-                <th className="py-3 px-4">Chi nhánh & Địa chỉ</th>
-                <th className="py-3 px-3 hidden sm:table-cell">Quận</th>
-                <th className="py-3 px-3 hidden md:table-cell">Tọa độ (Map)</th>
-                <th className="py-3 px-3 hidden lg:table-cell">Giờ & SĐT</th>
-                <th className="py-3 px-3">Trạng thái</th>
-                <th className="py-3 px-4 text-right">Thao tác</th>
+                <th className="py-2 px-3.5">Chi nhánh & Địa chỉ</th>
+                <th className="py-2 px-2.5 hidden sm:table-cell">Quận</th>
+                <th className="py-2 px-2.5 hidden md:table-cell">Tọa độ (Map)</th>
+                <th className="py-2 px-2.5 hidden lg:table-cell">Giờ & SĐT</th>
+                <th className="py-2 px-2.5">Trạng thái</th>
+                <th className="py-2 px-3.5 text-right">Thao tác</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border/60">
@@ -385,14 +385,14 @@ export function BranchesClient({ initialBranches, canEdit }: BranchesClientProps
               ) : (
                 filtered.map((b) => (
                   <tr key={b.id} className="hover:bg-muted/30 transition-colors">
-                    <td className="py-3 px-4">
+                    <td className="py-2 px-3.5">
                       <div className="font-semibold text-foreground">{b.name}</div>
                       <div className="text-xs text-muted-foreground mt-0.5">{b.address}</div>
                     </td>
-                    <td className="py-3 px-3 whitespace-nowrap text-xs hidden sm:table-cell">
+                    <td className="py-2 px-2.5 whitespace-nowrap text-xs hidden sm:table-cell">
                       {b.district || "—"}
                     </td>
-                    <td className="py-3 px-3 whitespace-nowrap font-mono text-[11px] hidden md:table-cell">
+                    <td className="py-2 px-2.5 whitespace-nowrap font-mono text-[11px] hidden md:table-cell">
                       {b.lat !== null && b.lng !== null ? (
                         <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
                           <Compass className="w-3.5 h-3.5" />
@@ -402,23 +402,23 @@ export function BranchesClient({ initialBranches, canEdit }: BranchesClientProps
                         <span className="text-amber-600">Chưa có tọa độ</span>
                       )}
                     </td>
-                    <td className="py-3 px-3 whitespace-nowrap text-xs text-muted-foreground hidden lg:table-cell">
+                    <td className="py-2 px-2.5 whitespace-nowrap text-xs text-muted-foreground hidden lg:table-cell">
                       <div>{b.hours || "—"}</div>
                       {b.phone && <div className="font-mono text-[11px]">{b.phone}</div>}
                     </td>
-                    <td className="py-3 px-3 whitespace-nowrap">
+                    <td className="py-2 px-2.5 whitespace-nowrap">
                       <StatusBadge tone={b.isActive ? "success" : "warning"}>
                         {b.isActive ? "Đang mở" : "Tạm ẩn"}
                       </StatusBadge>
                     </td>
-                    <td className="py-3 px-4 text-right whitespace-nowrap">
+                    <td className="py-2 px-3.5 text-right whitespace-nowrap">
                       <div className="inline-flex items-center gap-1">
                         {b.mapsUrl && (
                           <a
                             href={b.mapsUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-sky-200/90 bg-sky-50/70 text-sky-700 hover:bg-sky-600 hover:text-white hover:border-sky-600 transition-colors"
+                            className="inline-flex items-center justify-center w-7 h-7 rounded-lg border border-sky-200/90 bg-sky-50/70 text-sky-700 hover:bg-sky-600 hover:text-white hover:border-sky-600 transition-colors"
                             title="Mở Google Maps"
                           >
                             <ExternalLink className="w-3.5 h-3.5" />
@@ -429,7 +429,7 @@ export function BranchesClient({ initialBranches, canEdit }: BranchesClientProps
                             <button
                               type="button"
                               onClick={() => handleToggleActive(b)}
-                              className={`inline-flex items-center justify-center w-8 h-8 rounded-lg border transition-colors cursor-pointer ${
+                              className={`inline-flex items-center justify-center w-7 h-7 rounded-lg border transition-colors cursor-pointer ${
                                 b.isActive
                                   ? "border-amber-200/90 bg-amber-50/70 text-amber-700 hover:bg-amber-500 hover:text-white hover:border-amber-500"
                                   : "border-emerald-200/90 bg-emerald-50/70 text-emerald-700 hover:bg-emerald-600 hover:text-white hover:border-emerald-600"
@@ -445,7 +445,7 @@ export function BranchesClient({ initialBranches, canEdit }: BranchesClientProps
                             <button
                               type="button"
                               onClick={() => openEdit(b)}
-                              className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-blue-200/90 bg-blue-50 text-blue-700 hover:bg-blue-600 hover:text-white hover:border-blue-600 transition-colors cursor-pointer"
+                              className="inline-flex items-center justify-center w-7 h-7 rounded-lg border border-blue-200/90 bg-blue-50 text-blue-700 hover:bg-blue-600 hover:text-white hover:border-blue-600 transition-colors cursor-pointer"
                               title="Chỉnh sửa"
                             >
                               <Pencil className="w-3.5 h-3.5" />
@@ -453,7 +453,7 @@ export function BranchesClient({ initialBranches, canEdit }: BranchesClientProps
                             <button
                               type="button"
                               onClick={() => setDeleteTarget(b)}
-                              className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-red-200/90 bg-red-50/70 text-red-600 hover:bg-red-600 hover:text-white hover:border-red-600 transition-colors cursor-pointer"
+                              className="inline-flex items-center justify-center w-7 h-7 rounded-lg border border-red-200/90 bg-red-50/70 text-red-600 hover:bg-red-600 hover:text-white hover:border-red-600 transition-colors cursor-pointer"
                               title="Xóa"
                             >
                               <Trash2 className="w-3.5 h-3.5" />

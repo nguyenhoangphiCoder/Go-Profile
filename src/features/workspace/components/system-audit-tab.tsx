@@ -94,10 +94,10 @@ export function SystemAuditTab({ logs }: { logs: PlatformAuditLogItem[] }) {
             <table className="w-full text-left text-xs">
               <thead className="bg-muted/50 border-b border-border text-[11px] uppercase tracking-wider text-muted-foreground">
                 <tr>
-                  <th className="py-2.5 px-3.5 font-semibold">Thời gian</th>
-                  <th className="py-2.5 px-3.5 font-semibold">Người thực hiện</th>
-                  <th className="py-2.5 px-3.5 font-semibold">Hành động</th>
-                  <th className="py-2.5 px-3.5 font-semibold">Chi tiết</th>
+                  <th className="py-2 px-3 font-semibold">Thời gian</th>
+                  <th className="py-2 px-3 font-semibold">Người thực hiện</th>
+                  <th className="py-2 px-3 font-semibold">Hành động</th>
+                  <th className="py-2 px-3 font-semibold">Chi tiết</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/70">
@@ -109,13 +109,13 @@ export function SystemAuditTab({ logs }: { logs: PlatformAuditLogItem[] }) {
                   const detail = summarizeMetadata(item.metadata);
                   return (
                     <tr key={item.id} className="hover:bg-muted/20">
-                      <td className="py-2.5 px-3.5 whitespace-nowrap font-mono text-[11px] text-muted-foreground">
+                      <td className="py-1.5 px-3 whitespace-nowrap font-mono text-[11px] text-muted-foreground">
                         {formatTime(item.createdAt)}
                       </td>
-                      <td className="py-2.5 px-3.5 whitespace-nowrap font-medium">
+                      <td className="py-1.5 px-3 whitespace-nowrap font-medium">
                         {item.actorEmail ?? "(Hệ thống)"}
                       </td>
-                      <td className="py-2.5 px-3.5 whitespace-nowrap">
+                      <td className="py-1.5 px-3 whitespace-nowrap">
                         <span
                           className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold ${badge.tone}`}
                         >
@@ -123,7 +123,7 @@ export function SystemAuditTab({ logs }: { logs: PlatformAuditLogItem[] }) {
                         </span>
                       </td>
                       <td
-                        className="py-2.5 px-3.5 text-muted-foreground max-w-md truncate"
+                        className="py-1.5 px-3 text-muted-foreground max-w-md truncate"
                         title={detail}
                       >
                         {detail || item.targetId || "—"}

@@ -202,11 +202,11 @@ export function LinksTable({ initialLinks, canEdit = true }: LinksTableProps) {
             <table className="w-full text-left text-[13px]">
               <thead className="bg-muted/40 border-b border-border/70 text-muted-foreground font-semibold text-xs">
                 <tr>
-                  <th className="py-3 px-4">Tên hiển thị & URL</th>
-                  <th className="py-3 px-3 hidden md:table-cell">Loại</th>
-                  <th className="py-3 px-3 hidden lg:table-cell">Đang dùng</th>
-                  <th className="py-3 px-3 hidden sm:table-cell">Trạng thái</th>
-                  <th className="py-3 px-4 text-right w-14">
+                  <th className="py-2 px-3.5">Tên hiển thị & URL</th>
+                  <th className="py-2 px-2.5 hidden md:table-cell">Loại</th>
+                  <th className="py-2 px-2.5 hidden lg:table-cell">Đang dùng</th>
+                  <th className="py-2 px-2.5 hidden sm:table-cell">Trạng thái</th>
+                  <th className="py-2 px-3.5 text-right w-14">
                     <span className="sr-only sm:not-sr-only">Thao tác</span>
                   </th>
                 </tr>
@@ -215,8 +215,8 @@ export function LinksTable({ initialLinks, canEdit = true }: LinksTableProps) {
                 {paginatedLinks.map((item) => (
                   <tr key={item.id} className="hover:bg-muted/35 transition-colors">
                     {/* Name & URL */}
-                    <td className="py-3.5 px-4">
-                      <div className="space-y-1 min-w-0 max-w-[calc(100vw-9.5rem)] sm:max-w-sm">
+                    <td className="py-2 px-3.5">
+                      <div className="space-y-0.5 min-w-0 max-w-[calc(100vw-9.5rem)] sm:max-w-sm">
                         <span className="font-semibold text-foreground block break-words">
                           {item.defaultLabel}
                         </span>
@@ -249,12 +249,12 @@ export function LinksTable({ initialLinks, canEdit = true }: LinksTableProps) {
                     </td>
 
                     {/* Kind */}
-                    <td className="py-3.5 px-3 whitespace-nowrap hidden md:table-cell">
+                    <td className="py-2 px-2.5 whitespace-nowrap hidden md:table-cell">
                       {getKindBadge(item.kind)}
                     </td>
 
                     {/* Usage */}
-                    <td className="py-3.5 px-3 whitespace-nowrap hidden lg:table-cell">
+                    <td className="py-2 px-2.5 whitespace-nowrap hidden lg:table-cell">
                       <span
                         className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-muted text-xs font-medium text-foreground tabular-nums"
                         title={
@@ -269,7 +269,7 @@ export function LinksTable({ initialLinks, canEdit = true }: LinksTableProps) {
                     </td>
 
                     {/* Status */}
-                    <td className="py-3.5 px-3 whitespace-nowrap hidden sm:table-cell">
+                    <td className="py-2 px-2.5 whitespace-nowrap hidden sm:table-cell">
                       <button
                         type="button"
                         onClick={() => handleToggle(item)}
@@ -284,13 +284,13 @@ export function LinksTable({ initialLinks, canEdit = true }: LinksTableProps) {
                     </td>
 
                     {/* Thao tác */}
-                    <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                    <td className="py-2 px-3.5 text-right whitespace-nowrap">
                       {canEdit && (
-                        <div className="inline-flex items-center justify-end gap-1.5">
+                        <div className="inline-flex items-center justify-end gap-1">
                           <button
                             type="button"
                             onClick={() => handleEdit(item)}
-                            className="hidden sm:inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-blue-200/90 bg-blue-50 text-blue-700 hover:bg-blue-600 hover:text-white hover:border-blue-600 text-xs font-semibold shadow-2xs transition-colors cursor-pointer"
+                            className="hidden sm:inline-flex items-center gap-1 h-7 px-2.5 rounded-lg border border-blue-200/90 bg-blue-50 text-blue-700 hover:bg-blue-600 hover:text-white hover:border-blue-600 text-xs font-semibold transition-colors cursor-pointer"
                             title="Chỉnh sửa liên kết"
                           >
                             <Edit2 className="w-3.5 h-3.5" />

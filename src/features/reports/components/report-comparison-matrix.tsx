@@ -307,11 +307,11 @@ export function ReportComparisonMatrix({
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-border/60 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider bg-muted/40">
-                  <th className="py-2.5 px-4 sticky left-0 z-10 bg-muted/95 backdrop-blur-xs min-w-52 border-r border-border/60">
+                  <th className="py-2 px-3 sticky left-0 z-10 bg-muted/95 backdrop-blur-xs min-w-48 border-r border-border/60">
                     {groupMode === "label" ? "Nhãn hiển thị" : "Liên kết gốc"}
                   </th>
                   {pages.map((p) => (
-                    <th key={p.page_id} className="py-2.5 px-3.5 text-right min-w-36">
+                    <th key={p.page_id} className="py-2 px-3 text-right min-w-32">
                       <button
                         type="button"
                         onClick={() => handleSort(p.page_id)}
@@ -325,7 +325,7 @@ export function ReportComparisonMatrix({
                       </button>
                     </th>
                   ))}
-                  <th className="py-2.5 px-4 text-right min-w-24 border-l border-border/60 bg-muted/60">
+                  <th className="py-2 px-3 text-right min-w-20 border-l border-border/60 bg-muted/60">
                     <button
                       type="button"
                       onClick={() => handleSort("total")}
@@ -347,7 +347,7 @@ export function ReportComparisonMatrix({
 
                   return (
                     <tr key={row.key} className="hover:bg-muted/30 transition-colors">
-                      <td className="py-2.5 px-4 font-semibold text-foreground sticky left-0 z-10 bg-card border-r border-border/60">
+                      <td className="py-1.5 px-3 font-semibold text-foreground sticky left-0 z-10 bg-card border-r border-border/60">
                         <div className="truncate max-w-64" title={row.label}>
                           {row.label}
                         </div>
@@ -367,7 +367,7 @@ export function ReportComparisonMatrix({
                         return (
                           <td
                             key={p.page_id}
-                            className={`py-2.5 px-3.5 text-right font-mono tabular-nums ${
+                            className={`py-1.5 px-3 text-right font-mono tabular-nums ${
                               isBest
                                 ? "bg-blue-50/70 dark:bg-blue-950/30 text-blue-700 dark:text-blue-400 font-bold"
                                 : count > 0
@@ -380,7 +380,7 @@ export function ReportComparisonMatrix({
                         );
                       })}
 
-                      <td className="py-2.5 px-4 text-right font-mono tabular-nums font-bold text-foreground border-l border-border/60 bg-muted/20">
+                      <td className="py-1.5 px-3 text-right font-mono tabular-nums font-bold text-foreground border-l border-border/60 bg-muted/20">
                         {row.total.toLocaleString("vi-VN")}
                       </td>
                     </tr>

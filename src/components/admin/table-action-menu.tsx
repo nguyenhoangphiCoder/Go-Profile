@@ -84,7 +84,7 @@ export function TableActionMenu({
         ref={buttonRef}
         type="button"
         onClick={handleToggle}
-        className={`w-8 h-8 inline-flex items-center justify-center rounded-lg border transition-colors cursor-pointer ${
+        className={`w-7 h-7 inline-flex items-center justify-center rounded-lg border transition-colors cursor-pointer ${
           isOpen
             ? "border-blue-600 bg-blue-600 text-white shadow-xs ring-2 ring-blue-500/20"
             : "border-slate-200/90 bg-white text-slate-600 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
@@ -94,7 +94,7 @@ export function TableActionMenu({
         aria-haspopup="menu"
         aria-expanded={isOpen}
       >
-        <MoreHorizontal className="w-4 h-4" />
+        <MoreHorizontal className="w-3.5 h-3.5" />
       </button>
 
       {/* Menu chỉ mở sau khi người dùng bấm nút (luôn ở phía client), nên dùng document trực tiếp */}

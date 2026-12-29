@@ -229,13 +229,13 @@ export function PagesTable({ initialPages, archivedPages = [], canEdit = true }:
           <table className="w-full text-left text-[13px]">
             <thead>
               <tr className="border-b border-border/70 bg-muted/30 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                <th className="py-2.5 px-5">Trang &amp; Đường dẫn</th>
-                <th className="py-2.5 px-3 whitespace-nowrap hidden md:table-cell">Loại</th>
-                <th className="py-2.5 px-3 whitespace-nowrap hidden sm:table-cell">Trạng thái</th>
-                <th className="py-2.5 px-3 whitespace-nowrap hidden lg:table-cell">
+                <th className="py-2 px-3.5">Trang &amp; Đường dẫn</th>
+                <th className="py-2 px-2.5 whitespace-nowrap hidden md:table-cell">Loại</th>
+                <th className="py-2 px-2.5 whitespace-nowrap hidden sm:table-cell">Trạng thái</th>
+                <th className="py-2 px-2.5 whitespace-nowrap hidden lg:table-cell">
                   {isArchivedView ? "Ngày lưu trữ" : "Cập nhật"}
                 </th>
-                <th className="py-2.5 px-5 text-right whitespace-nowrap">Thao tác</th>
+                <th className="py-2 px-3.5 text-right whitespace-nowrap">Thao tác</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border/60">
@@ -259,7 +259,7 @@ export function PagesTable({ initialPages, archivedPages = [], canEdit = true }:
                 paginatedPages.map((page) => (
                   <tr key={page.id} className="group hover:bg-muted/30 transition-colors">
                     {/* 1. Trang & Slug */}
-                    <td className="py-3 px-5">
+                    <td className="py-2 px-3.5">
                       <div className="flex flex-col gap-0.5 min-w-0 max-w-[calc(100vw-9rem)] sm:max-w-md lg:max-w-lg">
                         {isArchivedView ? (
                           <span className="font-semibold text-foreground/80 truncate">
@@ -306,7 +306,7 @@ export function PagesTable({ initialPages, archivedPages = [], canEdit = true }:
                     </td>
 
                     {/* 2. Loại (căn thẳng hàng, không nhảy vị trí theo độ dài tiêu đề) */}
-                    <td className="py-3 px-3 whitespace-nowrap hidden md:table-cell">
+                    <td className="py-2 px-2.5 whitespace-nowrap hidden md:table-cell">
                       <span
                         className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium ${
                           page.pageKind === "landing"
@@ -324,7 +324,7 @@ export function PagesTable({ initialPages, archivedPages = [], canEdit = true }:
                     </td>
 
                     {/* 3. Trạng thái + Phiên bản gọn gàng */}
-                    <td className="py-3 px-3 whitespace-nowrap hidden sm:table-cell">
+                    <td className="py-2 px-2.5 whitespace-nowrap hidden sm:table-cell">
                       {isArchivedView ? (
                         <StatusBadge tone="neutral">Đã lưu trữ</StatusBadge>
                       ) : (
@@ -346,7 +346,7 @@ export function PagesTable({ initialPages, archivedPages = [], canEdit = true }:
                     </td>
 
                     {/* 4. Cập nhật / Ngày lưu trữ */}
-                    <td className="py-3 px-3 whitespace-nowrap text-xs text-muted-foreground hidden lg:table-cell tabular-nums">
+                    <td className="py-2 px-2.5 whitespace-nowrap text-xs text-muted-foreground hidden lg:table-cell tabular-nums">
                       <span>
                         {new Date(
                           isArchivedView && page.archivedAt ? page.archivedAt : page.updatedAt
@@ -360,7 +360,7 @@ export function PagesTable({ initialPages, archivedPages = [], canEdit = true }:
                     </td>
 
                     {/* 5. Thao tác nhanh (Sửa / Xem + Menu mở rộng hoặc Khôi phục) */}
-                    <td className="py-3 px-5 text-right whitespace-nowrap">
+                    <td className="py-2 px-3.5 text-right whitespace-nowrap">
                       {isArchivedView ? (
                         canEdit ? (
                           <div className="inline-flex items-center justify-end gap-1.5">
@@ -374,7 +374,7 @@ export function PagesTable({ initialPages, archivedPages = [], canEdit = true }:
                                   republish: false,
                                 })
                               }
-                              className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border border-blue-200/90 bg-blue-50 hover:bg-blue-600 hover:border-blue-600 text-xs font-semibold text-blue-700 hover:text-white transition-colors cursor-pointer disabled:opacity-50"
+                              className="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg border border-blue-200/90 bg-blue-50 hover:bg-blue-600 hover:border-blue-600 text-xs font-semibold text-blue-700 hover:text-white transition-colors cursor-pointer disabled:opacity-50"
                               title="Khôi phục về trạng thái Bản nháp"
                             >
                               <RotateCcw className="w-3.5 h-3.5" />
@@ -391,7 +391,7 @@ export function PagesTable({ initialPages, archivedPages = [], canEdit = true }:
                                     republish: true,
                                   })
                                 }
-                                className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-primary text-primary-foreground hover:bg-blue-700 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
+                                className="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg bg-primary text-primary-foreground hover:bg-blue-700 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
                                 title="Khôi phục và bật hiển thị công khai lại ngay"
                               >
                                 <Globe className="w-3.5 h-3.5" />
@@ -404,11 +404,11 @@ export function PagesTable({ initialPages, archivedPages = [], canEdit = true }:
                           <span className="text-xs text-muted-foreground">—</span>
                         )
                       ) : (
-                        <div className="inline-flex items-center justify-end gap-1.5">
+                        <div className="inline-flex items-center justify-end gap-1">
                           {canEdit && (
                             <Link
                               href={`/admin/pages/${page.id}`}
-                              className="hidden sm:inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-blue-200/90 bg-blue-50 text-blue-700 hover:bg-blue-600 hover:text-white hover:border-blue-600 text-xs font-semibold shadow-2xs transition-colors"
+                              className="hidden sm:inline-flex items-center gap-1 h-7 px-2.5 rounded-lg border border-blue-200/90 bg-blue-50 text-blue-700 hover:bg-blue-600 hover:text-white hover:border-blue-600 text-xs font-semibold transition-colors"
                               title="Chỉnh sửa nội dung"
                             >
                               <Edit3 className="w-3.5 h-3.5" />
@@ -421,7 +421,7 @@ export function PagesTable({ initialPages, archivedPages = [], canEdit = true }:
                               href={`/${page.primarySlug}`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="hidden sm:inline-flex items-center justify-center w-8 h-8 rounded-lg border border-sky-200/90 bg-sky-50/70 text-sky-700 hover:bg-sky-600 hover:text-white hover:border-sky-600 transition-colors"
+                              className="hidden sm:inline-flex items-center justify-center w-7 h-7 rounded-lg border border-sky-200/90 bg-sky-50/70 text-sky-700 hover:bg-sky-600 hover:text-white hover:border-sky-600 transition-colors"
                               title={`Mở /${page.primarySlug}`}
                               aria-label="Xem trang công khai"
                             >
@@ -429,7 +429,7 @@ export function PagesTable({ initialPages, archivedPages = [], canEdit = true }:
                             </a>
                           ) : (
                             <span
-                              className="hidden sm:inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200/70 bg-slate-50 text-slate-300 cursor-not-allowed"
+                              className="hidden sm:inline-flex items-center justify-center w-7 h-7 rounded-lg border border-slate-200/70 bg-slate-50 text-slate-300 cursor-not-allowed"
                               title="Trang chưa xuất bản"
                               aria-hidden="true"
                             >
