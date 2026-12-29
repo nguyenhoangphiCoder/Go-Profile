@@ -376,26 +376,23 @@ export function PageEditor({ initialData, isNew = false }: PageEditorProps) {
   // Chỉ thay đổi khi chọn từ bản xem trước → form khối đó tự mở rộng & nhảy đúng tab/field
   const [previewPick, setPreviewPick] = useState<PreviewFocusTarget | null>(null);
 
-  const handleSelectBlockFromPreview = useCallback(
-    (blockId: string, hint?: PreviewFocusHint) => {
-      setSelectedBlockId(blockId);
-      setExpandedBlockId(blockId);
-      setPreviewPick((prev) => ({
-        blockId,
-        section: hint?.section,
-        item: hint?.item,
-        field: hint?.field,
-        token: (prev?.token ?? 0) + 1,
-      }));
-      setActiveTab("blocks");
-      setMobileViewMode("edit");
-      // Chờ form & tab con render rồi cuộn mượt và focus đúng ô chỉnh sửa
-      window.setTimeout(() => {
-        focusEditorField(blockId, hint?.field);
-      }, 110);
-    },
-    []
-  );
+  const handleSelectBlockFromPreview = useCallback((blockId: string, hint?: PreviewFocusHint) => {
+    setSelectedBlockId(blockId);
+    setExpandedBlockId(blockId);
+    setPreviewPick((prev) => ({
+      blockId,
+      section: hint?.section,
+      item: hint?.item,
+      field: hint?.field,
+      token: (prev?.token ?? 0) + 1,
+    }));
+    setActiveTab("blocks");
+    setMobileViewMode("edit");
+    // Chờ form & tab con render rồi cuộn mượt và focus đúng ô chỉnh sửa
+    window.setTimeout(() => {
+      focusEditorField(blockId, hint?.field);
+    }, 110);
+  }, []);
 
   const handleSelectSiteSectionFromPreview = useCallback(
     (section: SitePreviewSection) => {
@@ -1679,27 +1676,27 @@ export function PageEditor({ initialData, isNew = false }: PageEditorProps) {
 
         {/* Right Panel: Live Studio Preview */}
         <div
-          className={`flex-1 bg-slate-100/70 dark:bg-slate-900/40 flex flex-col items-center justify-center p-2 sm:p-4 lg:p-6 overflow-hidden relative ${
+          className={`flex-1 bg-[#e6ecf4] flex flex-col items-center justify-center p-2 sm:p-4 lg:p-6 overflow-hidden relative ${
             mobileViewMode === "edit" ? "hidden lg:flex" : "flex"
           }`}
         >
-          {/* Subtle Grid Backdrop */}
+          {/* Subtle Studio Dot Grid Backdrop */}
           <div
-            className="absolute inset-0 pointer-events-none opacity-[0.04] bg-[radial-gradient(#000_1px,transparent_1px)] [background-size:16px_16px]"
+            className="absolute inset-0 pointer-events-none opacity-45 bg-[radial-gradient(#94a3b8_1px,transparent_1px)] [background-size:18px_18px]"
             aria-hidden="true"
           />
 
           {/* Current Theme Pill Info + Device/Zoom Controls */}
           <div className="absolute top-3 inset-x-4 hidden lg:flex items-center justify-between gap-2 z-20 pointer-events-none">
-            <div className="pointer-events-auto flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/85 backdrop-blur-md border border-border/60 text-[11px] text-muted-foreground shadow-2xs">
+            <div className="pointer-events-auto flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/95 backdrop-blur-md border border-slate-300/90 text-[11px] text-slate-600 shadow-xs">
               <span className="w-2 h-2 rounded-full bg-primary" />
               <span>
-                Mẫu: <strong className="text-foreground">{themeConfig.preset}</strong>
+                Mẫu: <strong className="text-slate-900">{themeConfig.preset}</strong>
               </span>
             </div>
 
             <div className="pointer-events-auto flex items-center gap-1.5">
-              <div className="flex items-center rounded-xl border border-border/70 p-0.5 bg-background/85 backdrop-blur-md shadow-2xs">
+              <div className="flex items-center rounded-xl border border-slate-300/90 p-0.5 bg-white/95 backdrop-blur-md shadow-xs">
                 <button
                   type="button"
                   onClick={() => setPreviewMode("mobile")}

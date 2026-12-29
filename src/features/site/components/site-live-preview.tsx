@@ -237,14 +237,14 @@ export const SiteLivePreview = memo(function SiteLivePreview({
             onPointerMove={onPointerMoveHandle}
             onPointerUp={onPointerUpHandle}
             onDoubleClick={() => setFrameWidth(defaultWidth)}
-            className={`absolute -left-7 top-1/2 -translate-y-1/2 z-40 flex items-center justify-center w-5 h-24 rounded-full border border-border/80 bg-background/95 hover:bg-primary hover:text-white text-muted-foreground shadow-xl cursor-ew-resize transition-all duration-150 touch-none select-none ${
+            className={`absolute -left-5 top-1/2 -translate-y-1/2 z-40 flex items-center justify-center w-3.5 h-14 rounded-full border border-slate-300 bg-white hover:border-blue-600 hover:bg-blue-600 hover:text-white text-slate-400 shadow-sm cursor-ew-resize transition-all duration-150 touch-none select-none ${
               isDragging === "left"
-                ? "bg-primary text-white scale-110 shadow-primary/30 ring-2 ring-primary/40"
-                : "opacity-70 group-hover:opacity-100"
+                ? "border-blue-600 bg-blue-600 text-white scale-110 ring-2 ring-blue-500/30"
+                : "opacity-75 group-hover:opacity-100"
             }`}
             title="Kéo sang ngang để thu nhỏ / phóng to (nhấp đúp để đặt lại)"
           >
-            <GripVertical className="w-3.5 h-3.5" />
+            <GripVertical className="w-3 h-3" />
           </div>
 
           {/* Scaled inner box */}
@@ -259,28 +259,34 @@ export const SiteLivePreview = memo(function SiteLivePreview({
             <div
               className={`w-full h-full flex flex-col overflow-hidden relative transition-all duration-75 ${
                 isPhoneView
-                  ? "rounded-[52px] border-[10px] border-slate-900 bg-slate-950 p-2.5 shadow-2xl ring-1 ring-white/10"
-                  : "rounded-3xl border-2 border-slate-700/25 bg-slate-900/10 p-2.5 shadow-2xl"
+                  ? "rounded-[44px] border-[8px] border-slate-800 bg-slate-800 shadow-[0_24px_60px_-12px_rgba(15,23,42,0.28)] ring-1 ring-slate-950/10"
+                  : "rounded-2xl border border-slate-300/90 bg-white shadow-[0_20px_50px_-12px_rgba(15,23,42,0.16)]"
               }`}
             >
               {/* Drag Width Badge */}
               {isDragging && (
-                <div className="absolute top-4 left-1/2 -translate-x-1/2 z-50 px-3 py-1 rounded-full bg-primary text-primary-foreground font-mono text-xs font-bold shadow-xl pointer-events-none">
+                <div className="absolute top-4 left-1/2 -translate-x-1/2 z-50 px-3 py-1 rounded-full bg-primary text-primary-foreground text-xs font-bold shadow-lg pointer-events-none tabular-nums">
                   {frameWidth} px
                 </div>
               )}
 
-              {/* Desktop / Tablet Browser Bar */}
+              {/* Desktop / Tablet Browser Bar (Crisp Light Studio Chrome) */}
               {!isPhoneView && (
-                <div className="flex items-center gap-2 px-3.5 py-2 bg-slate-800/90 rounded-t-2xl mb-1 text-[11px] text-slate-300 shrink-0">
-                  <div className="flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-red-500/80" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-amber-500/80" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/80" />
+                <div className="flex items-center gap-3 px-3.5 py-2 bg-slate-50 border-b border-slate-200/90 shrink-0">
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <span className="w-2.5 h-2.5 rounded-full bg-red-400/90" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-amber-400/90" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-400/90" />
                   </div>
-                  <div className="flex-1 bg-slate-950/60 rounded-md px-3 py-1 text-center font-mono text-[10px] text-slate-400 truncate">
-                    https://{resolveDisplayDomain()}/{previewUrlSlug} ({frameWidth}px)
+                  <div className="flex-1 flex items-center justify-center gap-2 bg-white border border-slate-200/90 rounded-lg px-3 py-1 text-[11px] text-slate-600 font-medium shadow-2xs min-w-0">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+                    <span className="truncate">
+                      https://{resolveDisplayDomain()}/{previewUrlSlug}
+                    </span>
                   </div>
+                  <span className="px-2 py-0.5 rounded-md bg-slate-200/80 text-slate-700 text-[10px] font-semibold tabular-nums shrink-0">
+                    {frameWidth}px
+                  </span>
                 </div>
               )}
 
@@ -289,7 +295,7 @@ export const SiteLivePreview = memo(function SiteLivePreview({
                 ref={scrollRef}
                 data-preview-scroll
                 className={`flex-1 w-full overflow-y-auto overscroll-contain bg-white text-[#111111] relative ${
-                  isPhoneView ? "rounded-[40px]" : "rounded-b-xl"
+                  isPhoneView ? "rounded-[36px]" : ""
                 }`}
               >
                 <LandingShell
@@ -312,14 +318,14 @@ export const SiteLivePreview = memo(function SiteLivePreview({
             onPointerMove={onPointerMoveHandle}
             onPointerUp={onPointerUpHandle}
             onDoubleClick={() => setFrameWidth(defaultWidth)}
-            className={`absolute -right-7 top-1/2 -translate-y-1/2 z-40 flex items-center justify-center w-5 h-24 rounded-full border border-border/80 bg-background/95 hover:bg-primary hover:text-white text-muted-foreground shadow-xl cursor-ew-resize transition-all duration-150 touch-none select-none ${
+            className={`absolute -right-5 top-1/2 -translate-y-1/2 z-40 flex items-center justify-center w-3.5 h-14 rounded-full border border-slate-300 bg-white hover:border-blue-600 hover:bg-blue-600 hover:text-white text-slate-400 shadow-sm cursor-ew-resize transition-all duration-150 touch-none select-none ${
               isDragging === "right"
-                ? "bg-primary text-white scale-110 shadow-primary/30 ring-2 ring-primary/40"
-                : "opacity-70 group-hover:opacity-100"
+                ? "border-blue-600 bg-blue-600 text-white scale-110 ring-2 ring-blue-500/30"
+                : "opacity-75 group-hover:opacity-100"
             }`}
             title="Kéo sang ngang để thu nhỏ / phóng to (nhấp đúp để đặt lại)"
           >
-            <GripVertical className="w-3.5 h-3.5" />
+            <GripVertical className="w-3 h-3" />
           </div>
         </div>
       </div>

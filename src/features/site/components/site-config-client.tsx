@@ -2061,23 +2061,28 @@ export function SiteConfigClient({ initialData }: SiteConfigClientProps) {
 
         {/* RIGHT PANEL: FULL-HEIGHT PREVIEW STAGE (giống hệt Page Editor) */}
         <div
-          className={`flex-1 flex-col bg-slate-100/70 dark:bg-slate-900/60 overflow-hidden relative ${
+          className={`flex-1 flex-col bg-[#e6ecf4] overflow-hidden relative ${
             mobileView === "preview" ? "flex" : "hidden lg:flex"
           }`}
         >
+          {/* Subtle Studio Dot Grid Backdrop */}
+          <div
+            className="absolute inset-0 pointer-events-none opacity-45 bg-[radial-gradient(#94a3b8_1px,transparent_1px)] [background-size:18px_18px]"
+            aria-hidden="true"
+          />
+
           {/* Floating Preview Header Controls (Desktop lg+) */}
           <div className="hidden lg:flex items-center justify-between px-4 py-2.5 absolute top-0 left-0 right-0 z-20 pointer-events-none gap-2">
             {/* Left Info & Quick Scroll */}
             <div className="pointer-events-auto flex items-center gap-1.5">
-              <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/90 backdrop-blur-md border border-border/60 text-[11px] text-muted-foreground shadow-2xs">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/95 backdrop-blur-md border border-slate-300/90 text-[11px] text-slate-600 shadow-xs">
+                <span className="w-2 h-2 rounded-full bg-emerald-500" />
                 <span>
-                  Bộ Menu:{" "}
-                  <strong className="text-foreground">{initialData.activeShellName}</strong>
+                  Bộ Menu: <strong className="text-slate-900">{initialData.activeShellName}</strong>
                 </span>
               </div>
 
-              <div className="flex items-center rounded-xl border border-border/70 p-0.5 bg-background/90 backdrop-blur-md shadow-2xs text-[11px]">
+              <div className="flex items-center rounded-xl border border-slate-300/90 p-0.5 bg-white/95 backdrop-blur-md shadow-xs text-[11px]">
                 <button
                   type="button"
                   onClick={() =>
