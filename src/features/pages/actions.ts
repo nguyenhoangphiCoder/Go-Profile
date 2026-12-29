@@ -47,26 +47,6 @@ interface SourceSlugRow {
   is_current: boolean;
 }
 
-interface SourceRevisionRow {
-  id: string;
-  revision_no: number;
-  title: string;
-  description: string | null;
-  theme: Json;
-  seo: Json;
-  state: string;
-}
-
-interface PlacementLinkJoin {
-  page_link_id: string;
-  position: number;
-  label_override: string | null;
-  media_override_id: string | null;
-  page_links: {
-    link_id: string;
-  } | null;
-}
-
 export async function createPageAction(input: CreatePageInput) {
   const parsed = createPageSchema.safeParse(input);
   if (!parsed.success) {
@@ -184,20 +164,6 @@ export async function renameSlugAction(
     success: true,
     newSlug: res?.new_slug,
   };
-}
-
-/**
- * Đồng bộ bảng revision_media_assets cho một revision (RPC sync_revision_media_assets).
- * Lỗi không chặn việc lưu nháp (ví dụ khi chưa chạy migration 20261116000003), chỉ ghi log.
- */
-async function syncRevisionMedia(
-  privileged: ReturnType<typeof createSupabaseAdminClient>,
-  revisionId: string
-) {
-  const { error } = await privileged.rpc("sync_revision_media_assets", {
-    p_revision_id: revisionId,
-  });
-  if (error) console.error("Không ghi được danh sách ảnh của bản nháp:", error.message);
 }
 
 export async function saveDraftAction(
@@ -504,20 +470,13 @@ export async function duplicatePageAction(sourcePageId: string) {
   const supabase = await createSupabaseServerClient();
   const privileged = createSupabaseAdminClient();
 
-  // 1. Lấy thông tin trang nguồn
+  // 1. Lấy thông tin trang nguồn để xác định tên & slug bản sao
   const { data: sourcePage, error: pErr } = await supabase
     .from("pages")
-    .select(
-      `
-      internal_name,
-      page_kind,
-      published_revision_id,
-      page_slugs(slug, is_current),
-      page_revisions!page_revisions_page_id_fkey(id, revision_no, title, description, theme, seo, state)
-    `
-    )
+    .select("internal_name, page_kind, page_slugs(slug, is_current)")
     .eq("id", sourcePageId)
     .eq("workspace_id", ctx.workspace.id)
+    .is("archived_at", null)
     .single();
 
   if (pErr || !sourcePage) {
@@ -552,115 +511,25 @@ export async function duplicatePageAction(sourcePageId: string) {
         : `${primarySlug}-copy-${Date.now().toString(36)}`;
   }
 
-  // Chọn revision nguồn: ưu tiên bản nháp mới nhất -> bản đang xuất bản -> revision_no lớn nhất
-  const revs = [...((sourcePage.page_revisions || []) as unknown as SourceRevisionRow[])].sort(
-    (a, b) => Number(b.revision_no) - Number(a.revision_no)
-  );
-  const sourceRev =
-    revs.find((r) => r.state === "draft") ||
-    (sourcePage.published_revision_id
-      ? revs.find((r) => r.id === sourcePage.published_revision_id)
-      : undefined) ||
-    revs[0];
-  const newTitle = sourceRev?.title || newInternalName;
-
-  // 2. Gọi RPC create_page (giữ nguyên page_kind của trang nguồn)
-  const { data: createData, error: createErr } = await supabase.rpc("create_page", {
+  // 2. Nhân bản toàn bộ trang, khối, placements & đồng bộ media trong 1 transaction PostgreSQL nguyên tử
+  const { data: dupData, error: dupErr } = await privileged.rpc("duplicate_page_atomic", {
     p_workspace_id: ctx.workspace.id,
-    p_internal_name: newInternalName,
-    p_slug: candidateSlug,
-    p_title: newTitle,
-    p_page_kind: sourcePage.page_kind === "landing" ? "landing" : "profile",
+    p_source_page_id: sourcePageId,
+    p_new_internal_name: newInternalName,
+    p_new_slug: candidateSlug,
+    p_created_by: ctx.user.userId,
   });
 
-  if (createErr || !createData) {
-    return { success: false, error: "Không thể khởi tạo bản sao trang" };
+  if (dupErr || !dupData) {
+    console.error("Lỗi nhân bản trang (atomic RPC):", dupErr);
+    return {
+      success: false,
+      error: toSafeDbErrorMessage(dupErr, "Không thể khởi tạo bản sao trang"),
+    };
   }
 
-  const createdResult = createData as unknown as CreatePageResult;
+  const createdResult = dupData as unknown as CreatePageResult;
   const newPageId = createdResult.page_id!;
-  const newDraftId = createdResult.revision_id!;
-
-  // 3. Nếu trang nguồn có revision, sao chép theme, seo, blocks
-  if (sourceRev) {
-    await privileged
-      .from("page_revisions")
-      .update({
-        theme: sourceRev.theme,
-        seo: sourceRev.seo,
-        description: sourceRev.description,
-      })
-      .eq("id", newDraftId);
-
-    // Lấy blocks của revision nguồn
-    const { data: sourceBlocks } = await privileged
-      .from("page_blocks")
-      .select("id, type, position, is_visible, payload")
-      .eq("revision_id", sourceRev.id);
-
-    if (sourceBlocks && sourceBlocks.length > 0) {
-      // Xóa block mặc định của RPC
-      await privileged.from("page_blocks").delete().eq("revision_id", newDraftId);
-
-      for (const sb of sourceBlocks) {
-        const { data: newBlock } = await privileged
-          .from("page_blocks")
-          .insert({
-            page_id: newPageId,
-            revision_id: newDraftId,
-            type: sb.type,
-            position: sb.position,
-            is_visible: sb.is_visible,
-            payload: sb.payload,
-          })
-          .select("id")
-          .single();
-
-        // Sao chép placements nếu có
-        if (newBlock) {
-          const { data: sourcePlacements } = await privileged
-            .from("revision_link_placements")
-            .select(
-              "page_link_id, position, label_override, media_override_id, page_links(link_id)"
-            )
-            .eq("revision_id", sourceRev.id)
-            .eq("block_id", sb.id);
-
-          const placementsTyped = (sourcePlacements || []) as unknown as PlacementLinkJoin[];
-
-          for (const sp of placementsTyped) {
-            const linkId = sp.page_links?.link_id;
-            if (!linkId) continue;
-
-            // Tạo page_link cho trang mới
-            const { data: newPlk } = await privileged
-              .from("page_links")
-              .insert({
-                page_id: newPageId,
-                link_id: linkId,
-              })
-              .select("id")
-              .single();
-
-            if (newPlk) {
-              await privileged.from("revision_link_placements").insert({
-                page_id: newPageId,
-                revision_id: newDraftId,
-                block_id: newBlock.id,
-                page_link_id: newPlk.id,
-                position: sp.position,
-                label_override: sp.label_override,
-                media_override_id: sp.media_override_id,
-              });
-            }
-          }
-        }
-      }
-    }
-  }
-
-  // Bản sao dùng lại ảnh của trang nguồn: ghi nhận để kho media không cho xoá nhầm
-  await syncRevisionMedia(privileged, newDraftId);
 
   revalidatePath("/admin/pages");
   return {
@@ -856,7 +725,7 @@ export async function listPageRevisionsAction(
   return { success: true, revisions };
 }
 
-/** Khôi phục nội dung từ 1 phiên bản sealed cũ vào bản nháp (draft) hiện tại. */
+/** Khôi phục nội dung từ 1 phiên bản sealed cũ vào bản nháp (draft) hiện tại trong 1 transaction nguyên tử. */
 export async function restoreRevisionToDraftAction(
   pageId: string,
   sourceRevisionId: string
@@ -872,118 +741,24 @@ export async function restoreRevisionToDraftAction(
   if (!ctx) return { success: false, error: FORBIDDEN_ERROR };
 
   const privileged = createSupabaseAdminClient();
+  const { error } = await privileged.rpc("restore_revision_to_draft_atomic", {
+    p_workspace_id: ctx.workspace.id,
+    p_page_id: pageId,
+    p_source_revision_id: sourceRevisionId,
+    p_actor_id: ctx.user.userId,
+  });
 
-  const { data: pageRow } = await privileged
-    .from("pages")
-    .select("id")
-    .eq("id", pageId)
-    .eq("workspace_id", ctx.workspace.id)
-    .maybeSingle();
-  if (!pageRow) return { success: false, error: "Không tìm thấy trang" };
-
-  const { data: sourceRev } = await privileged
-    .from("page_revisions")
-    .select("id, title, description, theme, seo")
-    .eq("id", sourceRevisionId)
-    .eq("page_id", pageId)
-    .eq("state", "sealed")
-    .maybeSingle();
-  if (!sourceRev) return { success: false, error: "Không tìm thấy phiên bản nguồn" };
-
-  // Tìm bản draft hiện tại của trang
-  const { data: draftRev } = await privileged
-    .from("page_revisions")
-    .select("id")
-    .eq("page_id", pageId)
-    .eq("state", "draft")
-    .maybeSingle();
-
-  let targetDraftId = draftRev?.id ?? null;
-  if (!targetDraftId) {
-    const { data: latest } = await privileged
-      .from("page_revisions")
-      .select("revision_no")
-      .eq("page_id", pageId)
-      .order("revision_no", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    const { data: createdDraft, error: cErr } = await privileged
-      .from("page_revisions")
-      .insert({
-        page_id: pageId,
-        revision_no: (latest?.revision_no ?? 0) + 1,
-        state: "draft",
-        title: sourceRev.title,
-        description: sourceRev.description,
-        theme: sourceRev.theme,
-        seo: sourceRev.seo,
-      })
-      .select("id")
-      .single();
-    if (cErr || !createdDraft) {
-      return { success: false, error: "Không thể tạo bản nháp để khôi phục" };
-    }
-    targetDraftId = createdDraft.id;
-  } else {
-    await privileged
-      .from("page_revisions")
-      .update({
-        title: sourceRev.title,
-        description: sourceRev.description,
-        theme: sourceRev.theme,
-        seo: sourceRev.seo,
-      })
-      .eq("id", targetDraftId);
+  if (error) {
+    console.error("Lỗi khôi phục phiên bản về bản nháp (atomic RPC):", error);
+    return {
+      success: false,
+      error: toSafeDbErrorMessage(
+        error,
+        "Không thể khôi phục phiên bản. Nội dung bản nháp cũ vẫn được giữ nguyên."
+      ),
+    };
   }
 
-  // Xóa placements & blocks cũ của draft, nạp lại từ sourceRev
-  await privileged.from("revision_link_placements").delete().eq("revision_id", targetDraftId);
-  await privileged.from("page_blocks").delete().eq("revision_id", targetDraftId);
-
-  const { data: sourceBlocks } = await privileged
-    .from("page_blocks")
-    .select("id, type, position, is_visible, payload")
-    .eq("revision_id", sourceRev.id)
-    .order("position", { ascending: true });
-
-  for (const sb of sourceBlocks || []) {
-    const { data: newBlock } = await privileged
-      .from("page_blocks")
-      .insert({
-        page_id: pageId,
-        revision_id: targetDraftId,
-        type: sb.type,
-        position: sb.position,
-        is_visible: sb.is_visible,
-        payload: sb.payload,
-      })
-      .select("id")
-      .single();
-
-    if (newBlock) {
-      const { data: placements } = await privileged
-        .from("revision_link_placements")
-        .select("page_link_id, position, label_override, media_override_id")
-        .eq("revision_id", sourceRev.id)
-        .eq("block_id", sb.id);
-
-      if (placements && placements.length > 0) {
-        await privileged.from("revision_link_placements").insert(
-          placements.map((pl) => ({
-            page_id: pageId,
-            revision_id: targetDraftId,
-            block_id: newBlock.id,
-            page_link_id: pl.page_link_id,
-            position: pl.position,
-            label_override: pl.label_override,
-            media_override_id: pl.media_override_id,
-          }))
-        );
-      }
-    }
-  }
-
-  await syncRevisionMedia(privileged, targetDraftId);
   revalidatePath(`/admin/pages/${pageId}`);
   return { success: true };
 }

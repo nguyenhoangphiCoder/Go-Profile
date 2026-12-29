@@ -1284,6 +1284,34 @@ export type Database = {
         };
         Returns: Json;
       };
+      restore_revision_to_draft_atomic: {
+        Args: {
+          p_workspace_id: string;
+          p_page_id: string;
+          p_source_revision_id: string;
+          p_actor_id?: string | null;
+        };
+        Returns: Json;
+      };
+      duplicate_page_atomic: {
+        Args: {
+          p_workspace_id: string;
+          p_source_page_id: string;
+          p_new_internal_name: string;
+          p_new_slug: string;
+          p_created_by?: string | null;
+        };
+        Returns: Json;
+      };
+      get_leads_report_summary: {
+        Args: {
+          p_workspace_id: string;
+          p_from: string;
+          p_to: string;
+          p_page_id?: string | null;
+        };
+        Returns: Json;
+      };
       reorder_site_nav_items_atomic: {
         Args: {
           p_workspace_id: string;

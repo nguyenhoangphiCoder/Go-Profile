@@ -102,6 +102,39 @@ export async function getLeadsReportSummary(params: {
   const { workspace } = await requireWorkspace();
   const supabase = await createSupabaseServerClient();
 
+  const empty: LeadsReportSummary = {
+    total: 0,
+    byStatus: { new: 0, contacted: 0, converted: 0, spam: 0 },
+    conversionRatePct: 0,
+    byPage: [],
+    byForm: [],
+  };
+
+  // Ưu tiên tổng hợp bằng SQL RPC GROUP BY (không bị cắt dữ liệu tại trần 1.000 dòng của PostgREST)
+  const { data: rpcData, error: rpcError } = await supabase.rpc("get_leads_report_summary", {
+    p_workspace_id: workspace.id,
+    p_from: params.from,
+    p_to: params.to,
+    p_page_id: params.pageId || null,
+  });
+
+  if (!rpcError && rpcData && typeof rpcData === "object") {
+    const raw = rpcData as Partial<LeadsReportSummary>;
+    return {
+      total: Number(raw.total ?? 0),
+      byStatus: {
+        new: Number(raw.byStatus?.new ?? 0),
+        contacted: Number(raw.byStatus?.contacted ?? 0),
+        converted: Number(raw.byStatus?.converted ?? 0),
+        spam: Number(raw.byStatus?.spam ?? 0),
+      },
+      conversionRatePct: Number(raw.conversionRatePct ?? 0),
+      byPage: Array.isArray(raw.byPage) ? raw.byPage : [],
+      byForm: Array.isArray(raw.byForm) ? raw.byForm : [],
+    };
+  }
+
+  // Fallback tương thích ngược nếu chưa áp dụng migration 20261229000004
   let query = supabase
     .from("leads")
     .select("status, form_name, page_id, pages(internal_name, page_slugs(slug, is_current))")
@@ -114,13 +147,6 @@ export async function getLeadsReportSummary(params: {
   }
 
   const { data, error } = await query;
-  const empty: LeadsReportSummary = {
-    total: 0,
-    byStatus: { new: 0, contacted: 0, converted: 0, spam: 0 },
-    conversionRatePct: 0,
-    byPage: [],
-    byForm: [],
-  };
   if (error || !data) return empty;
 
   const byStatus = { new: 0, contacted: 0, converted: 0, spam: 0 };

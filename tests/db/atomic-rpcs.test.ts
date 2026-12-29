@@ -241,4 +241,119 @@ describe("Atomic RPCs (Giai đoạn 3)", () => {
     ).rows;
     expect(adminRows).toHaveLength(1);
   });
+
+  it("Hướng A: duplicate_page_atomic & restore_revision_to_draft_atomic sao chép/khôi phục nguyên tử toàn bộ blocks và placements", async () => {
+    // 1. Nhân bản trang `pageId` (đang có 2 blocks & 1 placement từ test đầu)
+    const dupRes = (
+      await db.query<{
+        r: { success: boolean; page_id: string; revision_id: string; slug: string };
+      }>(
+        "SELECT public.duplicate_page_atomic($1, $2, 'Trang Atomic (Bản sao)', 'trang-atomic-copy', $3) AS r",
+        [GO_CAFE, pageId, adminId]
+      )
+    ).rows[0].r;
+
+    expect(dupRes.success).toBe(true);
+    expect(dupRes.slug).toBe("trang-atomic-copy");
+
+    const dupBlocks = (
+      await db.query<{ type: string; payload: { displayName?: string } }>(
+        "SELECT type, payload FROM public.page_blocks WHERE revision_id = $1 ORDER BY position ASC",
+        [dupRes.revision_id]
+      )
+    ).rows;
+    expect(dupBlocks).toHaveLength(2);
+    expect(dupBlocks[0].payload.displayName).toBe("Bản gốc an toàn");
+
+    const dupPlacements = (
+      await db.query<{ label_override: string | null }>(
+        "SELECT label_override FROM public.revision_link_placements WHERE revision_id = $1",
+        [dupRes.revision_id]
+      )
+    ).rows;
+    expect(dupPlacements).toHaveLength(1);
+    expect(dupPlacements[0].label_override).toBe("Xem Menu");
+
+    // 2. Xuất bản trang `pageId` (niêm phong draft -> sealed)
+    const revRow = (
+      await db.query<{ lock_version: number }>(
+        "SELECT lock_version FROM public.page_revisions WHERE id = $1",
+        [draftId]
+      )
+    ).rows[0];
+    const pageRow = (
+      await db.query<{ lock_version: number }>(
+        "SELECT lock_version FROM public.pages WHERE id = $1",
+        [pageId]
+      )
+    ).rows[0];
+
+    await asUser(db, adminId, (tx) =>
+      tx.query("SELECT public.publish_page($1, $2, $3, $4)", [
+        pageId,
+        draftId,
+        pageRow.lock_version,
+        revRow.lock_version,
+      ])
+    );
+
+    // 3. Khôi phục từ bản sealed (`draftId`) vào bản draft mới bằng restore_revision_to_draft_atomic
+    const restoreRes = (
+      await db.query<{ r: { success: boolean; draft_id: string; blocks_count: number } }>(
+        "SELECT public.restore_revision_to_draft_atomic($1, $2, $3, $4) AS r",
+        [GO_CAFE, pageId, draftId, adminId]
+      )
+    ).rows[0].r;
+
+    expect(restoreRes.success).toBe(true);
+    expect(restoreRes.blocks_count).toBe(2);
+    expect(restoreRes.draft_id).not.toBe(draftId);
+
+    const restoredBlocks = (
+      await db.query<{ type: string; payload: { displayName?: string } }>(
+        "SELECT type, payload FROM public.page_blocks WHERE revision_id = $1 ORDER BY position ASC",
+        [restoreRes.draft_id]
+      )
+    ).rows;
+    expect(restoredBlocks).toHaveLength(2);
+    expect(restoredBlocks[0].payload.displayName).toBe("Bản gốc an toàn");
+  });
+
+  it("Hướng A: get_leads_report_summary tổng hợp bằng SQL GROUP BY chuẩn xác và cô lập workspace", async () => {
+    await db.query(
+      `INSERT INTO public.leads (workspace_id, page_id, form_name, full_name, phone, status)
+       VALUES
+         ($1, $2, 'Nhượng quyền', 'Khách 1', '0901000001', 'new'),
+         ($1, $2, 'Nhượng quyền', 'Khách 2', '0901000002', 'converted'),
+         ($1, $2, 'Liên hệ', 'Khách 3', '0901000003', 'spam'),
+         ($3, NULL, 'Form Khác', 'Khách Other', '0909999999', 'converted')`,
+      [GO_CAFE, pageId, otherWsId]
+    );
+
+    const from = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+    const to = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+
+    const summary = (
+      await asUser(db, adminId, (tx) =>
+        tx.query<{
+          r: {
+            total: number;
+            byStatus: { new: number; contacted: number; converted: number; spam: number };
+            conversionRatePct: number;
+            byForm: { formName: string; total: number; converted: number }[];
+          };
+        }>("SELECT public.get_leads_report_summary($1, $2::timestamptz, $3::timestamptz) AS r", [
+          GO_CAFE,
+          from,
+          to,
+        ])
+      )
+    ).rows[0].r;
+
+    expect(summary.total).toBe(3);
+    expect(summary.byStatus).toEqual({ new: 1, contacted: 0, converted: 1, spam: 1 });
+    // 1 converted / (3 total - 1 spam) = 50%
+    expect(summary.conversionRatePct).toBe(50);
+    expect(summary.byForm[0]).toEqual({ formName: "Nhượng quyền", total: 2, converted: 1 });
+  });
 });
