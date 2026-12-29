@@ -374,10 +374,10 @@ export function PagesTable({ initialPages, archivedPages = [], canEdit = true }:
                                   republish: false,
                                 })
                               }
-                              className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border border-border bg-background hover:bg-muted text-xs font-medium text-foreground transition-colors cursor-pointer disabled:opacity-50"
+                              className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border border-blue-200/90 bg-blue-50 hover:bg-blue-600 hover:border-blue-600 text-xs font-semibold text-blue-700 hover:text-white transition-colors cursor-pointer disabled:opacity-50"
                               title="Khôi phục về trạng thái Bản nháp"
                             >
-                              <RotateCcw className="w-3.5 h-3.5 text-muted-foreground" />
+                              <RotateCcw className="w-3.5 h-3.5" />
                               <span>Khôi phục</span>
                             </button>
                             {page.publishedRevisionNo !== null && (
@@ -404,29 +404,37 @@ export function PagesTable({ initialPages, archivedPages = [], canEdit = true }:
                           <span className="text-xs text-muted-foreground">—</span>
                         )
                       ) : (
-                        <div className="inline-flex items-center justify-end gap-1">
+                        <div className="inline-flex items-center justify-end gap-1.5">
                           {canEdit && (
                             <Link
                               href={`/admin/pages/${page.id}`}
-                              className="hidden sm:inline-flex items-center gap-1 h-8 px-2.5 rounded-lg border border-border bg-background hover:bg-muted text-xs font-medium text-foreground transition-colors"
+                              className="hidden sm:inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-blue-200/90 bg-blue-50 text-blue-700 hover:bg-blue-600 hover:text-white hover:border-blue-600 text-xs font-semibold shadow-2xs transition-colors"
                               title="Chỉnh sửa nội dung"
                             >
-                              <Edit3 className="w-3.5 h-3.5 text-muted-foreground" />
+                              <Edit3 className="w-3.5 h-3.5" />
                               <span>Sửa</span>
                             </Link>
                           )}
 
-                          {page.status === "published" && (
+                          {page.status === "published" ? (
                             <a
                               href={`/${page.primarySlug}`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="hidden sm:inline-flex items-center justify-center w-8 h-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                              className="hidden sm:inline-flex items-center justify-center w-8 h-8 rounded-lg border border-sky-200/90 bg-sky-50/70 text-sky-700 hover:bg-sky-600 hover:text-white hover:border-sky-600 transition-colors"
                               title={`Mở /${page.primarySlug}`}
                               aria-label="Xem trang công khai"
                             >
                               <ExternalLink className="w-3.5 h-3.5" />
                             </a>
+                          ) : (
+                            <span
+                              className="hidden sm:inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200/70 bg-slate-50 text-slate-300 cursor-not-allowed"
+                              title="Trang chưa xuất bản"
+                              aria-hidden="true"
+                            >
+                              <ExternalLink className="w-3.5 h-3.5" />
+                            </span>
                           )}
 
                           {canEdit && (

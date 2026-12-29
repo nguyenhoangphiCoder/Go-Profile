@@ -84,10 +84,10 @@ export function TableActionMenu({
         ref={buttonRef}
         type="button"
         onClick={handleToggle}
-        className={`w-9 h-9 inline-flex items-center justify-center rounded-xl border transition-all cursor-pointer ${
+        className={`w-8 h-8 inline-flex items-center justify-center rounded-lg border transition-colors cursor-pointer ${
           isOpen
-            ? "border-primary bg-primary/10 text-primary shadow-xs ring-2 ring-primary/20"
-            : "border-border hover:bg-muted text-muted-foreground hover:text-foreground"
+            ? "border-blue-600 bg-blue-600 text-white shadow-xs ring-2 ring-blue-500/20"
+            : "border-slate-200/90 bg-white text-slate-600 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
         } ${buttonClassName}`}
         title="Tùy chọn thao tác"
         aria-label={title || "Tùy chọn thao tác"}

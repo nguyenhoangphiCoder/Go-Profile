@@ -526,7 +526,7 @@ export function LeadsClient({ initialLeads, canEdit }: LeadsClientProps) {
                           type="button"
                           onClick={() => setDeleteTarget(lead)}
                           aria-label={`Xóa ${lead.fullName}`}
-                          className="p-1.5 rounded-lg text-muted-foreground hover:text-red-600 hover:bg-red-500/10 transition-colors cursor-pointer"
+                          className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-red-200/90 bg-red-50/70 text-red-600 hover:bg-red-600 hover:text-white hover:border-red-600 transition-colors cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>

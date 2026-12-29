@@ -418,7 +418,7 @@ export function BranchesClient({ initialBranches, canEdit }: BranchesClientProps
                             href={b.mapsUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted"
+                            className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-sky-200/90 bg-sky-50/70 text-sky-700 hover:bg-sky-600 hover:text-white hover:border-sky-600 transition-colors"
                             title="Mở Google Maps"
                           >
                             <ExternalLink className="w-3.5 h-3.5" />
@@ -429,7 +429,11 @@ export function BranchesClient({ initialBranches, canEdit }: BranchesClientProps
                             <button
                               type="button"
                               onClick={() => handleToggleActive(b)}
-                              className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
+                              className={`inline-flex items-center justify-center w-8 h-8 rounded-lg border transition-colors cursor-pointer ${
+                                b.isActive
+                                  ? "border-amber-200/90 bg-amber-50/70 text-amber-700 hover:bg-amber-500 hover:text-white hover:border-amber-500"
+                                  : "border-emerald-200/90 bg-emerald-50/70 text-emerald-700 hover:bg-emerald-600 hover:text-white hover:border-emerald-600"
+                              }`}
                               title={b.isActive ? "Tạm ẩn trên bản đồ" : "Hiện lại trên bản đồ"}
                             >
                               {b.isActive ? (
@@ -441,7 +445,7 @@ export function BranchesClient({ initialBranches, canEdit }: BranchesClientProps
                             <button
                               type="button"
                               onClick={() => openEdit(b)}
-                              className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
+                              className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-blue-200/90 bg-blue-50 text-blue-700 hover:bg-blue-600 hover:text-white hover:border-blue-600 transition-colors cursor-pointer"
                               title="Chỉnh sửa"
                             >
                               <Pencil className="w-3.5 h-3.5" />
@@ -449,7 +453,7 @@ export function BranchesClient({ initialBranches, canEdit }: BranchesClientProps
                             <button
                               type="button"
                               onClick={() => setDeleteTarget(b)}
-                              className="p-1.5 rounded-lg text-muted-foreground hover:text-red-600 hover:bg-red-500/10 cursor-pointer"
+                              className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-red-200/90 bg-red-50/70 text-red-600 hover:bg-red-600 hover:text-white hover:border-red-600 transition-colors cursor-pointer"
                               title="Xóa"
                             >
                               <Trash2 className="w-3.5 h-3.5" />

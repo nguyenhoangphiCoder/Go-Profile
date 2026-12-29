@@ -286,62 +286,73 @@ export function LinksTable({ initialLinks, canEdit = true }: LinksTableProps) {
                     {/* Thao tác */}
                     <td className="py-3.5 px-4 text-right whitespace-nowrap">
                       {canEdit && (
-                        <TableActionMenu title="Thao tác liên kết" widthClass="w-48">
-                          {(close) => (
-                            <>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  close();
-                                  handleEdit(item);
-                                }}
-                                className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-muted font-medium text-foreground transition-colors cursor-pointer text-left"
-                              >
-                                <Edit2 className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-                                <span>Chỉnh sửa</span>
-                              </button>
+                        <div className="inline-flex items-center justify-end gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => handleEdit(item)}
+                            className="hidden sm:inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-blue-200/90 bg-blue-50 text-blue-700 hover:bg-blue-600 hover:text-white hover:border-blue-600 text-xs font-semibold shadow-2xs transition-colors cursor-pointer"
+                            title="Chỉnh sửa liên kết"
+                          >
+                            <Edit2 className="w-3.5 h-3.5" />
+                            <span>Sửa</span>
+                          </button>
+                          <TableActionMenu title="Thao tác liên kết" widthClass="w-48">
+                            {(close) => (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    close();
+                                    handleEdit(item);
+                                  }}
+                                  className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-muted font-medium text-foreground transition-colors cursor-pointer text-left"
+                                >
+                                  <Edit2 className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                                  <span>Chỉnh sửa</span>
+                                </button>
 
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  close();
-                                  handleToggle(item);
-                                }}
-                                className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-muted font-medium text-foreground transition-colors cursor-pointer text-left"
-                              >
-                                <Power
-                                  className={`w-3.5 h-3.5 shrink-0 ${item.isActive ? "text-amber-500" : "text-emerald-500"}`}
-                                />
-                                <span>{item.isActive ? "Tắt hoạt động" : "Bật hoạt động"}</span>
-                              </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    close();
+                                    handleToggle(item);
+                                  }}
+                                  className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-muted font-medium text-foreground transition-colors cursor-pointer text-left"
+                                >
+                                  <Power
+                                    className={`w-3.5 h-3.5 shrink-0 ${item.isActive ? "text-amber-500" : "text-emerald-500"}`}
+                                  />
+                                  <span>{item.isActive ? "Tắt hoạt động" : "Bật hoạt động"}</span>
+                                </button>
 
-                              <a
-                                href={item.targetUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                onClick={close}
-                                className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-muted font-medium text-foreground transition-colors cursor-pointer"
-                              >
-                                <ExternalLink className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-                                <span>Mở liên kết</span>
-                              </a>
+                                <a
+                                  href={item.targetUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  onClick={close}
+                                  className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-muted font-medium text-foreground transition-colors cursor-pointer"
+                                >
+                                  <ExternalLink className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                                  <span>Mở liên kết</span>
+                                </a>
 
-                              <div className="my-1 border-t border-border/60" />
+                                <div className="my-1 border-t border-border/60" />
 
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  close();
-                                  setLinkToArchive(item);
-                                }}
-                                className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-red-500/10 text-red-600 dark:text-red-400 font-medium transition-colors cursor-pointer text-left"
-                              >
-                                <Trash2 className="w-3.5 h-3.5 shrink-0" />
-                                <span>Lưu trữ (Xóa)</span>
-                              </button>
-                            </>
-                          )}
-                        </TableActionMenu>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    close();
+                                    setLinkToArchive(item);
+                                  }}
+                                  className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-red-500/10 text-red-600 font-medium transition-colors cursor-pointer text-left"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5 shrink-0" />
+                                  <span>Lưu trữ (Xóa)</span>
+                                </button>
+                              </>
+                            )}
+                          </TableActionMenu>
+                        </div>
                       )}
                     </td>
                   </tr>
