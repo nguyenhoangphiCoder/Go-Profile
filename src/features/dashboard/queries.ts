@@ -10,19 +10,25 @@ export interface DashboardRecentPage {
 
 export interface DashboardSummary {
   publishedPagesCount: number;
+  draftPagesCount: number;
   totalPagesCount: number;
+  primaryPublicSlug: string | null;
   pagesSummaryText: string;
   totalLinksCount: number;
+  activeLinksCount: number;
   linksSummaryText: string;
   totalClicksCount: number;
   clicksSummaryText: string;
+  totalLeadsCount: number;
+  newLeadsCount: number;
+  branchesCount: number;
   recentPages: DashboardRecentPage[];
 }
 
 export async function getDashboardSummary(workspaceId: string): Promise<DashboardSummary> {
   const supabase = await createSupabaseServerClient();
 
-  const [pagesRes, linksRes] = await Promise.all([
+  const [pagesRes, linksRes, totalLeadsRes, newLeadsRes, branchesRes] = await Promise.all([
     supabase
       .from("pages")
       .select("id, internal_name, status, updated_at, page_slugs(slug, is_current)")
@@ -35,6 +41,20 @@ export async function getDashboardSummary(workspaceId: string): Promise<Dashboar
       .eq("workspace_id", workspaceId)
       .is("archived_at", null)
       .order("created_at", { ascending: false }),
+    supabase
+      .from("leads")
+      .select("*", { count: "exact", head: true })
+      .eq("workspace_id", workspaceId),
+    supabase
+      .from("leads")
+      .select("*", { count: "exact", head: true })
+      .eq("workspace_id", workspaceId)
+      .eq("status", "new"),
+    supabase
+      .from("branches")
+      .select("*", { count: "exact", head: true })
+      .eq("workspace_id", workspaceId)
+      .eq("is_active", true),
   ]);
 
   const pages = pagesRes.data || [];
@@ -58,6 +78,14 @@ export async function getDashboardSummary(workspaceId: string): Promise<Dashboar
   // 1. Pages summary
   const publishedPages = pages.filter((p) => p.status === "published");
   const publishedPagesCount = publishedPages.length;
+  const draftPagesCount = Math.max(0, pages.length - publishedPagesCount);
+  const firstPubSlugs = publishedPages[0]
+    ? Array.isArray(publishedPages[0].page_slugs)
+      ? publishedPages[0].page_slugs
+      : []
+    : [];
+  const primaryPublicSlug =
+    firstPubSlugs.find((s) => s.is_current)?.slug || firstPubSlugs[0]?.slug || null;
 
   let pagesSummaryText = "Chưa có trang nào được xuất bản";
   if (publishedPagesCount > 0) {
@@ -73,6 +101,7 @@ export async function getDashboardSummary(workspaceId: string): Promise<Dashboar
 
   // 2. Links summary
   const totalLinksCount = links.length;
+  const activeLinksCount = links.filter((l) => l.is_active).length;
   let linksSummaryText = "Kho liên kết đang trống";
   if (totalLinksCount > 0) {
     const labels = links.slice(0, 4).map((l) => l.default_label);
@@ -126,12 +155,18 @@ export async function getDashboardSummary(workspaceId: string): Promise<Dashboar
 
   return {
     publishedPagesCount,
+    draftPagesCount,
     totalPagesCount: pages.length,
+    primaryPublicSlug,
     pagesSummaryText,
     totalLinksCount,
+    activeLinksCount,
     linksSummaryText,
     totalClicksCount,
     clicksSummaryText,
+    totalLeadsCount: totalLeadsRes.count ?? 0,
+    newLeadsCount: newLeadsRes.count ?? 0,
+    branchesCount: branchesRes.count ?? 0,
     recentPages,
   };
 }
