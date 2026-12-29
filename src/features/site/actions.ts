@@ -4,6 +4,8 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { PUBLIC_PAGES_TAG } from "@/features/public/queries";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { sendLeadNotificationEmail } from "@/lib/email-mailer";
+import { toSafeDbErrorMessage } from "@/lib/errors";
+import { createSlidingWindowRateLimiter } from "@/lib/rate-limit";
 import type { Json } from "@/types/database.generated";
 import { getWorkspaceForAction } from "@/features/workspace/context";
 import {
@@ -26,6 +28,11 @@ import {
   type SaveSiteSettingsInput,
   type UpdateNavItemInput,
 } from "./schemas";
+
+const testEmailRateLimiter = createSlidingWindowRateLimiter({
+  maxRequests: 3,
+  windowMs: 15 * 60 * 1000, // Tối đa 3 email test / 15 phút mỗi workspace
+});
 
 function revalidateSite() {
   revalidatePath("/");
@@ -110,7 +117,10 @@ export async function createSiteShellAction(name: string) {
 
   if (error || !data) {
     console.error("Lỗi tạo bộ Site Shell:", error);
-    return { success: false, error: error?.message || "Không thể tạo bộ Menu mới" };
+    return {
+      success: false,
+      error: toSafeDbErrorMessage(error, "Không thể tạo bộ Menu mới"),
+    };
   }
 
   revalidateSite();
@@ -257,7 +267,10 @@ export async function saveSiteSettingsAction(input: SaveSiteSettingsInput) {
 
   if (error) {
     console.error("Lỗi lưu cấu hình site:", error);
-    return { success: false, error: error.message || "Không thể lưu cấu hình website" };
+    return {
+      success: false,
+      error: toSafeDbErrorMessage(error, "Không thể lưu cấu hình website"),
+    };
   }
 
   revalidateSite();
@@ -275,6 +288,9 @@ export async function createNavItemAction(input: CreateNavItemInput) {
 
   const ctx = await getWorkspaceForAction("editor");
   if (!ctx) return { success: false, error: FORBIDDEN_ERROR };
+  if (!canUseWorkspaceFeature(ctx, "landing")) {
+    return { success: false, error: FEATURE_DISABLED_MESSAGES.landing };
+  }
 
   const supabase = await createSupabaseServerClient();
   const targetShellId = await resolveTargetShellId(supabase, ctx.workspace.id, parsed.data.shellId);
@@ -316,7 +332,7 @@ export async function createNavItemAction(input: CreateNavItemInput) {
 
   if (error) {
     console.error("Lỗi tạo mục menu:", error);
-    return { success: false, error: error.message || "Không thể thêm mục menu" };
+    return { success: false, error: toSafeDbErrorMessage(error, "Không thể thêm mục menu") };
   }
 
   revalidateSite();
@@ -365,7 +381,10 @@ export async function updateNavItemAction(input: UpdateNavItemInput) {
 
   if (error) {
     console.error("Lỗi cập nhật mục menu:", error);
-    return { success: false, error: error.message || "Không thể cập nhật mục menu" };
+    return {
+      success: false,
+      error: toSafeDbErrorMessage(error, "Không thể cập nhật mục menu"),
+    };
   }
 
   revalidateSite();
@@ -385,7 +404,7 @@ export async function deleteNavItemAction(navItemId: string) {
 
   if (error) {
     console.error("Lỗi xóa mục menu:", error);
-    return { success: false, error: error.message || "Không thể xóa mục menu" };
+    return { success: false, error: toSafeDbErrorMessage(error, "Không thể xóa mục menu") };
   }
 
   revalidateSite();
@@ -402,16 +421,17 @@ export async function reorderNavItemsAction(input: ReorderNavItemsInput) {
   if (!ctx) return { success: false, error: FORBIDDEN_ERROR };
 
   const supabase = await createSupabaseServerClient();
-  for (const item of parsed.data.items) {
-    const { error } = await supabase
-      .from("site_nav_items")
-      .update({ parent_id: item.parentId, position: item.position })
-      .eq("id", item.id)
-      .eq("workspace_id", ctx.workspace.id);
-    if (error) {
-      console.error("Lỗi sắp xếp menu:", error);
-      return { success: false, error: error.message || "Không thể lưu thứ tự menu" };
-    }
+  const { error } = await supabase.rpc("reorder_site_nav_items_atomic", {
+    p_workspace_id: ctx.workspace.id,
+    p_items: parsed.data.items as unknown as Json,
+  });
+
+  if (error) {
+    console.error("Lỗi sắp xếp menu (atomic RPC):", error);
+    return {
+      success: false,
+      error: toSafeDbErrorMessage(error, "Không thể lưu thứ tự menu"),
+    };
   }
 
   revalidateSite();
@@ -433,6 +453,9 @@ export async function createPageAndLinkNavAction(input: CreatePageForNavInput) {
 
   const ctx = await getWorkspaceForAction("editor");
   if (!ctx) return { success: false, error: FORBIDDEN_ERROR };
+  if (!canUseWorkspaceFeature(ctx, "landing")) {
+    return { success: false, error: FEATURE_DISABLED_MESSAGES.landing };
+  }
 
   const supabase = await createSupabaseServerClient();
   const targetShellId = await resolveTargetShellId(supabase, ctx.workspace.id, parsed.data.shellId);
@@ -485,6 +508,17 @@ export async function createPageAndLinkNavAction(input: CreatePageForNavInput) {
 export async function sendTestLeadEmailAction(notifyEmails?: string) {
   const ctx = await getWorkspaceForAction("editor");
   if (!ctx) return { success: false, error: FORBIDDEN_ERROR };
+  if (!canUseWorkspaceFeature(ctx, "leads")) {
+    return { success: false, error: FEATURE_DISABLED_MESSAGES.leads };
+  }
+
+  const rate = testEmailRateLimiter.check(ctx.workspace.id);
+  if (!rate.allowed) {
+    return {
+      success: false,
+      error: "Bạn vừa gửi quá nhiều email kiểm tra. Vui lòng thử lại sau ít phút.",
+    };
+  }
 
   const res = await sendLeadNotificationEmail(
     {

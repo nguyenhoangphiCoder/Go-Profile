@@ -16,6 +16,17 @@ const NO_CACHE_HEADERS = {
   Expires: "0",
 };
 
+function resolveSafeRedirectLocation(rawTarget: string, origin: string): string | null {
+  const target = rawTarget.trim();
+  if (/[\r\n\u0000-\u001f]/.test(target)) return null;
+  if (/^https?:\/\//i.test(target)) return target;
+  if (target.startsWith("/") && !target.startsWith("//")) {
+    return new URL(target, origin).toString();
+  }
+  if (/^(tel|mailto):/i.test(target)) return target;
+  return null;
+}
+
 export async function GET(req: NextRequest, { params }: RouteProps) {
   const { id } = await params;
 
@@ -44,32 +55,27 @@ export async function GET(req: NextRequest, { params }: RouteProps) {
   }
 
   // Chuyển hướng tạm thời HTTP 307 bảo toàn method và không lưu cache (P07.05)
-  // Hỗ trợ an toàn cả URL tuyệt đối (http/https), đường dẫn nội bộ (/...) và scheme tel:/mailto:
-  const target = result.targetUrl.trim();
-  if (/^https?:\/\//i.test(target)) {
-    return NextResponse.redirect(target, {
+  const location = resolveSafeRedirectLocation(result.targetUrl, req.nextUrl.origin);
+  if (!location) {
+    return new NextResponse("Đích chuyển hướng không hợp lệ", {
+      status: 400,
+      headers: NO_CACHE_HEADERS,
+    });
+  }
+
+  if (/^https?:\/\//i.test(location)) {
+    return NextResponse.redirect(location, {
       status: 307,
       headers: NO_CACHE_HEADERS,
     });
   }
-  if (target.startsWith("/") && !target.startsWith("//")) {
-    return NextResponse.redirect(new URL(target, req.nextUrl.origin), {
-      status: 307,
-      headers: NO_CACHE_HEADERS,
-    });
-  }
-  if (/^(tel|mailto):/i.test(target)) {
-    return new NextResponse(null, {
-      status: 307,
-      headers: {
-        ...NO_CACHE_HEADERS,
-        Location: target,
-      },
-    });
-  }
-  return new NextResponse("Đích chuyển hướng không hợp lệ", {
-    status: 400,
-    headers: NO_CACHE_HEADERS,
+
+  return new NextResponse(null, {
+    status: 307,
+    headers: {
+      ...NO_CACHE_HEADERS,
+      Location: location,
+    },
   });
 }
 
@@ -87,11 +93,16 @@ export async function HEAD(req: NextRequest, { params }: RouteProps) {
     return new NextResponse(null, { status: 404, headers: NO_CACHE_HEADERS });
   }
 
+  const location = resolveSafeRedirectLocation(result.targetUrl, req.nextUrl.origin);
+  if (!location) {
+    return new NextResponse(null, { status: 400, headers: NO_CACHE_HEADERS });
+  }
+
   return new NextResponse(null, {
     status: 307,
     headers: {
       ...NO_CACHE_HEADERS,
-      Location: result.targetUrl,
+      Location: location,
     },
   });
 }

@@ -199,10 +199,28 @@ describe("phân quyền theo workspace (RLS + RPC)", () => {
     ).resolves.toBeDefined();
   });
 
-  it("slug vẫn duy nhất toàn hệ thống giữa các workspace", async () => {
+  it("slug được cô lập theo từng workspace (đa website) nhưng vẫn duy nhất trong cùng workspace", async () => {
+    // Migration 20261215000001: Workspace B được phép dùng chung slug 'trang-a' với Workspace A
     await expect(
       asUser(db, ownerB, (tx) =>
         tx.query("SELECT public.rename_page_slug($1, 'trang-a', 2)", [pageB.pageId])
+      )
+    ).resolves.toBeDefined();
+
+    // Nhưng không thể đổi slug trang khác trong cùng Workspace B trùng với 'trang-a'
+    const otherPageInB = (
+      await db.query<{ id: string; lock_version: number }>(
+        "SELECT id, lock_version FROM public.pages WHERE workspace_id = $1 AND id <> $2 AND archived_at IS NULL LIMIT 1",
+        [wsB, pageB.pageId]
+      )
+    ).rows[0];
+    expect(otherPageInB).toBeDefined();
+    await expect(
+      asUser(db, ownerB, (tx) =>
+        tx.query("SELECT public.rename_page_slug($1, 'trang-a', $2)", [
+          otherPageInB.id,
+          otherPageInB.lock_version,
+        ])
       )
     ).rejects.toThrow(/đã được sử dụng/);
   });

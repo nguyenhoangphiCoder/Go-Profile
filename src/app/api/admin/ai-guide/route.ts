@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { createSlidingWindowRateLimiter } from "@/lib/rate-limit";
 import { getWorkspaceContext } from "@/features/workspace/context";
 import { aiGuideRequestSchema, type AiGuideResponse } from "@/features/ai-assistant/schemas";
 import { buildSystemInstruction, extractQuickLinks } from "@/features/ai-assistant/knowledge-base";
@@ -12,27 +13,13 @@ const RATE_LIMIT_MAX_REQUESTS = 30;
 const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000; // 1 giờ
 
 /**
- * Giới hạn tần suất đơn giản theo từng user trong bộ nhớ tiến trình
+ * Giới hạn tần suất theo từng user (bounded sliding-window, tránh memory leak)
  * để bảo vệ quota Gemini API khỏi spam ngoài ý muốn.
  */
-const userRequestTimestamps = new Map<string, number[]>();
-
-function checkRateLimit(userId: string): { allowed: boolean; retryAfterSeconds?: number } {
-  const now = Date.now();
-  const windowStart = now - RATE_LIMIT_WINDOW_MS;
-  const recent = (userRequestTimestamps.get(userId) ?? []).filter((ts) => ts > windowStart);
-
-  if (recent.length >= RATE_LIMIT_MAX_REQUESTS) {
-    const oldest = recent[0] ?? now;
-    const retryAfterSeconds = Math.max(1, Math.ceil((oldest + RATE_LIMIT_WINDOW_MS - now) / 1000));
-    userRequestTimestamps.set(userId, recent);
-    return { allowed: false, retryAfterSeconds };
-  }
-
-  recent.push(now);
-  userRequestTimestamps.set(userId, recent);
-  return { allowed: true };
-}
+const aiGuideRateLimiter = createSlidingWindowRateLimiter({
+  maxRequests: RATE_LIMIT_MAX_REQUESTS,
+  windowMs: RATE_LIMIT_WINDOW_MS,
+});
 
 function getRoleLabel(isPlatformAdmin: boolean, role: string | null): string {
   if (isPlatformAdmin) return "Quản trị hệ thống (Platform Admin)";
@@ -107,7 +94,7 @@ export async function POST(request: Request) {
     return NextResponse.json(response, { status: 200 });
   }
 
-  const rate = checkRateLimit(ctx.user.userId);
+  const rate = aiGuideRateLimiter.check(ctx.user.userId);
   if (!rate.allowed) {
     return NextResponse.json(
       {
@@ -141,11 +128,12 @@ export async function POST(request: Request) {
     let lastErrorMessage = "Trợ lý AI tạm thời không phản hồi. Vui lòng thử lại.";
 
     for (const model of candidateModels) {
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
       const res = await fetch(endpoint, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          "x-goog-api-key": apiKey,
         },
         body: JSON.stringify({
           system_instruction: {
@@ -165,8 +153,7 @@ export async function POST(request: Request) {
       if (!res.ok) {
         const apiMsg = data?.error?.message || "";
         const isModelUnavailable =
-          res.status === 404 ||
-          /no longer available|not found|not supported/i.test(apiMsg);
+          res.status === 404 || /no longer available|not found|not supported/i.test(apiMsg);
 
         if (isModelUnavailable && candidateModels.length > 1) {
           lastErrorStatus = 502;
@@ -176,7 +163,9 @@ export async function POST(request: Request) {
 
         if (res.status === 429) {
           return NextResponse.json(
-            { error: "Trợ lý AI đang đạt giới hạn lượt gọi tạm thời. Vui lòng thử lại sau 1 phút." },
+            {
+              error: "Trợ lý AI đang đạt giới hạn lượt gọi tạm thời. Vui lòng thử lại sau 1 phút.",
+            },
             { status: 429 }
           );
         }

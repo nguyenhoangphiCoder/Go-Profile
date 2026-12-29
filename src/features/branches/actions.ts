@@ -1,8 +1,10 @@
 "use server";
 
 import { revalidatePath, revalidateTag } from "next/cache";
+import { z } from "zod";
 import { PUBLIC_PAGES_TAG } from "@/features/public/queries";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { toSafeDbErrorMessage } from "@/lib/errors";
 import { getWorkspaceForAction } from "@/features/workspace/context";
 import {
   canUseWorkspaceFeature,
@@ -102,7 +104,7 @@ export async function createBranchAction(input: BranchFormInput) {
 
   if (error) {
     console.error("Lỗi tạo chi nhánh:", error);
-    return { success: false, error: error.message || "Không thể thêm chi nhánh" };
+    return { success: false, error: toSafeDbErrorMessage(error, "Không thể thêm chi nhánh") };
   }
 
   revalidateBranches();
@@ -151,7 +153,10 @@ export async function updateBranchAction(input: UpdateBranchInput) {
 
   if (error) {
     console.error("Lỗi cập nhật chi nhánh:", error);
-    return { success: false, error: error.message || "Không thể cập nhật chi nhánh" };
+    return {
+      success: false,
+      error: toSafeDbErrorMessage(error, "Không thể cập nhật chi nhánh"),
+    };
   }
 
   revalidateBranches();
@@ -159,8 +164,14 @@ export async function updateBranchAction(input: UpdateBranchInput) {
 }
 
 export async function toggleBranchActiveAction(branchId: string, isActive: boolean) {
+  if (!z.uuid().safeParse(branchId).success) {
+    return { success: false, error: "ID chi nhánh không hợp lệ" };
+  }
   const ctx = await getWorkspaceForAction("editor");
   if (!ctx) return { success: false, error: FORBIDDEN_ERROR };
+  if (!canUseWorkspaceFeature(ctx, "branches")) {
+    return { success: false, error: FEATURE_DISABLED_MESSAGES.branches };
+  }
 
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase
@@ -170,7 +181,11 @@ export async function toggleBranchActiveAction(branchId: string, isActive: boole
     .eq("workspace_id", ctx.workspace.id);
 
   if (error) {
-    return { success: false, error: error.message || "Không thể đổi trạng thái chi nhánh" };
+    console.error("Lỗi đổi trạng thái chi nhánh:", error);
+    return {
+      success: false,
+      error: toSafeDbErrorMessage(error, "Không thể đổi trạng thái chi nhánh"),
+    };
   }
 
   revalidateBranches();
@@ -178,8 +193,14 @@ export async function toggleBranchActiveAction(branchId: string, isActive: boole
 }
 
 export async function archiveBranchAction(branchId: string) {
+  if (!z.uuid().safeParse(branchId).success) {
+    return { success: false, error: "ID chi nhánh không hợp lệ" };
+  }
   const ctx = await getWorkspaceForAction("editor");
   if (!ctx) return { success: false, error: FORBIDDEN_ERROR };
+  if (!canUseWorkspaceFeature(ctx, "branches")) {
+    return { success: false, error: FEATURE_DISABLED_MESSAGES.branches };
+  }
 
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase
@@ -189,7 +210,8 @@ export async function archiveBranchAction(branchId: string) {
     .eq("workspace_id", ctx.workspace.id);
 
   if (error) {
-    return { success: false, error: error.message || "Không thể xóa chi nhánh" };
+    console.error("Lỗi xóa chi nhánh:", error);
+    return { success: false, error: toSafeDbErrorMessage(error, "Không thể xóa chi nhánh") };
   }
 
   revalidateBranches();
@@ -260,7 +282,10 @@ export async function importBranchesAction(input: ImportBranchesInput) {
   const { error } = await supabase.from("branches").insert(insertRows);
   if (error) {
     console.error("Lỗi import chi nhánh:", error);
-    return { success: false, error: error.message || "Không thể import danh sách chi nhánh" };
+    return {
+      success: false,
+      error: toSafeDbErrorMessage(error, "Không thể import danh sách chi nhánh"),
+    };
   }
 
   revalidateBranches();

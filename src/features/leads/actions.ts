@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { toSafeDbErrorMessage } from "@/lib/errors";
 import { getWorkspaceForAction } from "@/features/workspace/context";
 import { canUseWorkspaceFeature, FEATURE_DISABLED_MESSAGES } from "@/features/workspace/guards";
 import { FORBIDDEN_ERROR } from "@/features/workspace/types";
@@ -30,7 +31,10 @@ export async function updateLeadStatusAction(id: string, status: LeadStatus) {
 
   if (error) {
     console.error("Lỗi cập nhật trạng thái lead:", error);
-    return { success: false, error: error.message || "Không thể cập nhật trạng thái" };
+    return {
+      success: false,
+      error: toSafeDbErrorMessage(error, "Không thể cập nhật trạng thái"),
+    };
   }
 
   revalidatePath("/admin/leads");
@@ -57,7 +61,7 @@ export async function deleteLeadAction(id: string) {
 
   if (error) {
     console.error("Lỗi xóa lead:", error);
-    return { success: false, error: error.message || "Không thể xóa bản ghi" };
+    return { success: false, error: toSafeDbErrorMessage(error, "Không thể xóa bản ghi") };
   }
 
   revalidatePath("/admin/leads");

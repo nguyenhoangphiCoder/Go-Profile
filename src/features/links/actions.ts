@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import { createSupabaseAdminClient } from "@/lib/supabase/privileged";
+import { toSafeDbErrorMessage } from "@/lib/errors";
 import { getWorkspaceForAction } from "@/features/workspace/context";
 import { FORBIDDEN_ERROR } from "@/features/workspace/types";
 import { linkSchema } from "./schemas";
@@ -109,7 +110,7 @@ export async function upsertLinkAction(
         console.error("Update link error:", updateError);
         return {
           success: false,
-          error: "Không thể cập nhật liên kết: " + updateError.message,
+          error: toSafeDbErrorMessage(updateError, "Không thể cập nhật liên kết."),
         };
       }
     } else {
@@ -128,7 +129,7 @@ export async function upsertLinkAction(
         console.error("Insert link error:", insertError);
         return {
           success: false,
-          error: "Không thể thêm liên kết mới: " + insertError.message,
+          error: toSafeDbErrorMessage(insertError, "Không thể thêm liên kết mới."),
         };
       }
     }
@@ -168,7 +169,10 @@ export async function toggleLinkStatusAction(
 
     if (error) {
       console.error("Toggle link status error:", error);
-      return { success: false, error: "Không thể thay đổi trạng thái liên kết: " + error.message };
+      return {
+        success: false,
+        error: toSafeDbErrorMessage(error, "Không thể thay đổi trạng thái liên kết."),
+      };
     }
 
     if (!updated || updated.length === 0) {
@@ -210,7 +214,10 @@ export async function archiveLinkAction(
 
     if (error) {
       console.error("Archive link error:", error);
-      return { success: false, error: "Không thể lưu trữ liên kết: " + error.message };
+      return {
+        success: false,
+        error: toSafeDbErrorMessage(error, "Không thể lưu trữ liên kết."),
+      };
     }
 
     if (!updated || updated.length === 0) {

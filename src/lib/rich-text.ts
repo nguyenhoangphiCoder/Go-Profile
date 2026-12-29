@@ -133,70 +133,211 @@ function sanitizeHref(rawHref: string): string | null {
   return null;
 }
 
+const FORBIDDEN_CONTENT_TAGS = new Set([
+  "script",
+  "style",
+  "iframe",
+  "object",
+  "embed",
+  "svg",
+  "math",
+  "template",
+  "noscript",
+]);
+
+function escapeAttrValue(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function parseAttributes(rawAttrs: string): Map<string, string> {
+  const attrs = new Map<string, string>();
+  let i = 0;
+  const len = rawAttrs.length;
+
+  while (i < len) {
+    while (i < len && /\s/.test(rawAttrs[i])) i++;
+    if (i >= len) break;
+
+    const nameStart = i;
+    while (i < len && !/[\s=/>]/.test(rawAttrs[i])) i++;
+    const name = rawAttrs.slice(nameStart, i).toLowerCase();
+    if (!name) {
+      i++;
+      continue;
+    }
+
+    while (i < len && /\s/.test(rawAttrs[i])) i++;
+    let value = "";
+    if (i < len && rawAttrs[i] === "=") {
+      i++;
+      while (i < len && /\s/.test(rawAttrs[i])) i++;
+      if (i < len && (rawAttrs[i] === '"' || rawAttrs[i] === "'")) {
+        const quote = rawAttrs[i++];
+        const valStart = i;
+        while (i < len && rawAttrs[i] !== quote) i++;
+        value = rawAttrs.slice(valStart, i);
+        if (i < len && rawAttrs[i] === quote) i++;
+      } else {
+        const valStart = i;
+        while (i < len && !/[\s>]/.test(rawAttrs[i])) i++;
+        value = rawAttrs.slice(valStart, i);
+      }
+    }
+
+    if (!attrs.has(name)) {
+      attrs.set(name, value);
+    }
+  }
+
+  return attrs;
+}
+
 /**
- * Làm sạch HTML rich text theo whitelist chặt (dùng được cả phía client và server SSR).
- * Loại bỏ hoàn toàn <script>, <iframe>, sự kiện on*, URL javascript:, CSS nguy hiểm.
+ * Làm sạch HTML rich text bằng bộ phân tích từ vựng trạng thái (state-machine tokenizer)
+ * theo whitelist chặt (dùng được cả phía client và server SSR).
+ * Xử lý an toàn dấu `>` nằm trong giá trị thuộc tính, thẻ nguy hiểm không đóng, lồng thẻ bất thường,
+ * sự kiện on*, URL javascript:, và CSS nguy hiểm.
  */
 export function sanitizeRichTextHtml(html: string): string {
   if (!html) return "";
 
-  // 1. Gỡ bỏ hoàn toàn các khối thẻ nguy hiểm kèm nội dung bên trong
-  const stripped = html
-    .replace(/<(script|style|iframe|object|embed|svg|math)[^>]*>[\s\S]*?<\/\1>/gi, "")
-    .replace(/<!--[\s\S]*?-->/g, "");
+  const out: string[] = [];
+  const openStack: string[] = [];
+  let skipUntilTag: string | null = null;
+  let i = 0;
+  const len = html.length;
 
-  // 2. Lọc từng thẻ HTML
-  return stripped.replace(
-    /<\/?([a-zA-Z][a-zA-Z0-9]*)\b([^>]*)>/g,
-    (match, rawTag: string, rawAttrs: string) => {
-      const tag = rawTag.toLowerCase();
-      if (!ALLOWED_TAGS.has(tag)) return "";
-
-      const isClosing = match.startsWith("</");
-      if (isClosing) {
-        return VOID_TAGS.has(tag) ? "" : `</${tag}>`;
+  while (i < len) {
+    const lt = html.indexOf("<", i);
+    if (lt === -1) {
+      if (!skipUntilTag) {
+        out.push(html.slice(i).replace(/>/g, "&gt;"));
       }
-
-      if (VOID_TAGS.has(tag)) {
-        return `<${tag}>`;
-      }
-
-      const keptAttrs: string[] = [];
-
-      if (tag === "a") {
-        const hrefMatch = rawAttrs.match(/\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
-        const rawHref = hrefMatch ? (hrefMatch[1] ?? hrefMatch[2] ?? hrefMatch[3] ?? "") : "";
-        const safeHref = sanitizeHref(rawHref);
-        if (safeHref) {
-          keptAttrs.push(`href="${safeHref}"`);
-          if (/^https?:\/\//i.test(safeHref)) {
-            keptAttrs.push('target="_blank"');
-            keptAttrs.push('rel="noopener noreferrer"');
-          }
-        }
-      }
-
-      const styleMatch = rawAttrs.match(/\bstyle\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
-      const alignMatch = rawAttrs.match(/\balign\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
-      const rawAlign = (alignMatch?.[1] ?? alignMatch?.[2] ?? alignMatch?.[3] ?? "")
-        .trim()
-        .toLowerCase();
-      let combinedStyle = styleMatch ? (styleMatch[1] ?? styleMatch[2] ?? "") : "";
-      if (rawAlign && SAFE_ALIGN.has(rawAlign) && !/text-align\s*:/i.test(combinedStyle)) {
-        combinedStyle = combinedStyle
-          ? `${combinedStyle}; text-align: ${rawAlign}`
-          : `text-align: ${rawAlign}`;
-      }
-      if (combinedStyle) {
-        const safeStyle = sanitizeStyleAttr(combinedStyle);
-        if (safeStyle) {
-          keptAttrs.push(`style="${safeStyle}"`);
-        }
-      }
-
-      return keptAttrs.length > 0 ? `<${tag} ${keptAttrs.join(" ")}>` : `<${tag}>`;
+      break;
     }
-  );
+
+    if (lt > i && !skipUntilTag) {
+      out.push(html.slice(i, lt).replace(/>/g, "&gt;"));
+    }
+
+    // Bỏ qua HTML comment <!-- ... -->
+    if (html.startsWith("<!--", lt)) {
+      const endComment = html.indexOf("-->", lt + 4);
+      i = endComment === -1 ? len : endComment + 3;
+      continue;
+    }
+
+    // Tìm dấu `>` kết thúc thẻ, tôn trọng dấu nháy đơn / nháy kép trong thuộc tính
+    let j = lt + 1;
+    let quote: string | null = null;
+    while (j < len) {
+      const ch = html[j];
+      if (quote) {
+        if (ch === quote) quote = null;
+      } else if (ch === '"' || ch === "'") {
+        quote = ch;
+      } else if (ch === ">") {
+        break;
+      }
+      j++;
+    }
+
+    if (j >= len) {
+      // Thẻ mở không có dấu `>` đóng -> bỏ qua phần còn lại nếu đang ở thẻ nguy hiểm, ngược lại escape
+      if (!skipUntilTag) {
+        out.push(escapeHtml(html.slice(lt)));
+      }
+      break;
+    }
+
+    const token = html.slice(lt + 1, j).trim();
+    i = j + 1;
+
+    if (!token) continue;
+
+    const isClosing = token.startsWith("/");
+    const tagMatch = token.match(/^\/?\s*([a-zA-Z][a-zA-Z0-9]*)\b([\s\S]*)$/);
+    if (!tagMatch) continue;
+
+    const tag = tagMatch[1].toLowerCase();
+    const rawAttrs = tagMatch[2] || "";
+
+    if (skipUntilTag) {
+      if (isClosing && tag === skipUntilTag) {
+        skipUntilTag = null;
+      }
+      continue;
+    }
+
+    if (FORBIDDEN_CONTENT_TAGS.has(tag)) {
+      if (!isClosing && !rawAttrs.trim().endsWith("/")) {
+        skipUntilTag = tag;
+      }
+      continue;
+    }
+
+    if (!ALLOWED_TAGS.has(tag)) continue;
+
+    if (isClosing) {
+      if (VOID_TAGS.has(tag)) continue;
+      const idx = openStack.lastIndexOf(tag);
+      if (idx !== -1) {
+        while (openStack.length > idx) {
+          out.push(`</${openStack.pop()}>`);
+        }
+      }
+      continue;
+    }
+
+    if (VOID_TAGS.has(tag)) {
+      out.push(`<${tag}>`);
+      continue;
+    }
+
+    const attrs = parseAttributes(rawAttrs);
+    const keptAttrs: string[] = [];
+
+    if (tag === "a") {
+      const rawHref = attrs.get("href") ?? "";
+      const safeHref = sanitizeHref(rawHref);
+      if (safeHref) {
+        keptAttrs.push(`href="${escapeAttrValue(safeHref)}"`);
+        if (/^https?:\/\//i.test(safeHref)) {
+          keptAttrs.push('target="_blank"');
+          keptAttrs.push('rel="noopener noreferrer"');
+        }
+      }
+    }
+
+    const rawStyle = attrs.get("style") ?? "";
+    const rawAlign = (attrs.get("align") ?? "").trim().toLowerCase();
+    let combinedStyle = rawStyle;
+    if (rawAlign && SAFE_ALIGN.has(rawAlign) && !/text-align\s*:/i.test(combinedStyle)) {
+      combinedStyle = combinedStyle
+        ? `${combinedStyle}; text-align: ${rawAlign}`
+        : `text-align: ${rawAlign}`;
+    }
+    if (combinedStyle) {
+      const safeStyle = sanitizeStyleAttr(combinedStyle);
+      if (safeStyle) {
+        keptAttrs.push(`style="${escapeAttrValue(safeStyle)}"`);
+      }
+    }
+
+    out.push(keptAttrs.length > 0 ? `<${tag} ${keptAttrs.join(" ")}>` : `<${tag}>`);
+    openStack.push(tag);
+  }
+
+  // Đóng sạch mọi thẻ còn mở để tránh vỡ layout hoặc mutation XSS
+  while (openStack.length > 0) {
+    out.push(`</${openStack.pop()}>`);
+  }
+
+  return out.join("");
 }
 
 /** Tính số từ & số ký tự hiển thị thực tế (không tính thẻ HTML). */

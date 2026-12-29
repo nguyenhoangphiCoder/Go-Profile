@@ -3,12 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createSupabaseAdminClient } from "@/lib/supabase/privileged";
-import { resolveSiteOrigin } from "@/lib/site-origin";
-import { sendWorkspaceInviteEmail } from "@/lib/email-mailer";
+import { clientEnv } from "@/lib/env.client";
 import type { Database, Json } from "@/types/database.generated";
 import { logPlatformAudit } from "./audit";
 import { listAllAuthUsers } from "./auth-users-helper";
-import { getWorkspaceContext, getWorkspaceForAction } from "./context";
+import { getWorkspaceForAction, requirePlatformAdmin } from "./context";
 import { getWorkspaceMembers } from "./members";
 import {
   createWorkspaceSchema,
@@ -25,7 +24,6 @@ import {
   FORBIDDEN_ERROR,
   GO_CAFE_WORKSPACE_ID,
   PLAN_PRESETS,
-  ROLE_LABELS,
   type WorkspacePlan,
   type WorkspaceRole,
 } from "./types";
@@ -76,68 +74,8 @@ async function saveAndSendInvitation(
     return { success: false, error: "Không lưu được lời mời." };
   }
 
-  const siteOrigin = resolveSiteOrigin();
-  const redirectTo = `${siteOrigin}/auth/accept-invite`;
-  const hasCustomSmtp = Boolean(process.env.SMTP_USER?.trim() && process.env.SMTP_PASS?.trim());
-
-  if (hasCustomSmtp) {
-    const { data: wsRow } = await db
-      .from("workspaces")
-      .select("name")
-      .eq("id", workspaceId)
-      .maybeSingle();
-    const workspaceName = wsRow?.name || "Gờ Càfê";
-    const roleLabel = ROLE_LABELS[role] || role;
-
-    const { data: linkData, error: linkError } = await db.auth.admin.generateLink({
-      type: "invite",
-      email,
-      options: { redirectTo },
-    });
-
-    if (linkError) {
-      if (/already|registered|exists/i.test(linkError.message)) {
-        const mailRes = await sendWorkspaceInviteEmail({
-          toEmail: email,
-          workspaceName,
-          roleLabel,
-          inviteLink: `${siteOrigin}/login`,
-          isExistingUser: true,
-        });
-        return {
-          success: true,
-          message: mailRes.sent
-            ? `${email} đã có tài khoản — đã gửi email thông báo mời đăng nhập vào ${workspaceName}.`
-            : `${email} đã có tài khoản: họ sẽ tự vào workspace ở lần đăng nhập kế tiếp.`,
-        };
-      }
-      console.error("Sinh link mời lỗi:", linkError);
-      return {
-        success: true,
-        message: `Đã lưu lời mời nhưng chưa tạo được link mời (${linkError.message}).`,
-      };
-    }
-
-    const actionLink = linkData?.properties?.action_link;
-    if (actionLink) {
-      const mailRes = await sendWorkspaceInviteEmail({
-        toEmail: email,
-        workspaceName,
-        roleLabel,
-        inviteLink: actionLink,
-      });
-      if (mailRes.sent) {
-        return { success: true, message: `Đã gửi email mời tới ${email}.` };
-      }
-      return {
-        success: true,
-        message: `Đã lưu lời mời nhưng gửi email gặp lỗi (${mailRes.error || "SMTP"}).`,
-      };
-    }
-  }
-
   const { error: sendError } = await db.auth.admin.inviteUserByEmail(email, {
-    redirectTo,
+    redirectTo: `${clientEnv.NEXT_PUBLIC_SITE_URL.replace(/\/+$/, "")}/auth/accept-invite`,
   });
   if (sendError) {
     if (/already|registered|exists/i.test(sendError.message)) {
@@ -186,6 +124,20 @@ export async function inviteMemberAction(input: InviteMemberInput): Promise<Resu
     parsed.data.role,
     ctx.user.userId
   );
+  if (res.success) {
+    await logPlatformAudit({
+      actorUserId: ctx.user.userId,
+      actorEmail: ctx.user.email,
+      action: "member.invite",
+      targetType: "workspace_invitation",
+      targetId: `${ctx.workspace.id}:${parsed.data.email}`,
+      metadata: {
+        workspaceId: ctx.workspace.id,
+        email: parsed.data.email,
+        role: parsed.data.role,
+      },
+    });
+  }
   revalidatePath("/admin/members");
   return res;
 }
@@ -209,6 +161,14 @@ export async function revokeInvitationAction(invitationId: string): Promise<Resu
   if (error || !data?.length) {
     return { success: false, error: "Lời mời không tồn tại hoặc đã được xử lý." };
   }
+  await logPlatformAudit({
+    actorUserId: ctx.user.userId,
+    actorEmail: ctx.user.email,
+    action: "member.revoke_invitation",
+    targetType: "workspace_invitation",
+    targetId: invitationId,
+    metadata: { workspaceId: ctx.workspace.id },
+  });
   revalidatePath("/admin/members");
   return { success: true };
 }
@@ -238,6 +198,18 @@ export async function updateMemberRoleAction(input: {
     };
   }
   if (!data?.length) return { success: false, error: "Thành viên không tồn tại." };
+  await logPlatformAudit({
+    actorUserId: ctx.user.userId,
+    actorEmail: ctx.user.email,
+    action: "member.update_role",
+    targetType: "workspace_member",
+    targetId: `${ctx.workspace.id}:${parsed.data.userId}`,
+    metadata: {
+      workspaceId: ctx.workspace.id,
+      userId: parsed.data.userId,
+      role: parsed.data.role,
+    },
+  });
   revalidatePath("/admin", "layout");
   return { success: true };
 }
@@ -265,6 +237,14 @@ export async function removeMemberAction(userId: string): Promise<Result> {
     };
   }
   if (!data?.length) return { success: false, error: "Thành viên không tồn tại." };
+  await logPlatformAudit({
+    actorUserId: ctx.user.userId,
+    actorEmail: ctx.user.email,
+    action: "member.remove",
+    targetType: "workspace_member",
+    targetId: `${ctx.workspace.id}:${userId}`,
+    metadata: { workspaceId: ctx.workspace.id, userId },
+  });
   revalidatePath("/admin", "layout");
   return { success: true };
 }
@@ -272,11 +252,6 @@ export async function removeMemberAction(userId: string): Promise<Result> {
 // ---------------------------------------------------------------------------
 // Quản trị hệ thống (SuperAdmin)
 // ---------------------------------------------------------------------------
-
-async function requirePlatformAdmin() {
-  const ctx = await getWorkspaceContext();
-  return ctx?.isPlatformAdmin ? ctx : null;
-}
 
 export async function createWorkspaceAction(input: CreateWorkspaceInput): Promise<Result> {
   const parsed = createWorkspaceSchema.safeParse(input);

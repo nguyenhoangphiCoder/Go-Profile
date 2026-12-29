@@ -155,3 +155,22 @@ export async function getWorkspaceForAction(
   if (!ctx?.workspace || !ctx.role || !hasRole(ctx.role, minRole)) return null;
   return ctx as ActiveWorkspaceContext;
 }
+
+/**
+ * SEC-09: Dùng cho mọi thao tác đặc quyền SuperAdmin (quản lý user, workspace, domain).
+ * Luôn xác thực trực tiếp phiên với Supabase Auth server bằng getUser() để chặn ngay
+ * tài khoản đã bị khóa (banned) hoặc phiên đã bị thu hồi trước khi JWT hết hạn.
+ */
+export async function requirePlatformAdmin(): Promise<WorkspaceContext | null> {
+  const ctx = await getWorkspaceContext();
+  if (!ctx?.isPlatformAdmin) return null;
+
+  const supabase = await createSupabaseServerClient();
+  const {
+    data: { user },
+    error,
+  } = await supabase.auth.getUser();
+  if (error || !user || user.id !== ctx.user.userId) return null;
+
+  return ctx;
+}

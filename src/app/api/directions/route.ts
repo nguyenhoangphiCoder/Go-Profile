@@ -1,4 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
+import { createSlidingWindowRateLimiter, getTrustedClientIp } from "@/lib/rate-limit";
+
+const directionsRateLimiter = createSlidingWindowRateLimiter({
+  maxRequests: 30,
+  windowMs: 5 * 60 * 1000, // 30 lượt / 5 phút mỗi IP
+});
 
 export interface RouteStepDTO {
   instruction: string;
@@ -101,6 +107,19 @@ function roundCoord(n: number): number {
 }
 
 export async function GET(req: NextRequest) {
+  const rate = directionsRateLimiter.check(getTrustedClientIp(req));
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: "Bạn đang tra cứu chỉ đường quá nhanh. Vui lòng thử lại sau ít phút." },
+      {
+        status: 429,
+        headers: rate.retryAfterSeconds
+          ? { "Retry-After": String(rate.retryAfterSeconds) }
+          : undefined,
+      }
+    );
+  }
+
   const { searchParams } = new URL(req.url);
   const rawFromLat = parseCoord(searchParams.get("fromLat"), VN_LAT_MIN, VN_LAT_MAX);
   const rawFromLng = parseCoord(searchParams.get("fromLng"), VN_LNG_MIN, VN_LNG_MAX);
@@ -197,7 +216,8 @@ export async function GET(req: NextRequest) {
     durationSeconds: Math.max(60, Math.round(estRoadMeters / speedMps)),
     steps: [
       {
-        instruction: "Đang hiển thị đường nối ước tính. Bấm 'Mở Google Maps' để dẫn đường chi tiết.",
+        instruction:
+          "Đang hiển thị đường nối ước tính. Bấm 'Mở Google Maps' để dẫn đường chi tiết.",
         distanceMeters: estRoadMeters,
       },
     ],

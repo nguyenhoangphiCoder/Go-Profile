@@ -21,20 +21,16 @@ import {
   PanelBottom,
   Plus,
   Smartphone,
-  Sparkles,
   Star,
   Tablet,
   Upload,
   Users,
   ArrowUp,
   ArrowDown,
-  Eye,
-  EyeOff,
   Pencil,
   Trash2,
   Save,
   Loader2,
-  CornerDownRight,
   ExternalLink,
   X,
 } from "lucide-react";
@@ -42,6 +38,8 @@ import type { PublicSiteShell } from "@/features/public/types";
 import type { SitePreviewSection } from "@/features/renderer/landing-shell";
 import { SiteLivePreview, type SitePreviewDevice, type SitePreviewZoom } from "./site-live-preview";
 import { SiteConfigSection, ToggleRow } from "./site-config-section";
+import { SiteNavTab } from "./site-nav-tab";
+import { SiteIntegrationsSection } from "./site-integrations-section";
 import type {
   SiteAnnouncementMode,
   SiteConfigEditorData,
@@ -89,7 +87,6 @@ import {
   renameSiteShellAction,
   reorderNavItemsAction,
   saveSiteSettingsAction,
-  sendTestLeadEmailAction,
   setDefaultSiteShellAction,
   updateNavItemAction,
 } from "../actions";
@@ -266,7 +263,6 @@ export function SiteConfigClient({ initialData }: SiteConfigClientProps) {
   const [leadNotifyEmails, setLeadNotifyEmails] = useState(
     initialData.settings.headerConfig.leadNotifications?.notifyEmails || "info@go-cafe.com"
   );
-  const [testingEmail, setTestingEmail] = useState(false);
   const [telegramBotToken, setTelegramBotToken] = useState(
     initialData.settings.headerConfig.leadNotifications?.telegramBotToken || ""
   );
@@ -1563,225 +1559,19 @@ export function SiteConfigClient({ initialData }: SiteConfigClientProps) {
 
             {/* TAB 1: MENU 2 CẤP */}
             {activeTab === "nav" && (
-              <div className="space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <h2 className="text-sm font-bold text-foreground">Danh sách Tab điều hướng</h2>
-                    <p className="text-xs text-muted-foreground mt-0.5">
-                      Tự thêm/sửa/xóa và sắp xếp các tab (hỗ trợ menu thả xuống 2 cấp). Áp dụng đồng
-                      bộ cho mọi Landing Page.
-                    </p>
-                  </div>
-                  {canEdit && (
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => openCreatePageForNav(null)}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-card hover:bg-muted text-xs font-semibold text-foreground transition-colors cursor-pointer"
-                      >
-                        <Sparkles className="w-3.5 h-3.5 text-amber-600" />
-                        <span>Tạo trang mới cho tab</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => openCreateNav(null)}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-foreground text-background text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"
-                      >
-                        <Plus className="w-3.5 h-3.5" />
-                        <span>Thêm Tab cấp 1</span>
-                      </button>
-                    </div>
-                  )}
-                </div>
-
-                <div className="rounded-2xl border border-border/80 bg-card divide-y divide-border/60 overflow-hidden">
-                  {topItems.length === 0 ? (
-                    <div className="py-12 text-center space-y-2">
-                      <Menu className="w-8 h-8 mx-auto text-muted-foreground/40" />
-                      <p className="text-sm font-semibold text-foreground">Chưa có tab menu nào</p>
-                      <p className="text-xs text-muted-foreground">
-                        Bấm &quot;Thêm Tab cấp 1&quot; hoặc &quot;Tạo trang mới cho tab&quot; để xây
-                        thanh điều hướng website.
-                      </p>
-                    </div>
-                  ) : (
-                    topItems.map((item, idx) => {
-                      const children = getChildren(item.id);
-                      return (
-                        <div key={item.id} className="p-3.5 sm:p-4 space-y-2.5">
-                          {/* Level 1 row */}
-                          <div className="flex items-center justify-between gap-3">
-                            <div className="min-w-0 flex-1">
-                              <div className="flex items-center gap-2">
-                                <span
-                                  className={`text-sm font-semibold truncate ${
-                                    item.isVisible
-                                      ? "text-foreground"
-                                      : "text-muted-foreground line-through"
-                                  }`}
-                                >
-                                  {item.label}
-                                </span>
-                                <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-muted text-muted-foreground uppercase">
-                                  {item.targetType}
-                                </span>
-                              </div>
-                              <p className="text-xs text-muted-foreground font-mono truncate mt-0.5">
-                                {describeTarget(item)}
-                              </p>
-                            </div>
-
-                            {canEdit && (
-                              <div className="flex items-center gap-1 shrink-0">
-                                <button
-                                  type="button"
-                                  onClick={() => openCreateNav(item.id)}
-                                  className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
-                                  title="Thêm mục con (cấp 2)"
-                                >
-                                  <Plus className="w-3.5 h-3.5" />
-                                  <span className="hidden sm:inline">Mục con</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  disabled={idx === 0 || isPending}
-                                  onClick={() => handleMove(topItems, idx, -1)}
-                                  className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-30 cursor-pointer"
-                                  title="Di chuyển lên"
-                                >
-                                  <ArrowUp className="w-3.5 h-3.5" />
-                                </button>
-                                <button
-                                  type="button"
-                                  disabled={idx === topItems.length - 1 || isPending}
-                                  onClick={() => handleMove(topItems, idx, 1)}
-                                  className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-30 cursor-pointer"
-                                  title="Di chuyển xuống"
-                                >
-                                  <ArrowDown className="w-3.5 h-3.5" />
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => handleToggleVisible(item)}
-                                  className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
-                                  title={
-                                    item.isVisible
-                                      ? "Đang hiện — bấm để ẩn"
-                                      : "Đang ẩn — bấm để hiện"
-                                  }
-                                >
-                                  {item.isVisible ? (
-                                    <Eye className="w-3.5 h-3.5" />
-                                  ) : (
-                                    <EyeOff className="w-3.5 h-3.5" />
-                                  )}
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => openEditNav(item)}
-                                  className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
-                                  title="Sửa"
-                                >
-                                  <Pencil className="w-3.5 h-3.5" />
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => setDeleteTarget(item)}
-                                  className="p-1.5 rounded-lg text-muted-foreground hover:text-red-600 hover:bg-red-500/10 cursor-pointer"
-                                  title="Xóa"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" />
-                                </button>
-                              </div>
-                            )}
-                          </div>
-
-                          {/* Level 2 children */}
-                          {children.length > 0 && (
-                            <div className="pl-5 sm:pl-7 space-y-1.5 border-l-2 border-border/60 ml-2">
-                              {children.map((child, cIdx) => (
-                                <div
-                                  key={child.id}
-                                  className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-muted/40"
-                                >
-                                  <div className="flex items-center gap-2 min-w-0">
-                                    <CornerDownRight className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-                                    <div className="min-w-0">
-                                      <div className="flex items-center gap-1.5">
-                                        <span
-                                          className={`text-xs font-semibold truncate ${
-                                            child.isVisible
-                                              ? "text-foreground"
-                                              : "text-muted-foreground line-through"
-                                          }`}
-                                        >
-                                          {child.label}
-                                        </span>
-                                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-background text-muted-foreground uppercase">
-                                          {child.targetType}
-                                        </span>
-                                      </div>
-                                      <p className="text-[11px] text-muted-foreground font-mono truncate">
-                                        {describeTarget(child)}
-                                      </p>
-                                    </div>
-                                  </div>
-
-                                  {canEdit && (
-                                    <div className="flex items-center gap-0.5 shrink-0">
-                                      <button
-                                        type="button"
-                                        disabled={cIdx === 0 || isPending}
-                                        onClick={() => handleMove(children, cIdx, -1)}
-                                        className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-background disabled:opacity-30 cursor-pointer"
-                                      >
-                                        <ArrowUp className="w-3 h-3" />
-                                      </button>
-                                      <button
-                                        type="button"
-                                        disabled={cIdx === children.length - 1 || isPending}
-                                        onClick={() => handleMove(children, cIdx, 1)}
-                                        className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-background disabled:opacity-30 cursor-pointer"
-                                      >
-                                        <ArrowDown className="w-3 h-3" />
-                                      </button>
-                                      <button
-                                        type="button"
-                                        onClick={() => handleToggleVisible(child)}
-                                        className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-background cursor-pointer"
-                                      >
-                                        {child.isVisible ? (
-                                          <Eye className="w-3 h-3" />
-                                        ) : (
-                                          <EyeOff className="w-3 h-3" />
-                                        )}
-                                      </button>
-                                      <button
-                                        type="button"
-                                        onClick={() => openEditNav(child)}
-                                        className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-background cursor-pointer"
-                                      >
-                                        <Pencil className="w-3 h-3" />
-                                      </button>
-                                      <button
-                                        type="button"
-                                        onClick={() => setDeleteTarget(child)}
-                                        className="p-1 rounded-md text-muted-foreground hover:text-red-600 hover:bg-red-500/10 cursor-pointer"
-                                      >
-                                        <Trash2 className="w-3 h-3" />
-                                      </button>
-                                    </div>
-                                  )}
-                                </div>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })
-                  )}
-                </div>
-              </div>
+              <SiteNavTab
+                canEdit={canEdit}
+                isPending={isPending}
+                topItems={topItems}
+                getChildren={getChildren}
+                describeTarget={describeTarget}
+                onOpenCreateNav={openCreateNav}
+                onOpenCreatePageForNav={openCreatePageForNav}
+                onOpenEditNav={openEditNav}
+                onMove={handleMove}
+                onToggleVisible={handleToggleVisible}
+                onRequestDelete={setDeleteTarget}
+              />
             )}
 
             {/* TAB 2: HEADER & NÚT NỔI (6 bước thu gọn/mở rộng trực quan) */}
@@ -2039,7 +1829,10 @@ export function SiteConfigClient({ initialData }: SiteConfigClientProps) {
                           options={[
                             { value: "glass", label: "Kính mờ (Glass)" },
                             { value: "solid", label: "Nền đặc 100%" },
-                            { value: "transparent-top", label: "Trong suốt đầu trang (đổi nền khi cuộn)" },
+                            {
+                              value: "transparent-top",
+                              label: "Trong suốt đầu trang (đổi nền khi cuộn)",
+                            },
                           ]}
                         />
                       </div>
@@ -2830,9 +2623,7 @@ export function SiteConfigClient({ initialData }: SiteConfigClientProps) {
                               disabled={!canEdit || floatingPageOverrides.length >= 30}
                               onClick={() => {
                                 const used = new Set(
-                                  floatingPageOverrides.map((o) =>
-                                    o.pageSlug.trim().toLowerCase()
-                                  )
+                                  floatingPageOverrides.map((o) => o.pageSlug.trim().toLowerCase())
                                 );
                                 const nextPage = initialData.availablePages.find(
                                   (pg) => !used.has(pg.primarySlug.toLowerCase())
@@ -2884,9 +2675,7 @@ export function SiteConfigClient({ initialData }: SiteConfigClientProps) {
                                       {ov.pageSlug &&
                                         !initialData.availablePages.some(
                                           (pg) => pg.primarySlug === ov.pageSlug
-                                        ) && (
-                                          <option value={ov.pageSlug}>/{ov.pageSlug}</option>
-                                        )}
+                                        ) && <option value={ov.pageSlug}>/{ov.pageSlug}</option>}
                                     </select>
                                     <button
                                       type="button"
@@ -3445,162 +3234,25 @@ export function SiteConfigClient({ initialData }: SiteConfigClientProps) {
                 </SiteConfigSection>
 
                 {/* BƯỚC 6: ĐO LƯỜNG & THÔNG BÁO LEADS (NÂNG CAO) */}
-                <SiteConfigSection
-                  step={6}
-                  title="Đo lường & Thông báo Leads"
-                  description="Mã GA4, Facebook/TikTok Pixel và tự động bắn tin nhắn Telegram / Webhook."
-                  badge={
-                    ga4Id.trim() ||
-                    fbPixelId.trim() ||
-                    tiktokPixelId.trim() ||
-                    telegramBotToken.trim() ||
-                    leadWebhookUrl.trim() ? (
-                      <span className="px-1.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-[10px] font-semibold">
-                        Đã kết nối
-                      </span>
-                    ) : (
-                      <span className="px-1.5 py-0.5 rounded-md bg-muted text-muted-foreground text-[10px] font-medium">
-                        Tuỳ chọn
-                      </span>
-                    )
-                  }
+                <SiteIntegrationsSection
+                  canEdit={canEdit}
                   open={Boolean(openHeaderSections.integrations)}
                   onToggle={() => toggleHeaderSection("integrations")}
-                >
-                  <div className="space-y-3">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block">
-                      Tracking &amp; Pixel Quảng cáo
-                    </span>
-                    <div className="space-y-2.5">
-                      <div>
-                        <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                          Google Analytics 4 (GA4)
-                        </label>
-                        <input
-                          type="text"
-                          value={ga4Id}
-                          disabled={!canEdit}
-                          onChange={(e) => setGa4Id(e.target.value)}
-                          placeholder="G-XXXXXXXXXX"
-                          className="w-full px-3 py-2 text-xs font-mono rounded-xl border border-input bg-background"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                          Meta / Facebook Pixel ID
-                        </label>
-                        <input
-                          type="text"
-                          value={fbPixelId}
-                          disabled={!canEdit}
-                          onChange={(e) => setFbPixelId(e.target.value)}
-                          placeholder="123456789012345"
-                          className="w-full px-3 py-2 text-xs font-mono rounded-xl border border-input bg-background"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                          TikTok Pixel ID
-                        </label>
-                        <input
-                          type="text"
-                          value={tiktokPixelId}
-                          disabled={!canEdit}
-                          onChange={(e) => setTiktokPixelId(e.target.value)}
-                          placeholder="CXXXXXXXXXXXXX"
-                          className="w-full px-3 py-2 text-xs font-mono rounded-xl border border-input bg-background"
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="pt-3 border-t border-border/60 space-y-3">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block">
-                      Thông báo Khách hàng mới (Email / Telegram / Webhook)
-                    </span>
-                    <div className="space-y-2.5">
-                      <div>
-                        <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                          Email nhận thông báo Liên hệ (mặc định info@go-cafe.com)
-                        </label>
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="text"
-                            value={leadNotifyEmails}
-                            disabled={!canEdit}
-                            onChange={(e) => setLeadNotifyEmails(e.target.value)}
-                            placeholder="info@go-cafe.com"
-                            className="flex-1 min-w-0 px-3 py-2 text-xs font-mono rounded-xl border border-input bg-background"
-                          />
-                          <button
-                            type="button"
-                            disabled={!canEdit || testingEmail}
-                            onClick={async () => {
-                              setTestingEmail(true);
-                              try {
-                                const res = await sendTestLeadEmailAction(leadNotifyEmails);
-                                if (res.success) {
-                                  toast.success(res.message || "Đã gửi email test thành công!");
-                                } else {
-                                  toast.error(res.error || "Không gửi được email test");
-                                }
-                              } finally {
-                                setTestingEmail(false);
-                              }
-                            }}
-                            className="shrink-0 px-3 py-2 rounded-xl border border-input bg-background hover:bg-muted text-xs font-semibold disabled:opacity-50 cursor-pointer"
-                          >
-                            {testingEmail ? "Đang gửi..." : "Gửi thư test"}
-                          </button>
-                        </div>
-                        <p className="text-[10px] text-muted-foreground mt-1">
-                          Có thể nhập nhiều email cách nhau bằng dấu phẩy (tối đa 5 email). Cần gắn{" "}
-                          <code>SMTP_USER</code> &amp; <code>SMTP_PASS</code> (App Password Google
-                          Workspace) trên Vercel để kích hoạt gửi thư.
-                        </p>
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                          Telegram Bot Token
-                        </label>
-                        <input
-                          type="password"
-                          value={telegramBotToken}
-                          disabled={!canEdit}
-                          onChange={(e) => setTelegramBotToken(e.target.value)}
-                          placeholder="123456:ABC-DEF..."
-                          className="w-full px-3 py-2 text-xs font-mono rounded-xl border border-input bg-background"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                          Telegram Chat / Group ID
-                        </label>
-                        <input
-                          type="text"
-                          value={telegramChatId}
-                          disabled={!canEdit}
-                          onChange={(e) => setTelegramChatId(e.target.value)}
-                          placeholder="-1001234567890"
-                          className="w-full px-3 py-2 text-xs font-mono rounded-xl border border-input bg-background"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-                          Webhook URL (https://)
-                        </label>
-                        <input
-                          type="url"
-                          value={leadWebhookUrl}
-                          disabled={!canEdit}
-                          onChange={(e) => setLeadWebhookUrl(e.target.value)}
-                          placeholder="https://hook.eu2.make.com/..."
-                          className="w-full px-3 py-2 text-xs font-mono rounded-xl border border-input bg-background"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </SiteConfigSection>
+                  ga4Id={ga4Id}
+                  onChangeGa4Id={setGa4Id}
+                  fbPixelId={fbPixelId}
+                  onChangeFbPixelId={setFbPixelId}
+                  tiktokPixelId={tiktokPixelId}
+                  onChangeTiktokPixelId={setTiktokPixelId}
+                  leadNotifyEmails={leadNotifyEmails}
+                  onChangeLeadNotifyEmails={setLeadNotifyEmails}
+                  telegramBotToken={telegramBotToken}
+                  onChangeTelegramBotToken={setTelegramBotToken}
+                  telegramChatId={telegramChatId}
+                  onChangeTelegramChatId={setTelegramChatId}
+                  leadWebhookUrl={leadWebhookUrl}
+                  onChangeLeadWebhookUrl={setLeadWebhookUrl}
+                />
 
                 {canEdit && (
                   <div className="flex justify-end pt-2">

@@ -1,4 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
+import { createSlidingWindowRateLimiter, getTrustedClientIp } from "@/lib/rate-limit";
+
+const geocodeRateLimiter = createSlidingWindowRateLimiter({
+  maxRequests: 30,
+  windowMs: 5 * 60 * 1000, // 30 lượt / 5 phút mỗi IP
+});
 
 export interface GeocodeResultDTO {
   id: string;
@@ -248,6 +254,20 @@ export async function GET(request: NextRequest) {
     return NextResponse.json<GeocodeResponseDTO>(
       { results: cached, provider: "cache" },
       { headers: { "Cache-Control": "public, max-age=300" } }
+    );
+  }
+
+  // Giới hạn tần suất theo IP cho các truy vấn cache-miss nhằm bảo vệ quota Goong / Nominatim
+  const rate = geocodeRateLimiter.check(getTrustedClientIp(request));
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: "Bạn đang tìm kiếm địa chỉ quá nhanh. Vui lòng thử lại sau ít phút." },
+      {
+        status: 429,
+        headers: rate.retryAfterSeconds
+          ? { "Retry-After": String(rate.retryAfterSeconds) }
+          : undefined,
+      }
     );
   }
 

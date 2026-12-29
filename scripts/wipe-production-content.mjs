@@ -1,11 +1,24 @@
 import { createClient } from "@supabase/supabase-js";
 
-const supabaseUrl =
-  process.env.NEXT_PUBLIC_SUPABASE_URL || "https://iuoxkoburrtmjajfrsdb.supabase.co";
+const hasConfirmFlag = process.argv.includes("--confirm-wipe");
+const hasEnvConfirm = process.env.ALLOW_PRODUCTION_WIPE === "YES";
+
+if (!hasConfirmFlag || !hasEnvConfirm) {
+  console.error(
+    "[BLOCKED] Script này sẽ XÓA/LƯU TRỮ TOÀN BỘ nội dung ứng dụng.\n" +
+      "Để xác nhận chạy có chủ đích, bắt buộc truyền ĐỒNG THỜI:\n" +
+      "  1. Biến môi trường: ALLOW_PRODUCTION_WIPE=YES\n" +
+      "  2. Tham số dòng lệnh: --confirm-wipe\n" +
+      "  3. Biến NEXT_PUBLIC_SUPABASE_URL và SUPABASE_SERVICE_ROLE_KEY hợp lệ."
+  );
+  process.exit(1);
+}
+
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-if (!serviceRoleKey) {
-  console.error("Missing SUPABASE_SERVICE_ROLE_KEY");
+if (!supabaseUrl || !serviceRoleKey) {
+  console.error("Missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY");
   process.exit(1);
 }
 

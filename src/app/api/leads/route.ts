@@ -1,11 +1,16 @@
-import { createHash } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
 import { after, NextRequest, NextResponse } from "next/server";
+import { serverEnv } from "@/lib/env.server";
 import { createSupabaseAdminClient } from "@/lib/supabase/privileged";
 import { sendLeadNotificationEmail } from "@/lib/email-mailer";
 import { submitLeadSchema } from "@/features/leads/schemas";
-import { normalizeWorkspaceFeatures } from "@/features/workspace/types";
+import { resolveTenantByHost } from "@/features/workspace/domains";
+import { GO_CAFE_WORKSPACE_ID, normalizeWorkspaceFeatures } from "@/features/workspace/types";
+
+const TELEGRAM_BOT_TOKEN_RE = /^\d{5,15}:[A-Za-z0-9_-]{20,80}$/;
+const TELEGRAM_CHAT_ID_RE = /^(?:-?\d{5,20}|@[a-zA-Z][a-zA-Z0-9_]{4,31})$/;
 
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10 phút
 const RATE_LIMIT_MAX_REQUESTS = 5;
@@ -30,9 +35,23 @@ function getClientIp(req: NextRequest): string {
   return "unknown";
 }
 
+let warnedMissingSalt = false;
+
 function hashIp(ip: string): string {
-  const salt = process.env.LEADS_IP_SALT || "gocafe-leads-v1";
-  return createHash("sha256").update(`${salt}:${ip}`).digest("hex");
+  const configuredSalt = process.env.LEADS_IP_SALT?.trim();
+  if (configuredSalt) {
+    return createHash("sha256").update(`${configuredSalt}:${ip}`).digest("hex");
+  }
+  if (process.env.NODE_ENV === "production" && !warnedMissingSalt) {
+    warnedMissingSalt = true;
+    console.warn(
+      "[leads] Thiếu biến môi trường LEADS_IP_SALT trên production; tạm dẫn xuất salt từ khóa bí mật server."
+    );
+  }
+  // Không dùng chuỗi salt cứng công khai trong source code: dẫn xuất HMAC từ secret phía server
+  return createHmac("sha256", serverEnv.SUPABASE_SERVICE_ROLE_KEY)
+    .update(`gocafe-leads-ip-v1:${ip}`)
+    .digest("hex");
 }
 
 function isPrivateOrReservedIpv4(ip: string): boolean {
@@ -135,10 +154,18 @@ async function notifyTenantLeadChannels(
   // 1. Gửi email thông báo qua Google Workspace SMTP (mặc định về info@go-cafe.com)
   await sendLeadNotificationEmail(payload, tenantConfig?.notifyEmails);
 
-  const token = tenantConfig?.telegramBotToken?.trim() || process.env.LEADS_TELEGRAM_BOT_TOKEN;
-  const chatId = tenantConfig?.telegramChatId?.trim() || process.env.LEADS_TELEGRAM_CHAT_ID;
+  const token = (
+    tenantConfig?.telegramBotToken?.trim() ||
+    process.env.LEADS_TELEGRAM_BOT_TOKEN ||
+    ""
+  ).trim();
+  const chatId = (
+    tenantConfig?.telegramChatId?.trim() ||
+    process.env.LEADS_TELEGRAM_CHAT_ID ||
+    ""
+  ).trim();
 
-  if (token && chatId) {
+  if (token && chatId && TELEGRAM_BOT_TOKEN_RE.test(token) && TELEGRAM_CHAT_ID_RE.test(chatId)) {
     const lines = [
       `[Lead mới] ${payload.formName}`,
       `Họ tên: ${payload.fullName}`,
@@ -215,29 +242,65 @@ export async function POST(req: NextRequest) {
   const admin = createSupabaseAdminClient();
   const normalizedSlug = parsed.data.pageSlug.toLowerCase();
 
-  // Xác định chính xác workspace_id & page_id từ slug trang đã published (chống giả mạo workspace)
-  const { data: slugRow, error: slugErr } = await admin
-    .from("page_slugs")
-    .select(
-      "page_id, pages!inner(id, workspace_id, status, archived_at, workspaces!inner(archived_at, features))"
-    )
-    .eq("slug", normalizedSlug)
-    .maybeSingle();
+  // Xác định chính xác workspace_id từ Host header (chế độ Đa Website) để tránh xung đột slug & rò dữ liệu liên tenant
+  const rawHost = req.headers.get("x-forwarded-host") || req.headers.get("host");
+  const tenant = await resolveTenantByHost(rawHost);
 
-  if (slugErr || !slugRow) {
-    return NextResponse.json(
-      { success: false, error: "Không tìm thấy trang đăng ký hợp lệ" },
-      { status: 404 }
-    );
-  }
-
-  const pageMeta = slugRow.pages as unknown as {
+  type SlugPageMeta = {
     id: string;
     workspace_id: string;
     status: string;
     archived_at: string | null;
     workspaces?: { archived_at: string | null; features: unknown } | null;
   };
+  type SlugQueryRow = { page_id: string; workspace_id: string; pages: unknown };
+
+  let slugRow: SlugQueryRow | null = null;
+  if (tenant?.workspaceId) {
+    const { data, error: slugErr } = await admin
+      .from("page_slugs")
+      .select(
+        "page_id, workspace_id, pages!inner(id, workspace_id, status, archived_at, workspaces!inner(archived_at, features))"
+      )
+      .eq("workspace_id", tenant.workspaceId)
+      .eq("slug", normalizedSlug)
+      .maybeSingle();
+    if (!slugErr && data) {
+      slugRow = data as SlugQueryRow;
+    }
+  } else {
+    // Chế độ Fallback (localhost / preview chưa gắn custom domain): ưu tiên workspace mặc định Gờ Café
+    const { data, error: slugErr } = await admin
+      .from("page_slugs")
+      .select(
+        "page_id, workspace_id, pages!inner(id, workspace_id, status, archived_at, workspaces!inner(archived_at, features))"
+      )
+      .eq("slug", normalizedSlug)
+      .limit(10);
+    if (!slugErr && Array.isArray(data) && data.length > 0) {
+      const rows = data as SlugQueryRow[];
+      slugRow =
+        rows.find((r) => r.workspace_id === GO_CAFE_WORKSPACE_ID) ??
+        rows.find((r) => {
+          const p = r.pages as SlugPageMeta | null;
+          return (
+            p?.status === "published" &&
+            p.archived_at === null &&
+            p.workspaces?.archived_at === null
+          );
+        }) ??
+        rows[0];
+    }
+  }
+
+  if (!slugRow) {
+    return NextResponse.json(
+      { success: false, error: "Không tìm thấy trang đăng ký hợp lệ" },
+      { status: 404 }
+    );
+  }
+
+  const pageMeta = slugRow.pages as unknown as SlugPageMeta;
 
   const wsFeatures = normalizeWorkspaceFeatures(pageMeta.workspaces?.features);
   if (

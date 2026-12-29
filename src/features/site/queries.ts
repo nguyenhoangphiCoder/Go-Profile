@@ -151,9 +151,15 @@ export async function getSiteConfigData(requestedShellId?: string): Promise<Site
     };
   });
 
-  const headerConfig = ((activeShell?.header_config as SiteHeaderConfig & {
+  const rawHeaderConfig = ((activeShell?.header_config as SiteHeaderConfig & {
     copyrightText?: string;
   }) || {}) as SiteHeaderConfig & { copyrightText?: string };
+
+  const canEdit = hasRole(role, "editor");
+  // Không trả secret tích hợp (telegramBotToken, webhookUrl...) về cho vai trò chỉ xem (viewer)
+  const headerConfig: SiteHeaderConfig & { copyrightText?: string } = canEdit
+    ? rawHeaderConfig
+    : { ...rawHeaderConfig, leadNotifications: undefined };
 
   const availableMedia = ((mediaData || []) as unknown as MediaRow[]).map((m) => ({
     id: m.id,
@@ -169,7 +175,7 @@ export async function getSiteConfigData(requestedShellId?: string): Promise<Site
 
   return {
     workspaceName: workspace.name,
-    canEdit: hasRole(role, "editor"),
+    canEdit,
     shells,
     activeShellId: activeShell?.id || "",
     activeShellName: activeShell?.name || workspace.name,

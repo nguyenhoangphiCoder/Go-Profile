@@ -82,7 +82,7 @@ describe("workspace đã lưu trữ", () => {
 
   it("lưu trữ workspace: trang công khai biến mất, link không chuyển hướng; khôi phục thì hiện lại", async () => {
     await db.query("UPDATE public.workspaces SET archived_at = now() WHERE id = $1", [wsB]);
-    expect(await publicPage("trang-b")).toMatchObject({ found: false, reason: "PAGE_UNPUBLISHED" });
+    expect(await publicPage("trang-b")).toMatchObject({ found: false, reason: "NOT_FOUND" });
     expect((await resolveLink(pageLinkId)).valid).toBe(false);
 
     await db.query("UPDATE public.workspaces SET archived_at = NULL WHERE id = $1", [wsB]);

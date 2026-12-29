@@ -1237,6 +1237,22 @@ export type Database = {
         };
         Returns: number;
       };
+      replace_draft_blocks_atomic: {
+        Args: {
+          p_workspace_id: string;
+          p_page_id: string;
+          p_revision_id: string;
+          p_blocks: Json;
+        };
+        Returns: Json;
+      };
+      reorder_site_nav_items_atomic: {
+        Args: {
+          p_workspace_id: string;
+          p_items: Json;
+        };
+        Returns: number;
+      };
       unpublish_page: {
         Args: {
           p_page_id: string;

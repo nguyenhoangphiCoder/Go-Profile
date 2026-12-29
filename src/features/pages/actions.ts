@@ -353,143 +353,33 @@ export async function saveDraftAction(
     newLockVersion = Number(newRev.lock_version);
   }
 
-  // 2. Đồng bộ các khối (page_blocks) & link placements
-  // Xóa placements cũ trước, sau đó xóa các blocks cũ của draft này (đảm bảo toàn vẹn khóa ngoại)
-  const { error: delPlacementsErr } = await privileged
-    .from("revision_link_placements")
-    .delete()
-    .eq("revision_id", activeDraftId);
-  if (delPlacementsErr) {
-    console.error("Lỗi xóa placements cũ:", delPlacementsErr);
-    return { success: false, error: "Không thể cập nhật danh sách liên kết của bản nháp" };
-  }
-
-  const { error: delBlocksErr } = await privileged
-    .from("page_blocks")
-    .delete()
-    .eq("revision_id", activeDraftId);
-  if (delBlocksErr) {
-    console.error("Lỗi xóa blocks cũ:", delBlocksErr);
-    return { success: false, error: "Không thể cập nhật danh sách khối nội dung" };
-  }
-
-  // Chuẩn hóa thứ tự position (1, 2, 3...) để không bao giờ trùng lặp constraint (revision_id, position)
-  const normalizedBlocks = blocks.map((b, index) => ({
-    ...b,
-    normalizedPosition: index + 1,
+  // 2. Đồng bộ nguyên tử toàn bộ khối (page_blocks), placements & revision_media_assets trong 1 transaction PostgreSQL
+  const blocksPayload = blocks.map((b) => ({
+    type: b.type,
+    isVisible: b.isVisible,
+    payload: b.payload,
+    placements: (b.placements ?? []).map((p) => ({
+      pageLinkId: p.pageLinkId ?? null,
+      linkId: p.linkId,
+      labelOverride: p.labelOverride ?? null,
+      mediaOverrideId: p.mediaOverrideId ?? null,
+    })),
   }));
 
-  if (normalizedBlocks.length > 0) {
-    // Thêm các blocks mới (luôn sinh UUID mới cho mỗi revision để không đụng khóa chính với revision đã sealed)
-    const blockInsertRows = normalizedBlocks.map((b) => ({
-      page_id: pageId,
-      revision_id: activeDraftId,
-      type: b.type,
-      position: b.normalizedPosition,
-      is_visible: b.isVisible,
-      payload: b.payload,
-    }));
+  const { error: replaceErr } = await privileged.rpc("replace_draft_blocks_atomic", {
+    p_workspace_id: ctx.workspace.id,
+    p_page_id: pageId,
+    p_revision_id: activeDraftId,
+    p_blocks: blocksPayload as unknown as Json,
+  });
 
-    const { data: insertedBlocks, error: blockErr } = await privileged
-      .from("page_blocks")
-      .insert(blockInsertRows)
-      .select("id, position");
-
-    if (blockErr || !insertedBlocks) {
-      console.error("Lỗi lưu blocks:", blockErr);
-      return { success: false, error: "Không thể lưu danh sách khối nội dung" };
-    }
-
-    // Map lại block ID theo position
-    const blockIdByPosition = new Map<number, string>();
-    ((insertedBlocks || []) as { id: string; position: number }[]).forEach((ib) => {
-      blockIdByPosition.set(ib.position, ib.id);
-    });
-
-    // 3. Đồng bộ link placements
-    // Tải toàn bộ page_links của trang một lần để: (a) chỉ chấp nhận pageLinkId thuộc đúng trang này,
-    // (b) tránh truy vấn lặp cho từng placement.
-    const { data: pageLinksData, error: pageLinksErr } = await privileged
-      .from("page_links")
-      .select("id, link_id, archived_at")
-      .eq("page_id", pageId);
-
-    if (pageLinksErr) {
-      console.error("Lỗi tải page_links:", pageLinksErr);
-      return { success: false, error: "Không thể tải danh sách liên kết của trang" };
-    }
-
-    const pageLinkIds = new Set<string>();
-    const activePageLinkByLinkId = new Map<string, string>();
-    for (const pl of pageLinksData || []) {
-      pageLinkIds.add(pl.id);
-      if (!pl.archived_at && !activePageLinkByLinkId.has(pl.link_id)) {
-        activePageLinkByLinkId.set(pl.link_id, pl.id);
-      }
-    }
-
-    // Mỗi page_link chỉ được xuất hiện 1 lần trong 1 revision (uq_placements_revision_link)
-    const usedPageLinkIds = new Set<string>();
-
-    for (const block of normalizedBlocks) {
-      if (!block.placements || block.placements.length === 0) continue;
-
-      const realBlockId = blockIdByPosition.get(block.normalizedPosition);
-      if (!realBlockId) continue;
-
-      let placementPosition = 0;
-      for (const placement of block.placements) {
-        let pageLinkId =
-          placement.pageLinkId && pageLinkIds.has(placement.pageLinkId)
-            ? placement.pageLinkId
-            : activePageLinkByLinkId.get(placement.linkId);
-
-        if (!pageLinkId) {
-          const { data: newPlk, error: plkErr } = await privileged
-            .from("page_links")
-            .insert({
-              page_id: pageId,
-              link_id: placement.linkId,
-            })
-            .select("id")
-            .single();
-
-          if (plkErr || !newPlk) {
-            console.error("Lỗi tạo page_link:", plkErr);
-            return {
-              success: false,
-              error: "Không thể gắn liên kết vào trang (liên kết có thể đã bị xóa)",
-            };
-          }
-          pageLinkId = newPlk.id;
-          pageLinkIds.add(newPlk.id);
-          activePageLinkByLinkId.set(placement.linkId, newPlk.id);
-        }
-
-        if (usedPageLinkIds.has(pageLinkId)) continue;
-        usedPageLinkIds.add(pageLinkId);
-        placementPosition += 1;
-
-        const { error: placementErr } = await privileged.from("revision_link_placements").insert({
-          page_id: pageId,
-          revision_id: activeDraftId,
-          block_id: realBlockId,
-          page_link_id: pageLinkId,
-          position: placementPosition,
-          label_override: placement.labelOverride || null,
-          media_override_id: placement.mediaOverrideId || null,
-        });
-
-        if (placementErr) {
-          console.error("Lỗi lưu placement:", placementErr);
-          return { success: false, error: "Không thể lưu vị trí liên kết trong khối nội dung" };
-        }
-      }
-    }
+  if (replaceErr) {
+    console.error("Lỗi lưu nguyên tử khối nội dung bản nháp:", replaceErr);
+    return {
+      success: false,
+      error: "Không thể lưu nội dung bản nháp. Dữ liệu cũ vẫn được giữ nguyên an toàn.",
+    };
   }
-
-  // 4. Ghi lại danh sách ảnh bản nháp đang dùng để kho media không cho xoá nhầm
-  await syncRevisionMedia(privileged, activeDraftId);
 
   if (!options?.skipRevalidate) {
     revalidatePath(`/admin/pages/${pageId}`);
@@ -633,19 +523,24 @@ export async function duplicatePageAction(sourcePageId: string) {
   const primarySlug = slugs.find((s) => s.is_current)?.slug || "trang";
   const newInternalName = `${sourcePage.internal_name} (Bản sao)`;
 
-  // Tìm slug duy nhất dạng `${primarySlug}-copy`
+  // Tìm slug duy nhất trong đúng workspace hiện tại dạng `${primarySlug}-copy`
   let candidateSlug = `${primarySlug}-copy`;
   let suffix = 1;
-  while (true) {
+  const MAX_SLUG_ATTEMPTS = 50;
+  while (suffix <= MAX_SLUG_ATTEMPTS) {
     const { data: existing } = await privileged
       .from("page_slugs")
       .select("slug")
+      .eq("workspace_id", ctx.workspace.id)
       .eq("slug", candidateSlug)
       .maybeSingle();
 
     if (!existing) break;
     suffix += 1;
-    candidateSlug = `${primarySlug}-copy-${suffix}`;
+    candidateSlug =
+      suffix <= MAX_SLUG_ATTEMPTS
+        ? `${primarySlug}-copy-${suffix}`
+        : `${primarySlug}-copy-${Date.now().toString(36)}`;
   }
 
   // Chọn revision nguồn: ưu tiên bản nháp mới nhất -> bản đang xuất bản -> revision_no lớn nhất

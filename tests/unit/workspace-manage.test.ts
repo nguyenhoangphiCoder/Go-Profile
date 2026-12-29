@@ -69,6 +69,9 @@ vi.mock("@/features/workspace/context", () => ({
     )
   ),
   getWorkspaceContext: vi.fn(() => Promise.resolve(h.state.ctx)),
+  requirePlatformAdmin: vi.fn(() =>
+    Promise.resolve(h.state.ctx?.isPlatformAdmin ? h.state.ctx : null)
+  ),
 }));
 vi.mock("@/features/workspace/members", () => ({
   getWorkspaceMembers: vi.fn(() => Promise.resolve({ members: h.state.members, invitations: [] })),

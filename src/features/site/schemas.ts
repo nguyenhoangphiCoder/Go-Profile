@@ -135,15 +135,30 @@ export const siteLeadNotificationsSchema = z
           .split(",")
           .map((s) => s.trim())
           .filter(Boolean);
-        return (
-          emails.length <= 5 &&
-          emails.every((e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))
-        );
+        return emails.length <= 5 && emails.every((e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e));
       }, "Danh sách email không hợp lệ (tối đa 5 email, cách nhau bằng dấu phẩy)")
       .optional()
       .default("info@go-cafe.com"),
-    telegramBotToken: z.string().trim().max(120).optional().default(""),
-    telegramChatId: z.string().trim().max(60).optional().default(""),
+    telegramBotToken: z
+      .string()
+      .trim()
+      .max(120)
+      .refine(
+        (v) => v === "" || /^\d{5,15}:[A-Za-z0-9_-]{20,80}$/.test(v),
+        "Telegram Bot Token không đúng định dạng (VD: 123456789:ABCdef...)"
+      )
+      .optional()
+      .default(""),
+    telegramChatId: z
+      .string()
+      .trim()
+      .max(60)
+      .refine(
+        (v) => v === "" || /^(?:-?\d{5,20}|@[a-zA-Z][a-zA-Z0-9_]{4,31})$/.test(v),
+        "Telegram Chat ID phải là số (VD: -1001234567890) hoặc @channel"
+      )
+      .optional()
+      .default(""),
     webhookUrl: z
       .string()
       .trim()

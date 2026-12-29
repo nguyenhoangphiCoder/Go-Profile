@@ -4,8 +4,9 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { WORKSPACE_DOMAINS_TAG } from "./domains";
 import { z } from "zod";
 import { createSupabaseAdminClient } from "@/lib/supabase/privileged";
+import { toSafeDbErrorMessage } from "@/lib/errors";
 import { logPlatformAudit } from "./audit";
-import { getWorkspaceContext } from "./context";
+import { requirePlatformAdmin } from "./context";
 import { normalizeDomainHost } from "./domain-utils";
 import { FORBIDDEN_ERROR } from "./types";
 
@@ -18,11 +19,6 @@ const upsertDomainSchema = z.object({
   homePageId: z.string().trim().optional().nullable(),
   isActive: z.boolean().default(true),
 });
-
-async function requirePlatformAdmin() {
-  const ctx = await getWorkspaceContext();
-  return ctx?.isPlatformAdmin ? ctx : null;
-}
 
 export async function upsertWorkspaceDomainAction(
   input: z.input<typeof upsertDomainSchema>
@@ -68,7 +64,7 @@ export async function upsertWorkspaceDomainAction(
       const msg =
         error?.code === "23505"
           ? `Tên miền "${normalized}" đã được gắn cho một workspace khác.`
-          : error?.message || "Không cập nhật được tên miền.";
+          : toSafeDbErrorMessage(error, "Không cập nhật được tên miền.");
       return { success: false, error: msg };
     }
 
@@ -107,7 +103,7 @@ export async function upsertWorkspaceDomainAction(
     const msg =
       error?.code === "23505"
         ? `Tên miền "${normalized}" đã tồn tại trên hệ thống.`
-        : error?.message || "Không thêm được tên miền.";
+        : toSafeDbErrorMessage(error, "Không thêm được tên miền.");
     return { success: false, error: msg };
   }
 
