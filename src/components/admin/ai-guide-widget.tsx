@@ -71,7 +71,9 @@ function RichReplyText({ text }: { text: string }) {
           return (
             <div key={i} className="flex items-start gap-1.5 pl-1">
               <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-600/70" />
-              <span className="flex-1">{renderInlineFormatting(trimmed.replace(/^[-•*]\s+/, ""))}</span>
+              <span className="flex-1">
+                {renderInlineFormatting(trimmed.replace(/^[-•*]\s+/, ""))}
+              </span>
             </div>
           );
         }
@@ -155,8 +157,7 @@ export function AiGuideWidget({ workspaceName }: AiGuideWidgetProps) {
       });
 
       const data = (await res.json().catch(() => null)) as
-        | (AiGuideResponse & { error?: string })
-        | null;
+        (AiGuideResponse & { error?: string }) | null;
 
       if (!res.ok || !data?.reply) {
         setMessages((prev) => [
@@ -228,9 +229,9 @@ export function AiGuideWidget({ workspaceName }: AiGuideWidgetProps) {
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Mở Trợ lý AI hướng dẫn sử dụng"
-          className="fixed bottom-4 right-4 z-40 inline-flex items-center gap-2 rounded-full bg-neutral-900 px-4 py-2.5 text-xs font-semibold text-white shadow-lg shadow-neutral-900/20 ring-1 ring-white/15 transition-all hover:bg-neutral-800 hover:-translate-y-0.5 active:translate-y-0"
+          className="fixed bottom-4 right-4 z-40 inline-flex items-center gap-2 rounded-full bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white shadow-lg shadow-blue-600/25 ring-1 ring-white/20 transition-all hover:bg-blue-700 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
         >
-          <Sparkles className="h-4 w-4 text-amber-300" />
+          <Sparkles className="h-4 w-4 text-sky-200" />
           <span>Trợ lý AI</span>
         </button>
       ) : (
@@ -239,10 +240,10 @@ export function AiGuideWidget({ workspaceName }: AiGuideWidgetProps) {
           className="fixed bottom-4 right-4 z-40 flex h-[min(600px,calc(100vh-5rem))] w-[min(410px,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xl shadow-neutral-900/20"
         >
           {/* Header */}
-          <div className="flex items-center justify-between gap-2 border-b border-neutral-200 bg-neutral-900 px-4 py-3 text-white">
+          <div className="flex items-center justify-between gap-2 border-b border-blue-700 bg-blue-600 px-4 py-3 text-white">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-400/15 ring-1 ring-amber-300/30">
-                <Sparkles className="h-4 w-4 text-amber-300" />
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25">
+                <Sparkles className="h-4 w-4 text-sky-100" />
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
@@ -329,7 +330,7 @@ export function AiGuideWidget({ workspaceName }: AiGuideWidgetProps) {
                   className={msg.role === "user" ? "flex justify-end" : "flex justify-start"}
                 >
                   {msg.role === "user" ? (
-                    <div className="max-w-[85%] rounded-2xl rounded-br-sm bg-neutral-900 px-3.5 py-2.5 text-[13px] leading-relaxed text-white shadow-xs">
+                    <div className="max-w-[85%] rounded-2xl rounded-br-sm bg-blue-600 px-3.5 py-2.5 text-[13px] leading-relaxed text-white shadow-xs">
                       {msg.content}
                     </div>
                   ) : (
@@ -415,7 +416,7 @@ export function AiGuideWidget({ workspaceName }: AiGuideWidgetProps) {
                 type="submit"
                 disabled={loading || !input.trim()}
                 aria-label="Gửi câu hỏi"
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-neutral-900 text-white transition-colors hover:bg-neutral-800 disabled:cursor-not-allowed disabled:bg-neutral-300"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-600 text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-neutral-300 cursor-pointer"
               >
                 <Send className="h-3.5 w-3.5" />
               </button>

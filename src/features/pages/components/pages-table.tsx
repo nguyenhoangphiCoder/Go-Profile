@@ -150,7 +150,7 @@ export function PagesTable({ initialPages, archivedPages = [], canEdit = true }:
                   }}
                   className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                     active
-                      ? "bg-foreground text-background shadow-2xs"
+                      ? "bg-primary text-primary-foreground shadow-2xs"
                       : "text-muted-foreground hover:text-foreground hover:bg-muted"
                   }`}
                 >
@@ -391,7 +391,7 @@ export function PagesTable({ initialPages, archivedPages = [], canEdit = true }:
                                     republish: true,
                                   })
                                 }
-                                className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-foreground text-background hover:opacity-90 text-xs font-semibold transition-opacity cursor-pointer disabled:opacity-50"
+                                className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-primary text-primary-foreground hover:bg-blue-700 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
                                 title="Khôi phục và bật hiển thị công khai lại ngay"
                               >
                                 <Globe className="w-3.5 h-3.5" />

@@ -135,7 +135,7 @@ export function SiteConfigModals({
               <button
                 type="button"
                 onClick={onImportShellJson}
-                className="px-4 py-2 rounded-xl bg-foreground text-background text-xs font-semibold hover:opacity-90 cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-semibold hover:bg-blue-700 cursor-pointer"
               >
                 Áp dụng JSON
               </button>
@@ -283,7 +283,7 @@ export function SiteConfigModals({
                 <button
                   type="submit"
                   disabled={isPending || !formLabel.trim()}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-foreground text-background hover:opacity-90 disabled:opacity-50 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-primary text-primary-foreground hover:bg-blue-700 disabled:opacity-50 cursor-pointer"
                 >
                   {isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   <span>
@@ -353,7 +353,7 @@ export function SiteConfigModals({
                 <button
                   type="submit"
                   disabled={isPending || !shellNameInput.trim()}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-foreground text-background hover:opacity-90 disabled:opacity-50 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-primary text-primary-foreground hover:bg-blue-700 disabled:opacity-50 cursor-pointer"
                 >
                   {isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   <span>{shellModal === "create" ? "Tạo bộ mới" : "Lưu tên"}</span>

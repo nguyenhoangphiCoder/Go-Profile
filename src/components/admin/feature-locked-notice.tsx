@@ -40,7 +40,7 @@ export function FeatureLockedNotice({
         <div className="pt-2">
           <Link
             href="/admin"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-foreground text-background text-xs font-semibold hover:opacity-90"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-semibold hover:bg-blue-700 transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             Quay về Bảng điều khiển
