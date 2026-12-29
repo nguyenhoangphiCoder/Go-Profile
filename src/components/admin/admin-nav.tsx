@@ -41,12 +41,12 @@ const ACCENT_STYLES: Record<
   }
 > = {
   amber: {
-    activeItem: "bg-amber-50 text-amber-950 font-semibold shadow-2xs ring-1 ring-amber-200/90",
-    activeBar: "bg-amber-500",
-    activeIconWrap: "bg-amber-100",
-    activeIcon: "text-amber-700",
-    idleIcon: "text-amber-600 group-hover:text-amber-700",
-    hoverItem: "hover:bg-amber-50/70 hover:text-stone-900",
+    activeItem: "bg-blue-50 text-blue-950 font-semibold shadow-2xs ring-1 ring-blue-200/90",
+    activeBar: "bg-blue-600",
+    activeIconWrap: "bg-blue-100",
+    activeIcon: "text-blue-700",
+    idleIcon: "text-blue-600 group-hover:text-blue-700",
+    hoverItem: "hover:bg-blue-50/70 hover:text-slate-900",
   },
   sky: {
     activeItem: "bg-sky-50 text-sky-950 font-semibold shadow-2xs ring-1 ring-sky-200/90",
@@ -241,7 +241,7 @@ export function AdminNav({
     <nav className="space-y-5" aria-label="Điều hướng chính">
       {groups.map((group) => (
         <div key={group.label} className="space-y-1">
-          <p className="px-3 text-[10.5px] font-bold uppercase tracking-wider text-stone-500">
+          <p className="px-3 text-[10.5px] font-bold uppercase tracking-wider text-blue-900/55">
             {group.label}
           </p>
           <div className="space-y-0.5">

@@ -152,7 +152,7 @@ export function WorkspaceSwitcher({
             className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground truncate"
             title={isPlatformAdmin ? "SuperAdmin: toàn quyền mọi workspace" : undefined}
           >
-            {isPlatformAdmin && <ShieldCheck className="w-3 h-3 text-amber-600 shrink-0" />}
+            {isPlatformAdmin && <ShieldCheck className="w-3 h-3 text-blue-600 shrink-0" />}
             <span className="truncate">{isPlatformAdmin ? "SuperAdmin" : ROLE_LABELS[role]}</span>
           </span>
           <span
