@@ -35,14 +35,14 @@ export default async function AdminDashboardPage() {
   return (
     <div className="max-w-6xl mx-auto space-y-6 pb-10">
       {/* 1. Clean Operational Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-slate-200">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-slate-300">
         <div className="space-y-1 min-w-0">
-          <div className="flex items-center gap-2 text-xs text-slate-500">
-            <span className="font-medium text-slate-700">{ctx.workspace.name}</span>
+          <div className="flex items-center gap-2 text-xs text-slate-600">
+            <span className="font-semibold text-slate-800">{ctx.workspace.name}</span>
             <span>·</span>
-            <span>{roleLabel}</span>
+            <span className="font-medium">{roleLabel}</span>
           </div>
-          <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900 truncate">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-950 truncate">
             Xin chào, {displayName}
           </h1>
         </div>
@@ -53,23 +53,23 @@ export default async function AdminDashboardPage() {
               href={`/${summary.primaryPublicSlug}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-slate-200 bg-white text-[13px] font-medium text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors"
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-slate-300 bg-white text-[13px] font-semibold text-slate-800 hover:bg-slate-100 hover:border-slate-400 transition-colors shadow-2xs"
             >
-              <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
+              <ExternalLink className="w-3.5 h-3.5 text-slate-600" />
               <span>Xem trang chính</span>
             </a>
           )}
           <Link
             href="/admin/site"
-            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-slate-200 bg-white text-[13px] font-medium text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors"
+            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-slate-300 bg-white text-[13px] font-semibold text-slate-800 hover:bg-slate-100 hover:border-slate-400 transition-colors shadow-2xs"
           >
-            <Globe className="w-3.5 h-3.5 text-slate-400" />
+            <Globe className="w-3.5 h-3.5 text-slate-600" />
             <span>Cấu hình Website</span>
           </Link>
           {canEdit && (
             <Link
               href="/admin/pages/new"
-              className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-primary text-primary-foreground text-[13px] font-medium hover:bg-blue-700 transition-colors"
+              className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-primary text-primary-foreground text-[13px] font-semibold hover:bg-blue-800 transition-colors shadow-xs"
             >
               <Plus className="w-4 h-4" />
               <span>Tạo trang mới</span>
@@ -82,29 +82,29 @@ export default async function AdminDashboardPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
         <Link
           href="/admin/pages"
-          className="group rounded-xl border border-slate-200 bg-white p-4 hover:border-blue-300 transition-colors flex flex-col justify-between gap-3"
+          className="group rounded-xl border border-slate-300/90 bg-white p-4 shadow-2xs hover:border-blue-500 transition-colors flex flex-col justify-between gap-3"
         >
-          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+          <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
             <span>Trang xuất bản</span>
-            <FileText className="w-4 h-4 text-slate-400 group-hover:text-blue-600 transition-colors" />
+            <FileText className="w-4 h-4 text-slate-500 group-hover:text-blue-700 transition-colors" />
           </div>
           <div>
             <div className="flex items-baseline gap-1.5">
-              <span className="text-2xl font-semibold tracking-tight text-slate-900 tabular-nums">
+              <span className="text-2xl font-bold tracking-tight text-slate-950 tabular-nums">
                 {summary.publishedPagesCount}
               </span>
-              <span className="text-xs text-slate-400 tabular-nums">
+              <span className="text-xs font-medium text-slate-600 tabular-nums">
                 / {summary.totalPagesCount} trang
               </span>
             </div>
             <div className="mt-2.5 flex items-center gap-2">
-              <div className="flex-1 h-1 rounded-full bg-slate-100 overflow-hidden">
+              <div className="flex-1 h-1.5 rounded-full bg-slate-200 overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-blue-600"
+                  className="h-full rounded-full bg-blue-700"
                   style={{ width: `${publishedRatio}%` }}
                 />
               </div>
-              <span className="text-[11px] text-slate-500 tabular-nums shrink-0">
+              <span className="text-[11px] font-medium text-slate-600 tabular-nums shrink-0">
                 {summary.draftPagesCount} nháp
               </span>
             </div>
@@ -113,17 +113,17 @@ export default async function AdminDashboardPage() {
 
         <Link
           href="/admin/reports"
-          className="group rounded-xl border border-slate-200 bg-white p-4 hover:border-blue-300 transition-colors flex flex-col justify-between gap-3"
+          className="group rounded-xl border border-slate-300/90 bg-white p-4 shadow-2xs hover:border-blue-500 transition-colors flex flex-col justify-between gap-3"
         >
-          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+          <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
             <span>Tổng lượt bấm</span>
-            <BarChart3 className="w-4 h-4 text-slate-400 group-hover:text-blue-600 transition-colors" />
+            <BarChart3 className="w-4 h-4 text-slate-500 group-hover:text-blue-700 transition-colors" />
           </div>
           <div>
-            <span className="text-2xl font-semibold tracking-tight text-slate-900 tabular-nums block">
+            <span className="text-2xl font-bold tracking-tight text-slate-950 tabular-nums block">
               {summary.totalClicksCount.toLocaleString("vi-VN")}
             </span>
-            <p className="mt-1.5 text-[11px] text-slate-500 truncate">
+            <p className="mt-1.5 text-[11px] font-medium text-slate-600 truncate">
               {summary.clicksSummaryText}
             </p>
           </div>
@@ -131,24 +131,24 @@ export default async function AdminDashboardPage() {
 
         <Link
           href="/admin/leads"
-          className="group rounded-xl border border-slate-200 bg-white p-4 hover:border-blue-300 transition-colors flex flex-col justify-between gap-3"
+          className="group rounded-xl border border-slate-300/90 bg-white p-4 shadow-2xs hover:border-blue-500 transition-colors flex flex-col justify-between gap-3"
         >
-          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+          <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
             <span>Khách hàng (Leads)</span>
-            <Users className="w-4 h-4 text-slate-400 group-hover:text-blue-600 transition-colors" />
+            <Users className="w-4 h-4 text-slate-500 group-hover:text-blue-700 transition-colors" />
           </div>
           <div>
             <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-semibold tracking-tight text-slate-900 tabular-nums">
+              <span className="text-2xl font-bold tracking-tight text-slate-950 tabular-nums">
                 {summary.totalLeadsCount.toLocaleString("vi-VN")}
               </span>
               {summary.newLeadsCount > 0 && (
-                <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-1.5 py-0.5 rounded-md tabular-nums">
+                <span className="text-[11px] font-bold text-emerald-800 bg-emerald-100 border border-emerald-300 px-1.5 py-0.5 rounded-md tabular-nums">
                   +{summary.newLeadsCount} mới
                 </span>
               )}
             </div>
-            <p className="mt-1.5 text-[11px] text-slate-500 truncate">
+            <p className="mt-1.5 text-[11px] font-medium text-slate-600 truncate">
               {summary.newLeadsCount > 0
                 ? `${summary.newLeadsCount} yêu cầu đang chờ liên hệ`
                 : "Không có yêu cầu mới chưa xử lý"}
@@ -158,20 +158,20 @@ export default async function AdminDashboardPage() {
 
         <Link
           href="/admin/links"
-          className="group rounded-xl border border-slate-200 bg-white p-4 hover:border-blue-300 transition-colors flex flex-col justify-between gap-3"
+          className="group rounded-xl border border-slate-300/90 bg-white p-4 shadow-2xs hover:border-blue-500 transition-colors flex flex-col justify-between gap-3"
         >
-          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+          <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
             <span>Liên kết &amp; Chi nhánh</span>
-            <Link2 className="w-4 h-4 text-slate-400 group-hover:text-blue-600 transition-colors" />
+            <Link2 className="w-4 h-4 text-slate-500 group-hover:text-blue-700 transition-colors" />
           </div>
           <div>
             <div className="flex items-baseline gap-1.5">
-              <span className="text-2xl font-semibold tracking-tight text-slate-900 tabular-nums">
+              <span className="text-2xl font-bold tracking-tight text-slate-950 tabular-nums">
                 {summary.totalLinksCount}
               </span>
-              <span className="text-xs text-slate-400">liên kết</span>
+              <span className="text-xs font-medium text-slate-600">liên kết</span>
             </div>
-            <p className="mt-1.5 text-[11px] text-slate-500 truncate tabular-nums">
+            <p className="mt-1.5 text-[11px] font-medium text-slate-600 truncate tabular-nums">
               {summary.activeLinksCount} đang bật · {summary.branchesCount} chi nhánh
             </p>
           </div>
@@ -181,17 +181,17 @@ export default async function AdminDashboardPage() {
       {/* 3. Main Operational Grid (Table 8 cols + Sidebar panel 4 cols) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left: Recent Pages Table */}
-        <div className="lg:col-span-8 rounded-xl border border-slate-200 bg-white overflow-hidden">
-          <div className="px-4 sm:px-5 py-3.5 border-b border-slate-200/80 flex items-center justify-between gap-3">
+        <div className="lg:col-span-8 rounded-xl border border-slate-300/90 bg-white shadow-2xs overflow-hidden">
+          <div className="px-4 sm:px-5 py-3 border-b border-slate-200 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <h2 className="text-sm font-semibold text-slate-900">Trang cập nhật gần đây</h2>
-              <span className="text-[11px] font-medium text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded tabular-nums">
+              <h2 className="text-sm font-bold text-slate-950">Trang cập nhật gần đây</h2>
+              <span className="text-[11px] font-semibold text-slate-700 bg-slate-200/80 px-1.5 py-0.5 rounded tabular-nums">
                 {summary.totalPagesCount}
               </span>
             </div>
             <Link
               href="/admin/pages"
-              className="text-xs font-medium text-blue-600 hover:text-blue-700 inline-flex items-center gap-0.5 transition-colors"
+              className="text-xs font-semibold text-blue-700 hover:text-blue-800 inline-flex items-center gap-0.5 transition-colors"
             >
               <span>Tất cả trang</span>
               <ChevronRight className="w-3.5 h-3.5" />
@@ -302,12 +302,12 @@ export default async function AdminDashboardPage() {
         </div>
 
         {/* Right: Clean Navigation List */}
-        <div className="lg:col-span-4 rounded-xl border border-slate-200 bg-white overflow-hidden">
-          <div className="px-4 py-3.5 border-b border-slate-200/80">
-            <h2 className="text-sm font-semibold text-slate-900">Truy cập nhanh</h2>
+        <div className="lg:col-span-4 rounded-xl border border-slate-300/90 bg-white shadow-2xs overflow-hidden">
+          <div className="px-4 py-3 border-b border-slate-200">
+            <h2 className="text-sm font-bold text-slate-950">Truy cập nhanh</h2>
           </div>
 
-          <nav className="divide-y divide-slate-100">
+          <nav className="divide-y divide-slate-200/70">
             {[
               {
                 href: "/admin/branches",

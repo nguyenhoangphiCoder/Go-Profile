@@ -308,10 +308,10 @@ export function PagesTable({ initialPages, archivedPages = [], canEdit = true }:
                     {/* 2. Loại (căn thẳng hàng, không nhảy vị trí theo độ dài tiêu đề) */}
                     <td className="py-2 px-2.5 whitespace-nowrap hidden md:table-cell">
                       <span
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium ${
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold border ${
                           page.pageKind === "landing"
-                            ? "bg-amber-500/10 text-amber-700 dark:text-amber-400"
-                            : "bg-muted text-muted-foreground"
+                            ? "bg-amber-100 text-amber-900 border-amber-300"
+                            : "bg-slate-200/80 text-slate-800 border-slate-300"
                         }`}
                       >
                         {page.pageKind === "landing" ? (
@@ -334,10 +334,10 @@ export function PagesTable({ initialPages, archivedPages = [], canEdit = true }:
                           </StatusBadge>
                           {page.hasDraft && (
                             <span
-                              className="inline-flex items-center gap-1 text-[11px] text-amber-600 dark:text-amber-400 font-medium"
+                              className="inline-flex items-center gap-1 text-[11px] text-amber-800 font-semibold"
                               title="Trang có thay đổi bản nháp chưa xuất bản"
                             >
-                              <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                              <span className="w-1.5 h-1.5 rounded-full bg-amber-600" />
                               <span>Có nháp</span>
                             </span>
                           )}

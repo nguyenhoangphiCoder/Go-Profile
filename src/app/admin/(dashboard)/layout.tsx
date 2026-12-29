@@ -181,23 +181,23 @@ export default async function AdminDashboardLayout({ children }: { children: Rea
         </header>
 
         {/* Desktop Topbar */}
-        <header className="h-14 border-b border-border/70 hidden md:flex items-center justify-between px-8 bg-card/90 backdrop-blur-md shrink-0 sticky top-0 z-20">
-          <div className="flex items-center gap-2 text-[13px] text-muted-foreground">
-            <span>Workspace</span>
-            <span className="text-border">/</span>
-            <span className="text-foreground font-semibold">{ctx.workspace.name}</span>
+        <header className="h-14 border-b border-slate-300/80 hidden md:flex items-center justify-between px-8 bg-white shrink-0 sticky top-0 z-20 shadow-2xs">
+          <div className="flex items-center gap-2 text-[13px] text-slate-600">
+            <span className="font-medium">Workspace</span>
+            <span className="text-slate-400">/</span>
+            <span className="text-slate-900 font-bold">{ctx.workspace.name}</span>
           </div>
           <div className="flex items-center gap-3">
             {publicUrl ? (
               <Link
                 href={publicUrl}
-                className="text-xs font-medium text-foreground hover:bg-muted transition-colors inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-border bg-background"
+                className="text-xs font-semibold text-blue-800 bg-blue-50 hover:bg-blue-700 hover:text-white border border-blue-300 hover:border-blue-700 transition-colors inline-flex items-center gap-1.5 h-8 px-3 rounded-lg"
                 target="_blank"
                 rel="noopener noreferrer"
               >
                 <span>Xem trang công khai</span>
-                <span className="font-mono text-[11px] text-muted-foreground">({publicUrl})</span>
-                <ExternalLink className="w-3.5 h-3.5 text-muted-foreground" />
+                <span className="font-mono text-[11px] opacity-80">({publicUrl})</span>
+                <ExternalLink className="w-3.5 h-3.5" />
               </Link>
             ) : (
               <span
