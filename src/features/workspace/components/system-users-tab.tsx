@@ -328,7 +328,7 @@ export function SystemUsersTab({
                       setResetUserId(null);
                       if (!assignWsId && activeWorkspaces[0]) setAssignWsId(activeWorkspaces[0].id);
                     }}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border text-xs hover:bg-muted cursor-pointer disabled:opacity-40"
+                    className="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg border border-blue-200/90 bg-blue-50 text-blue-700 hover:bg-blue-600 hover:text-white hover:border-blue-600 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     Gán Workspace
@@ -342,7 +342,7 @@ export function SystemUsersTab({
                       setAssignUserId(null);
                       setNewPassword("");
                     }}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border text-xs hover:bg-muted cursor-pointer disabled:opacity-40"
+                    className="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg border border-sky-200/90 bg-sky-50/80 text-sky-700 hover:bg-sky-600 hover:text-white hover:border-sky-600 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40"
                   >
                     <KeyRound className="w-3.5 h-3.5" />
                     Đổi mật khẩu
@@ -365,10 +365,10 @@ export function SystemUsersTab({
                           onConfirm: () => toggleSuperAdminAction(u.userId, !u.isSuperAdmin),
                         })
                       }
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border text-xs hover:bg-muted cursor-pointer disabled:opacity-40"
+                      className="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg border border-amber-200/90 bg-amber-50/80 text-amber-700 hover:bg-amber-500 hover:text-white hover:border-amber-500 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40"
                     >
                       {u.isSuperAdmin ? (
-                        <ShieldOff className="w-3.5 h-3.5 text-amber-600" />
+                        <ShieldOff className="w-3.5 h-3.5" />
                       ) : (
                         <Shield className="w-3.5 h-3.5" />
                       )}
@@ -393,10 +393,10 @@ export function SystemUsersTab({
                           onConfirm: () => togglePlatformUserBanAction(u.userId, !u.isBanned),
                         })
                       }
-                      className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs cursor-pointer disabled:opacity-40 ${
+                      className={`inline-flex items-center gap-1 h-8 px-2.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40 ${
                         u.isBanned
-                          ? "border-emerald-500/40 text-emerald-700 hover:bg-emerald-500/10"
-                          : "border-red-500/30 text-red-600 hover:bg-red-500/10"
+                          ? "border-emerald-200/90 bg-emerald-50/80 text-emerald-700 hover:bg-emerald-600 hover:text-white hover:border-emerald-600"
+                          : "border-red-200/90 bg-red-50/80 text-red-600 hover:bg-red-600 hover:text-white hover:border-red-600"
                       }`}
                     >
                       {u.isBanned ? (

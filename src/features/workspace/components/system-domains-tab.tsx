@@ -301,7 +301,7 @@ export function SystemDomainsTab({
                           setEditingId(item.id);
                           setEditHomePageId(item.homePageId ?? "");
                         }}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border text-xs hover:bg-muted cursor-pointer disabled:opacity-40"
+                        className="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg border border-blue-200/90 bg-blue-50 text-blue-700 hover:bg-blue-600 hover:text-white hover:border-blue-600 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40"
                       >
                         <Pencil className="w-3.5 h-3.5" />
                         Đổi trang chủ
@@ -312,16 +312,20 @@ export function SystemDomainsTab({
                         onClick={() =>
                           run(() => toggleWorkspaceDomainAction(item.id, !item.isActive))
                         }
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border text-xs hover:bg-muted cursor-pointer disabled:opacity-40"
+                        className={`inline-flex items-center gap-1 h-8 px-2.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40 ${
+                          item.isActive
+                            ? "border-amber-200/90 bg-amber-50/80 text-amber-700 hover:bg-amber-500 hover:text-white hover:border-amber-500"
+                            : "border-emerald-200/90 bg-emerald-50/80 text-emerald-700 hover:bg-emerald-600 hover:text-white hover:border-emerald-600"
+                        }`}
                       >
                         {item.isActive ? (
                           <>
-                            <PauseCircle className="w-3.5 h-3.5 text-amber-600" />
+                            <PauseCircle className="w-3.5 h-3.5" />
                             Tạm tắt
                           </>
                         ) : (
                           <>
-                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                            <CheckCircle2 className="w-3.5 h-3.5" />
                             Kích hoạt
                           </>
                         )}
@@ -330,7 +334,7 @@ export function SystemDomainsTab({
                         type="button"
                         disabled={isPending}
                         onClick={() => setDeleteTarget(item)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-red-500/30 text-red-600 text-xs hover:bg-red-500/10 cursor-pointer disabled:opacity-40"
+                        className="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg border border-red-200/90 bg-red-50/80 text-red-600 hover:bg-red-600 hover:text-white hover:border-red-600 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                         Xóa

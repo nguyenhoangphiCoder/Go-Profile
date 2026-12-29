@@ -157,7 +157,7 @@ export function MembersManager({
                     run(() => removeMemberAction(m.userId));
                   }
                 }}
-                className="p-2 rounded-lg text-muted-foreground hover:text-red-600 hover:bg-red-500/10 cursor-pointer disabled:opacity-40"
+                className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-red-200/90 bg-red-50/70 text-red-600 hover:bg-red-600 hover:text-white hover:border-red-600 transition-colors cursor-pointer disabled:opacity-40"
                 aria-label={`Xoá ${m.email ?? "thành viên"}`}
               >
                 <UserMinus className="w-4 h-4" />
@@ -193,7 +193,7 @@ export function MembersManager({
                   type="button"
                   disabled={isPending}
                   onClick={() => run(() => inviteMemberAction({ email: i.email, role: i.role }))}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border text-xs hover:bg-muted cursor-pointer disabled:opacity-40"
+                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-blue-200/90 bg-blue-50 text-blue-700 hover:bg-blue-600 hover:text-white hover:border-blue-600 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40"
                 >
                   <RotateCw className="w-3.5 h-3.5" />
                   Gửi lại
@@ -202,7 +202,7 @@ export function MembersManager({
                   type="button"
                   disabled={isPending}
                   onClick={() => run(() => revokeInvitationAction(i.id))}
-                  className="p-2 rounded-lg text-muted-foreground hover:text-red-600 hover:bg-red-500/10 cursor-pointer disabled:opacity-40"
+                  className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-red-200/90 bg-red-50/70 text-red-600 hover:bg-red-600 hover:text-white hover:border-red-600 transition-colors cursor-pointer disabled:opacity-40"
                   aria-label={`Thu hồi lời mời ${i.email}`}
                 >
                   <Trash2 className="w-4 h-4" />

@@ -167,16 +167,20 @@ export function MediaGrid({ initialAssets, canEdit = true }: MediaGridProps) {
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between pt-1 border-t border-border/40">
+                  <div className="flex items-center justify-between gap-1.5 pt-1.5 border-t border-border/40">
                     <button
                       onClick={() => handleCopyUrl(asset)}
-                      className="inline-flex items-center gap-1 min-h-9 sm:min-h-0 -ml-1 px-1 rounded-md text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                      className={`inline-flex items-center gap-1 h-7 px-2 rounded-lg border text-[11px] font-semibold transition-colors cursor-pointer ${
+                        copiedId === asset.id
+                          ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                          : "border-blue-200/90 bg-blue-50 text-blue-700 hover:bg-blue-600 hover:text-white hover:border-blue-600"
+                      }`}
                       title="Sao chép URL CDN"
                     >
                       {copiedId === asset.id ? (
                         <>
-                          <Check className="w-3 h-3 text-emerald-500" />
-                          <span className="text-emerald-500">Đã chép</span>
+                          <Check className="w-3 h-3" />
+                          <span>Đã chép</span>
                         </>
                       ) : (
                         <>
@@ -190,7 +194,7 @@ export function MediaGrid({ initialAssets, canEdit = true }: MediaGridProps) {
                       <button
                         onClick={() => handleDelete(asset)}
                         disabled={asset.isReferenced}
-                        className="w-9 h-9 sm:w-7 sm:h-7 flex items-center justify-center -mr-1 rounded-md text-muted-foreground hover:text-red-500 hover:bg-red-500/10 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                        className="w-7 h-7 inline-flex items-center justify-center rounded-lg border border-red-200/90 bg-red-50/70 text-red-600 hover:bg-red-600 hover:text-white hover:border-red-600 disabled:opacity-35 disabled:border-slate-200 disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed transition-colors cursor-pointer"
                         title={
                           asset.isReferenced
                             ? "Không thể xóa ảnh đang được sử dụng"

@@ -676,7 +676,7 @@ export function SystemManager({
                           setRenamingWsId(ws.id);
                           setRenameValue(ws.name);
                         }}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border text-xs hover:bg-muted cursor-pointer disabled:opacity-40"
+                        className="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg border border-blue-200/90 bg-blue-50 text-blue-700 hover:bg-blue-600 hover:text-white hover:border-blue-600 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40"
                       >
                         <Pencil className="w-3.5 h-3.5" />
                         Đổi tên
@@ -685,7 +685,7 @@ export function SystemManager({
                       <button
                         type="button"
                         onClick={() => setExpandedWsId(isExpanded ? null : ws.id)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border text-xs hover:bg-muted cursor-pointer"
+                        className="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg border border-sky-200/90 bg-sky-50/80 text-sky-700 hover:bg-sky-600 hover:text-white hover:border-sky-600 text-xs font-semibold transition-colors cursor-pointer"
                       >
                         <Settings2 className="w-3.5 h-3.5" />
                         Gói &amp; Giới hạn
@@ -707,7 +707,11 @@ export function SystemManager({
                               setArchiveTarget(ws);
                             }
                           }}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border text-xs hover:bg-muted cursor-pointer disabled:opacity-40"
+                          className={`inline-flex items-center gap-1 h-8 px-2.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40 ${
+                            ws.archivedAt
+                              ? "border-emerald-200/90 bg-emerald-50/80 text-emerald-700 hover:bg-emerald-600 hover:text-white hover:border-emerald-600"
+                              : "border-amber-200/90 bg-amber-50/80 text-amber-700 hover:bg-amber-500 hover:text-white hover:border-amber-500"
+                          }`}
                         >
                           {ws.archivedAt ? (
                             <ArchiveRestore className="w-3.5 h-3.5" />

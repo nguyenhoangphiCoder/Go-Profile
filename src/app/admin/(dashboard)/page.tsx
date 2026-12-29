@@ -196,24 +196,32 @@ export default async function AdminDashboardPage() {
                     </div>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
-                    {p.status === "published" && p.slug && (
+                    <Link
+                      href={`/admin/pages/${p.id}`}
+                      className="h-8 px-3 rounded-lg border border-blue-200/90 bg-blue-50 text-blue-700 hover:bg-blue-600 hover:text-white hover:border-blue-600 text-xs font-semibold shadow-2xs inline-flex items-center gap-1.5 transition-colors"
+                    >
+                      <Pencil className="w-3.5 h-3.5" />
+                      <span>Sửa</span>
+                    </Link>
+                    {p.status === "published" && p.slug ? (
                       <a
                         href={`/${p.slug}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="w-8 h-8 rounded-lg border border-border bg-background hover:bg-muted text-muted-foreground hover:text-foreground inline-flex items-center justify-center transition-colors"
+                        className="w-8 h-8 rounded-lg border border-sky-200/90 bg-sky-50/70 text-sky-700 hover:bg-sky-600 hover:text-white hover:border-sky-600 inline-flex items-center justify-center transition-colors"
                         title="Xem trang công khai"
                       >
                         <ExternalLink className="w-3.5 h-3.5" />
                       </a>
+                    ) : (
+                      <span
+                        className="w-8 h-8 rounded-lg border border-slate-200/70 bg-slate-50 text-slate-300 inline-flex items-center justify-center cursor-not-allowed"
+                        title="Trang chưa xuất bản"
+                        aria-hidden="true"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </span>
                     )}
-                    <Link
-                      href={`/admin/pages/${p.id}`}
-                      className="h-8 px-3 rounded-lg border border-border bg-background hover:bg-muted text-xs font-medium text-foreground inline-flex items-center gap-1.5 transition-colors"
-                    >
-                      <Pencil className="w-3.5 h-3.5 text-muted-foreground" />
-                      <span>Sửa</span>
-                    </Link>
                   </div>
                 </li>
               ))}

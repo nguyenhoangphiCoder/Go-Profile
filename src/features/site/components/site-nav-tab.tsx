@@ -109,11 +109,11 @@ export function SiteNavTab({
                   </div>
 
                   {canEdit && (
-                    <div className="flex items-center gap-1 shrink-0">
+                    <div className="flex items-center gap-1.5 shrink-0">
                       <button
                         type="button"
                         onClick={() => onOpenCreateNav(item.id)}
-                        className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg border border-blue-200/90 bg-blue-50 text-blue-700 hover:bg-blue-600 hover:text-white hover:border-blue-600 text-[11px] font-semibold transition-colors cursor-pointer"
                         title="Thêm mục con (cấp 2)"
                       >
                         <Plus className="w-3.5 h-3.5" />
@@ -123,7 +123,7 @@ export function SiteNavTab({
                         type="button"
                         disabled={idx === 0 || isPending}
                         onClick={() => onMove(topItems, idx, -1)}
-                        className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-30 cursor-pointer"
+                        className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200/90 bg-white text-slate-600 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 disabled:opacity-30 transition-colors cursor-pointer"
                         title="Di chuyển lên"
                       >
                         <ArrowUp className="w-3.5 h-3.5" />
@@ -132,7 +132,7 @@ export function SiteNavTab({
                         type="button"
                         disabled={idx === topItems.length - 1 || isPending}
                         onClick={() => onMove(topItems, idx, 1)}
-                        className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-30 cursor-pointer"
+                        className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200/90 bg-white text-slate-600 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 disabled:opacity-30 transition-colors cursor-pointer"
                         title="Di chuyển xuống"
                       >
                         <ArrowDown className="w-3.5 h-3.5" />
@@ -140,7 +140,11 @@ export function SiteNavTab({
                       <button
                         type="button"
                         onClick={() => onToggleVisible(item)}
-                        className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
+                        className={`inline-flex items-center justify-center w-8 h-8 rounded-lg border transition-colors cursor-pointer ${
+                          item.isVisible
+                            ? "border-amber-200/90 bg-amber-50/70 text-amber-700 hover:bg-amber-500 hover:text-white hover:border-amber-500"
+                            : "border-emerald-200/90 bg-emerald-50/70 text-emerald-700 hover:bg-emerald-600 hover:text-white hover:border-emerald-600"
+                        }`}
                         title={item.isVisible ? "Đang hiện — bấm để ẩn" : "Đang ẩn — bấm để hiện"}
                       >
                         {item.isVisible ? (
@@ -152,7 +156,7 @@ export function SiteNavTab({
                       <button
                         type="button"
                         onClick={() => onOpenEditNav(item)}
-                        className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
+                        className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-blue-200/90 bg-blue-50 text-blue-700 hover:bg-blue-600 hover:text-white hover:border-blue-600 transition-colors cursor-pointer"
                         title="Sửa"
                       >
                         <Pencil className="w-3.5 h-3.5" />
@@ -160,7 +164,7 @@ export function SiteNavTab({
                       <button
                         type="button"
                         onClick={() => onRequestDelete(item)}
-                        className="p-1.5 rounded-lg text-muted-foreground hover:text-red-600 hover:bg-red-500/10 cursor-pointer"
+                        className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-red-200/90 bg-red-50/70 text-red-600 hover:bg-red-600 hover:text-white hover:border-red-600 transition-colors cursor-pointer"
                         title="Xóa"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -201,12 +205,12 @@ export function SiteNavTab({
                         </div>
 
                         {canEdit && (
-                          <div className="flex items-center gap-0.5 shrink-0">
+                          <div className="flex items-center gap-1 shrink-0">
                             <button
                               type="button"
                               disabled={cIdx === 0 || isPending}
                               onClick={() => onMove(children, cIdx, -1)}
-                              className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-background disabled:opacity-30 cursor-pointer"
+                              className="inline-flex items-center justify-center w-7 h-7 rounded-lg border border-slate-200/90 bg-white text-slate-600 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 disabled:opacity-30 transition-colors cursor-pointer"
                             >
                               <ArrowUp className="w-3 h-3" />
                             </button>
@@ -214,14 +218,18 @@ export function SiteNavTab({
                               type="button"
                               disabled={cIdx === children.length - 1 || isPending}
                               onClick={() => onMove(children, cIdx, 1)}
-                              className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-background disabled:opacity-30 cursor-pointer"
+                              className="inline-flex items-center justify-center w-7 h-7 rounded-lg border border-slate-200/90 bg-white text-slate-600 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 disabled:opacity-30 transition-colors cursor-pointer"
                             >
                               <ArrowDown className="w-3 h-3" />
                             </button>
                             <button
                               type="button"
                               onClick={() => onToggleVisible(child)}
-                              className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-background cursor-pointer"
+                              className={`inline-flex items-center justify-center w-7 h-7 rounded-lg border transition-colors cursor-pointer ${
+                                child.isVisible
+                                  ? "border-amber-200/90 bg-amber-50/70 text-amber-700 hover:bg-amber-500 hover:text-white hover:border-amber-500"
+                                  : "border-emerald-200/90 bg-emerald-50/70 text-emerald-700 hover:bg-emerald-600 hover:text-white hover:border-emerald-600"
+                              }`}
                             >
                               {child.isVisible ? (
                                 <Eye className="w-3 h-3" />
@@ -232,14 +240,14 @@ export function SiteNavTab({
                             <button
                               type="button"
                               onClick={() => onOpenEditNav(child)}
-                              className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-background cursor-pointer"
+                              className="inline-flex items-center justify-center w-7 h-7 rounded-lg border border-blue-200/90 bg-blue-50 text-blue-700 hover:bg-blue-600 hover:text-white hover:border-blue-600 transition-colors cursor-pointer"
                             >
                               <Pencil className="w-3 h-3" />
                             </button>
                             <button
                               type="button"
                               onClick={() => onRequestDelete(child)}
-                              className="p-1 rounded-md text-muted-foreground hover:text-red-600 hover:bg-red-500/10 cursor-pointer"
+                              className="inline-flex items-center justify-center w-7 h-7 rounded-lg border border-red-200/90 bg-red-50/70 text-red-600 hover:bg-red-600 hover:text-white hover:border-red-600 transition-colors cursor-pointer"
                             >
                               <Trash2 className="w-3 h-3" />
                             </button>
