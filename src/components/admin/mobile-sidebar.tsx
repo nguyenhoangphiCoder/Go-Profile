@@ -15,9 +15,13 @@ interface MobileSidebarProps {
     userId: string;
   };
   nav?: AdminNavProps;
+  branding?: {
+    brandName: string;
+    logoUrl: string | null;
+  };
 }
 
-export function MobileSidebar({ admin, nav }: MobileSidebarProps) {
+export function MobileSidebar({ admin, nav, branding }: MobileSidebarProps) {
   const pathname = usePathname();
   // Ghi nhớ trang lúc mở menu: khi điều hướng sang trang khác, pathname đổi -> menu tự đóng
   // (không cần useEffect + setState).
@@ -77,23 +81,32 @@ export function MobileSidebar({ admin, nav }: MobileSidebarProps) {
             <aside className="relative w-72 max-w-[85vw] bg-card border-r border-border/80 text-foreground flex flex-col h-dvh max-h-dvh shadow-2xl z-10 animate-in slide-in-from-left duration-200">
               {/* Header / Brand */}
               <div className="h-16 flex items-center justify-between px-5 border-b border-border/60 shrink-0">
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 min-w-0">
                   <div className="w-8 h-8 rounded-full overflow-hidden shadow-xs shrink-0 bg-black flex items-center justify-center">
-                    <Image
-                      src="/logo-gocafe.png"
-                      alt="Gờ Cafe"
-                      width={32}
-                      height={32}
-                      className="w-full h-full object-cover"
-                      priority
-                    />
+                    {branding?.logoUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={branding.logoUrl}
+                        alt={branding.brandName}
+                        className="w-full h-full object-contain p-0.5"
+                      />
+                    ) : (
+                      <Image
+                        src="/logo-gocafe.png"
+                        alt={branding?.brandName || "Gờ Cafe"}
+                        width={32}
+                        height={32}
+                        className="w-full h-full object-cover"
+                        priority
+                      />
+                    )}
                   </div>
-                  <div>
-                    <span className="font-bold text-sm leading-none block text-foreground">
-                      Gờ Cafe CMS
+                  <div className="min-w-0">
+                    <span className="font-bold text-sm leading-none block text-foreground truncate">
+                      {branding?.brandName || "Gờ Cafe CMS"}
                     </span>
                     <span className="text-[10px] text-muted-foreground leading-none block mt-1">
-                      Quản trị liên kết
+                      Quản trị nội dung
                     </span>
                   </div>
                 </div>

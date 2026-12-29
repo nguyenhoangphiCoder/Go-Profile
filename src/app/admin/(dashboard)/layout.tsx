@@ -9,7 +9,7 @@ import { AdminNav } from "@/components/admin/admin-nav";
 import { LogoutButton } from "@/components/admin/logout-button";
 import { MobileSidebar } from "@/components/admin/mobile-sidebar";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { resolveMediaUrl } from "@/features/renderer/media";
+import { clientEnv } from "@/lib/env.client";
 
 export const instant = false;
 
@@ -31,9 +31,12 @@ async function getWorkspaceBranding(workspaceId: string, fallbackName: string) {
         .from("media_assets")
         .select("bucket_id, object_path")
         .eq("id", shell.logo_media_id)
+        .eq("status", "ready")
+        .is("archived_at", null)
         .maybeSingle();
       if (media?.bucket_id && media?.object_path) {
-        logoUrl = resolveMediaUrl(`${media.bucket_id}/${media.object_path}`);
+        const cleanPath = media.object_path.replace(/^\/+/, "");
+        logoUrl = `${clientEnv.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${media.bucket_id}/${cleanPath}`;
       }
     }
 
@@ -85,7 +88,7 @@ export default async function AdminDashboardLayout({ children }: { children: Rea
               <img
                 src={branding.logoUrl}
                 alt={branding.brandName}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-contain p-0.5"
               />
             ) : (
               <Image
@@ -154,7 +157,7 @@ export default async function AdminDashboardLayout({ children }: { children: Rea
         {/* Mobile Header */}
         <header className="h-14 border-b border-border/70 flex items-center justify-between px-4 md:hidden bg-card/95 backdrop-blur-md shrink-0 sticky top-0 z-30">
           <div className="flex items-center gap-2.5 min-w-0">
-            <MobileSidebar admin={admin} nav={nav} />
+            <MobileSidebar admin={admin} nav={nav} branding={branding} />
             <div className="max-w-[9.5rem]">
               <WorkspaceSwitcher {...switcher} compact />
             </div>
