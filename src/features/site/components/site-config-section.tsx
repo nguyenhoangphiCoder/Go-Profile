@@ -33,7 +33,7 @@ export function SiteConfigSection({
         highlighted
           ? "border-primary ring-2 ring-primary/40 bg-card shadow-sm"
           : open
-            ? "border-foreground/20 bg-card shadow-2xs"
+            ? "border-primary/25 bg-card shadow-2xs"
             : "border-border/80 bg-card/70 hover:bg-card"
       }`}
     >
@@ -46,7 +46,7 @@ export function SiteConfigSection({
         <div className="flex items-start gap-3 min-w-0">
           <span
             className={`mt-0.5 w-6 h-6 rounded-lg text-[11px] font-bold flex items-center justify-center shrink-0 transition-colors ${
-              open ? "bg-foreground text-background" : "bg-muted text-muted-foreground"
+              open ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
             }`}
           >
             {step}
@@ -101,7 +101,7 @@ export function ToggleRow({ label, description, checked, disabled, onChange }: T
         disabled={disabled}
         onClick={() => !disabled && onChange(!checked)}
         className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors cursor-pointer disabled:cursor-not-allowed ${
-          checked ? "bg-foreground" : "bg-muted-foreground/30"
+          checked ? "bg-primary" : "bg-muted-foreground/30"
         }`}
       >
         <span

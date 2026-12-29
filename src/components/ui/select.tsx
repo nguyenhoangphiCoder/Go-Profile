@@ -222,10 +222,10 @@ export function Select({
         onKeyDown={handleKeyDown}
         className={cn(
           "inline-flex items-center justify-between border border-border bg-card text-foreground font-medium transition-all cursor-pointer select-none",
-          "hover:border-foreground/25 hover:bg-muted/30",
-          "focus:outline-hidden focus:ring-2 focus:ring-ring/20 focus:border-foreground/40",
+          "hover:border-primary/35 hover:bg-muted/30",
+          "focus:outline-hidden focus:ring-2 focus:ring-ring/20 focus:border-primary/60",
           "disabled:opacity-50 disabled:cursor-not-allowed",
-          open && "border-foreground/40 ring-2 ring-ring/15",
+          open && "border-primary/60 ring-2 ring-ring/20",
           SIZE_CLASSES[size],
           className
         )}

@@ -75,7 +75,13 @@ export function RecruitmentBoardEditor({
   if (focusTarget?.token && focusTarget.token !== lastFocusToken) {
     setLastFocusToken(focusTarget.token);
     const sec = focusTarget.section;
-    if (sec === "jobs" || sec === "banner" || sec === "about" || sec === "search" || sec === "popup") {
+    if (
+      sec === "jobs" ||
+      sec === "banner" ||
+      sec === "about" ||
+      sec === "search" ||
+      sec === "popup"
+    ) {
       setSectionTab(sec);
     }
     if (sec === "jobs" && focusTarget.item) {
@@ -206,7 +212,7 @@ export function RecruitmentBoardEditor({
             }}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
               sectionTab === t.id
-                ? "bg-foreground text-background shadow-xs"
+                ? "bg-primary text-primary-foreground shadow-xs"
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
@@ -337,7 +343,7 @@ export function RecruitmentBoardEditor({
                             onClick={() => setActiveTab(tab.id)}
                             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                               activeTab === tab.id
-                                ? "bg-foreground text-background shadow-xs"
+                                ? "bg-primary text-primary-foreground shadow-xs"
                                 : "text-muted-foreground hover:text-foreground hover:bg-muted"
                             }`}
                           >
@@ -455,9 +461,7 @@ export function RecruitmentBoardEditor({
                               <input
                                 type="text"
                                 value={job.hourlySummary || ""}
-                                onChange={(e) =>
-                                  updateJob(idx, { hourlySummary: e.target.value })
-                                }
+                                onChange={(e) => updateJob(idx, { hourlySummary: e.target.value })}
                                 className={inputCls}
                               />
                             </div>
@@ -488,9 +492,7 @@ export function RecruitmentBoardEditor({
                               <textarea
                                 rows={3}
                                 value={job.workplaceNote || ""}
-                                onChange={(e) =>
-                                  updateJob(idx, { workplaceNote: e.target.value })
-                                }
+                                onChange={(e) => updateJob(idx, { workplaceNote: e.target.value })}
                                 className={textareaCls}
                               />
                             </div>
@@ -511,7 +513,9 @@ export function RecruitmentBoardEditor({
                               />
                             </div>
                             <div>
-                              <label className={labelCls}>Quyền lợi & Thăng tiến (mỗi dòng 1 ý)</label>
+                              <label className={labelCls}>
+                                Quyền lợi & Thăng tiến (mỗi dòng 1 ý)
+                              </label>
                               <textarea
                                 rows={5}
                                 value={arrayToLines(job.benefits)}
@@ -875,7 +879,9 @@ export function RecruitmentBoardEditor({
       {/* TAB 5: POPUP CHI TIẾT & FORM ỨNG TUYỂN */}
       {sectionTab === "popup" && (
         <div className="p-4 rounded-2xl border border-border/80 bg-card space-y-4">
-          <div className="text-xs font-bold text-foreground">Tiêu đề các mục trong Popup Chi tiết</div>
+          <div className="text-xs font-bold text-foreground">
+            Tiêu đề các mục trong Popup Chi tiết
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className={labelCls}>Mục 1 (Mô tả)</label>
@@ -935,7 +941,9 @@ export function RecruitmentBoardEditor({
 
           <hr className="border-border/60" />
 
-          <div className="text-xs font-bold text-foreground">Nội dung Form Ứng tuyển trực tuyến</div>
+          <div className="text-xs font-bold text-foreground">
+            Nội dung Form Ứng tuyển trực tuyến
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className={labelCls}>Nhãn nhỏ đầu Form</label>

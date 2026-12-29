@@ -144,9 +144,7 @@ export function BranchesClient({ initialBranches, canEdit }: BranchesClientProps
     setLat(b.lat !== null ? String(b.lat) : "");
     setLng(b.lng !== null ? String(b.lng) : "");
     setHasAc(b.hasAc === true ? "yes" : b.hasAc === false ? "no" : "unset");
-    setHasCarParking(
-      b.hasCarParking === true ? "yes" : b.hasCarParking === false ? "no" : "unset"
-    );
+    setHasCarParking(b.hasCarParking === true ? "yes" : b.hasCarParking === false ? "no" : "unset");
     setNote(b.note || "");
     setSearchKeywords(b.searchKeywords || "");
     setFormModal({ mode: "edit", branch: b });
@@ -349,7 +347,7 @@ export function BranchesClient({ initialBranches, canEdit }: BranchesClientProps
             <button
               type="button"
               onClick={openCreate}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-foreground text-background text-xs font-semibold hover:opacity-90 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-semibold hover:bg-blue-700 transition-colors cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Thêm chi nhánh</span>
@@ -663,9 +661,7 @@ export function BranchesClient({ initialBranches, canEdit }: BranchesClientProps
                     </label>
                     <select
                       value={hasCarParking}
-                      onChange={(e) =>
-                        setHasCarParking(e.target.value as "unset" | "yes" | "no")
-                      }
+                      onChange={(e) => setHasCarParking(e.target.value as "unset" | "yes" | "no")}
                       className="w-full px-3 py-2 text-xs rounded-xl border border-input bg-background"
                     >
                       <option value="unset">Chưa hiển thị</option>
@@ -717,7 +713,7 @@ export function BranchesClient({ initialBranches, canEdit }: BranchesClientProps
                 <button
                   type="submit"
                   disabled={isPending || !name.trim() || !address.trim()}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-foreground text-background hover:opacity-90 disabled:opacity-50 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-primary text-primary-foreground hover:bg-blue-700 transition-colors disabled:opacity-50 cursor-pointer"
                 >
                   {isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   <span>{formModal.mode === "create" ? "Thêm chi nhánh" : "Lưu thay đổi"}</span>
@@ -851,7 +847,7 @@ export function BranchesClient({ initialBranches, canEdit }: BranchesClientProps
                 type="button"
                 disabled={isPending || validCsvRows.length === 0}
                 onClick={handleConfirmImport}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-foreground text-background hover:opacity-90 disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-primary text-primary-foreground hover:bg-blue-700 transition-colors disabled:opacity-50 cursor-pointer"
               >
                 {isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                 <span>Import {validCsvRows.length} chi nhánh hợp lệ</span>

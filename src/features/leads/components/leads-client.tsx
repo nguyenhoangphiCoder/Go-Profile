@@ -344,14 +344,14 @@ export function LeadsClient({ initialLeads, canEdit }: LeadsClientProps) {
               onClick={() => setStatusFilter(tab.key)}
               className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
                 active
-                  ? "bg-foreground text-background border-foreground"
+                  ? "bg-primary text-primary-foreground border-primary"
                   : "bg-card text-muted-foreground border-border hover:text-foreground"
               }`}
             >
               <span>{tab.label}</span>
               <span
                 className={`px-1.5 py-0.5 rounded-full text-[10px] ${
-                  active ? "bg-background/20 text-background" : "bg-muted text-foreground"
+                  active ? "bg-white/20 text-white" : "bg-muted text-foreground"
                 }`}
               >
                 {tab.count}

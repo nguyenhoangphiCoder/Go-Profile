@@ -119,7 +119,7 @@ export function InStoreExperienceEditor({
             }}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
               tab === t.id
-                ? "bg-foreground text-background shadow-xs"
+                ? "bg-primary text-primary-foreground shadow-xs"
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >

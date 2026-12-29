@@ -146,7 +146,7 @@ export function ProductDisclosureEditor({
             }}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
               tab === t.id
-                ? "bg-foreground text-background shadow-xs"
+                ? "bg-primary text-primary-foreground shadow-xs"
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
@@ -314,151 +314,156 @@ export function ProductDisclosureEditor({
 
       {/* Compact Collapsible Document List */}
       {tab === "docs" && (
-      <div className="space-y-2.5">
-        {items.length === 0 ? (
-          <div className="p-8 rounded-2xl border border-dashed border-border text-center text-xs text-muted-foreground">
-            Chưa có văn bản công bố nào. Bấm <strong>&ldquo;Thêm văn bản&rdquo;</strong> để bắt đầu.
-          </div>
-        ) : (
-          items.map((item, idx) => {
-            const isVisible = item.isVisible !== false;
-            const isExpanded = expandedIdx === idx;
-            const validHref = /^https?:\/\//i.test(item.url || "");
+        <div className="space-y-2.5">
+          {items.length === 0 ? (
+            <div className="p-8 rounded-2xl border border-dashed border-border text-center text-xs text-muted-foreground">
+              Chưa có văn bản công bố nào. Bấm <strong>&ldquo;Thêm văn bản&rdquo;</strong> để bắt
+              đầu.
+            </div>
+          ) : (
+            items.map((item, idx) => {
+              const isVisible = item.isVisible !== false;
+              const isExpanded = expandedIdx === idx;
+              const validHref = /^https?:\/\//i.test(item.url || "");
 
-            return (
-              <div
-                key={idx}
-                className={`rounded-2xl border transition-all overflow-hidden ${
-                  isExpanded
-                    ? "border-primary/40 bg-card shadow-sm"
-                    : isVisible
-                      ? "border-border/80 bg-card hover:border-border"
-                      : "border-border/60 bg-muted/25 opacity-75"
-                }`}
-              >
-                <div className="px-4 py-3 flex items-center justify-between gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setExpandedIdx(isExpanded ? null : idx)}
-                    className="flex-1 min-w-0 text-left flex items-center gap-2.5 cursor-pointer"
-                  >
-                    <span
-                      className={`w-2 h-2 rounded-full shrink-0 ${
-                        isVisible ? "bg-emerald-500" : "bg-zinc-400"
-                      }`}
-                    />
-                    <div className="min-w-0">
-                      <div className="text-[13px] font-semibold text-foreground truncate">
-                        {item.title}
-                      </div>
-                      <div className="text-[11px] text-muted-foreground mt-0.5">
-                        #{idx + 1} • Ngày: {item.date} • {isVisible ? "Đang hiện" : "Đang ẩn"}
-                      </div>
-                    </div>
-                  </button>
-
-                  <div className="flex items-center gap-1 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => updateItem(idx, { isVisible: !isVisible })}
-                      title={isVisible ? "Ẩn văn bản" : "Hiện lại"}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-border bg-background hover:bg-muted cursor-pointer"
-                    >
-                      {isVisible ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                      <span>{isVisible ? "Ẩn" : "Hiện"}</span>
-                    </button>
-                    <button
-                      type="button"
-                      disabled={idx === 0}
-                      onClick={() => handleMove(idx, -1)}
-                      className="p-1.5 rounded-lg hover:bg-muted disabled:opacity-25 cursor-pointer text-muted-foreground"
-                    >
-                      <ArrowUp className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      disabled={idx === items.length - 1}
-                      onClick={() => handleMove(idx, 1)}
-                      className="p-1.5 rounded-lg hover:bg-muted disabled:opacity-25 cursor-pointer text-muted-foreground"
-                    >
-                      <ArrowDown className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleRemove(idx)}
-                      className="p-1.5 rounded-lg text-muted-foreground hover:text-red-600 hover:bg-red-500/10 cursor-pointer"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+              return (
+                <div
+                  key={idx}
+                  className={`rounded-2xl border transition-all overflow-hidden ${
+                    isExpanded
+                      ? "border-primary/40 bg-card shadow-sm"
+                      : isVisible
+                        ? "border-border/80 bg-card hover:border-border"
+                        : "border-border/60 bg-muted/25 opacity-75"
+                  }`}
+                >
+                  <div className="px-4 py-3 flex items-center justify-between gap-2">
                     <button
                       type="button"
                       onClick={() => setExpandedIdx(isExpanded ? null : idx)}
-                      className="p-1.5 rounded-lg hover:bg-muted cursor-pointer text-muted-foreground"
+                      className="flex-1 min-w-0 text-left flex items-center gap-2.5 cursor-pointer"
                     >
-                      {isExpanded ? (
-                        <ChevronUp className="w-4 h-4" />
-                      ) : (
-                        <ChevronDown className="w-4 h-4" />
-                      )}
-                    </button>
-                  </div>
-                </div>
-
-                {isExpanded && (
-                  <div className="p-4 pt-3 border-t border-border/70 bg-muted/10 space-y-3.5">
-                    <div>
-                      <label className={labelCls}>Tên văn bản công bố</label>
-                      <input
-                        type="text"
-                        value={item.title}
-                        onChange={(e) => updateItem(idx, { title: e.target.value })}
-                        placeholder="2026 – Bản Tự Công Bố Sản Phẩm..."
-                        className={inputCls}
+                      <span
+                        className={`w-2 h-2 rounded-full shrink-0 ${
+                          isVisible ? "bg-emerald-500" : "bg-zinc-400"
+                        }`}
                       />
-                    </div>
+                      <div className="min-w-0">
+                        <div className="text-[13px] font-semibold text-foreground truncate">
+                          {item.title}
+                        </div>
+                        <div className="text-[11px] text-muted-foreground mt-0.5">
+                          #{idx + 1} • Ngày: {item.date} • {isVisible ? "Đang hiện" : "Đang ẩn"}
+                        </div>
+                      </div>
+                    </button>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => updateItem(idx, { isVisible: !isVisible })}
+                        title={isVisible ? "Ẩn văn bản" : "Hiện lại"}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-border bg-background hover:bg-muted cursor-pointer"
+                      >
+                        {isVisible ? (
+                          <EyeOff className="w-3.5 h-3.5" />
+                        ) : (
+                          <Eye className="w-3.5 h-3.5" />
+                        )}
+                        <span>{isVisible ? "Ẩn" : "Hiện"}</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={idx === 0}
+                        onClick={() => handleMove(idx, -1)}
+                        className="p-1.5 rounded-lg hover:bg-muted disabled:opacity-25 cursor-pointer text-muted-foreground"
+                      >
+                        <ArrowUp className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={idx === items.length - 1}
+                        onClick={() => handleMove(idx, 1)}
+                        className="p-1.5 rounded-lg hover:bg-muted disabled:opacity-25 cursor-pointer text-muted-foreground"
+                      >
+                        <ArrowDown className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleRemove(idx)}
+                        className="p-1.5 rounded-lg text-muted-foreground hover:text-red-600 hover:bg-red-500/10 cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setExpandedIdx(isExpanded ? null : idx)}
+                        className="p-1.5 rounded-lg hover:bg-muted cursor-pointer text-muted-foreground"
+                      >
+                        {isExpanded ? (
+                          <ChevronUp className="w-4 h-4" />
+                        ) : (
+                          <ChevronDown className="w-4 h-4" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+
+                  {isExpanded && (
+                    <div className="p-4 pt-3 border-t border-border/70 bg-muted/10 space-y-3.5">
                       <div>
-                        <label className={labelCls}>Ngày tháng năm công bố</label>
+                        <label className={labelCls}>Tên văn bản công bố</label>
                         <input
                           type="text"
-                          value={item.date}
-                          onChange={(e) => updateItem(idx, { date: e.target.value })}
-                          placeholder="16/06/2026"
+                          value={item.title}
+                          onChange={(e) => updateItem(idx, { title: e.target.value })}
+                          placeholder="2026 – Bản Tự Công Bố Sản Phẩm..."
                           className={inputCls}
                         />
                       </div>
-                      <div>
-                        <label className={labelCls}>Link PDF / Google Drive</label>
-                        <div className="flex items-center gap-1.5">
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                          <label className={labelCls}>Ngày tháng năm công bố</label>
                           <input
-                            type="url"
-                            value={item.url}
-                            onChange={(e) => updateItem(idx, { url: e.target.value })}
-                            placeholder="https://drive.google.com/file/d/..."
-                            className={`${inputCls} font-mono text-xs`}
+                            type="text"
+                            value={item.date}
+                            onChange={(e) => updateItem(idx, { date: e.target.value })}
+                            placeholder="16/06/2026"
+                            className={inputCls}
                           />
-                          {validHref && (
-                            <a
-                              href={item.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              title="Mở kiểm tra PDF"
-                              className="p-2 rounded-xl border border-input hover:bg-muted text-muted-foreground hover:text-foreground shrink-0"
-                            >
-                              <ExternalLink className="w-4 h-4" />
-                            </a>
-                          )}
+                        </div>
+                        <div>
+                          <label className={labelCls}>Link PDF / Google Drive</label>
+                          <div className="flex items-center gap-1.5">
+                            <input
+                              type="url"
+                              value={item.url}
+                              onChange={(e) => updateItem(idx, { url: e.target.value })}
+                              placeholder="https://drive.google.com/file/d/..."
+                              className={`${inputCls} font-mono text-xs`}
+                            />
+                            {validHref && (
+                              <a
+                                href={item.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                title="Mở kiểm tra PDF"
+                                className="p-2 rounded-xl border border-input hover:bg-muted text-muted-foreground hover:text-foreground shrink-0"
+                              >
+                                <ExternalLink className="w-4 h-4" />
+                              </a>
+                            )}
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                )}
-              </div>
-            );
-          })
-        )}
-      </div>
+                  )}
+                </div>
+              );
+            })
+          )}
+        </div>
       )}
     </div>
   );

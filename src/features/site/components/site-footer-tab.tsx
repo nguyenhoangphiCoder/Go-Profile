@@ -282,7 +282,7 @@ export function SiteFooterTab({
             checked={footerShowLogo}
             disabled={!canEdit}
             onChange={(e) => setFooterShowLogo(e.target.checked)}
-            className="w-4 h-4 accent-foreground"
+            className="w-4 h-4 accent-primary"
           />
           <span>Hiển thị Logo thương hiệu phía trên chân trang</span>
         </label>

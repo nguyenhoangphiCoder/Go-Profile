@@ -662,7 +662,7 @@ export function SystemManager({
                           type="button"
                           disabled={isPending}
                           onClick={() => onEnterWorkspace(ws.id)}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-foreground text-background text-xs font-semibold hover:opacity-90 cursor-pointer disabled:opacity-40"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-blue-700 transition-colors cursor-pointer disabled:opacity-40"
                         >
                           Truy cập
                           <ArrowRight className="w-3.5 h-3.5" />

@@ -309,7 +309,7 @@ export function GuideClient({ workspaceName, isPlatformAdmin = false }: GuideCli
               <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-border/70">
                 <div className="space-y-1.5 max-w-3xl">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="px-2 py-0.5 rounded-lg bg-foreground text-background font-mono text-xs font-bold">
+                    <span className="px-2 py-0.5 rounded-lg bg-primary text-primary-foreground font-mono text-xs font-bold">
                       {sec.order}
                     </span>
                     <h3 className="text-base md:text-lg font-bold text-foreground">
@@ -485,7 +485,7 @@ export function GuideClient({ workspaceName, isPlatformAdmin = false }: GuideCli
                 onClick={() => setBlockGroup(key)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer transition-colors ${
                   blockGroup === key
-                    ? "bg-foreground text-background border-foreground"
+                    ? "bg-primary text-primary-foreground border-primary"
                     : "bg-background text-muted-foreground border-border hover:bg-muted"
                 }`}
               >

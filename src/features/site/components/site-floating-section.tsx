@@ -193,7 +193,7 @@ export function SiteFloatingSection({
                     onClick={() => setFloatingStyle(opt.id)}
                     className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
                       active
-                        ? "border-foreground bg-foreground/5 ring-1 ring-foreground/20"
+                        ? "border-primary bg-primary/5 ring-1 ring-primary/20"
                         : "border-border/80 bg-background hover:bg-muted/40"
                     }`}
                   >
@@ -274,7 +274,7 @@ export function SiteFloatingSection({
                       },
                     ]);
                   }}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-foreground text-background hover:opacity-90 disabled:opacity-40 cursor-pointer shrink-0"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-primary text-primary-foreground hover:bg-blue-700 transition-colors disabled:opacity-40 cursor-pointer shrink-0"
                 >
                   <Plus className="w-3 h-3" />
                   Thêm trang

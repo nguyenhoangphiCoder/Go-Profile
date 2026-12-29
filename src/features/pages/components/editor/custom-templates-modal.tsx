@@ -288,7 +288,7 @@ export function CustomTemplatesModal({
                             );
                             onClose();
                           }}
-                          className="px-2.5 py-1.5 rounded-lg bg-foreground text-background text-xs font-semibold hover:opacity-90 cursor-pointer"
+                          className="px-2.5 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-blue-700 transition-colors cursor-pointer"
                         >
                           Thay thế toàn bộ
                         </button>

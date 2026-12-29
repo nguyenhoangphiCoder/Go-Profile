@@ -1405,7 +1405,7 @@ export function SiteConfigClient({ initialData }: SiteConfigClientProps) {
                 disabled={isPending}
                 onClick={handleSaveSettings}
                 title="Lưu cấu hình (Ctrl+S)"
-                className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 sm:px-4 rounded-xl bg-foreground text-background text-xs font-semibold hover:opacity-90 disabled:opacity-50 transition-opacity cursor-pointer shadow-xs"
+                className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 sm:px-4 rounded-xl bg-primary text-primary-foreground text-xs font-semibold hover:bg-blue-700 disabled:opacity-50 transition-colors cursor-pointer shadow-xs"
               >
                 {isPending ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -1540,7 +1540,7 @@ export function SiteConfigClient({ initialData }: SiteConfigClientProps) {
                     setShellNameInput("");
                     setShellModal("create");
                   }}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-foreground text-background text-[11px] font-semibold cursor-pointer ml-auto"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-primary text-primary-foreground text-[11px] font-semibold hover:bg-blue-700 transition-colors cursor-pointer ml-auto"
                 >
                   <Plus className="w-3 h-3" />
                   <span>Tạo bộ mới</span>
@@ -1978,7 +1978,7 @@ export function SiteConfigClient({ initialData }: SiteConfigClientProps) {
                       type="button"
                       disabled={isPending}
                       onClick={handleSaveSettings}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-foreground text-background text-xs font-semibold hover:opacity-90 disabled:opacity-50 cursor-pointer"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-semibold hover:bg-blue-700 transition-colors disabled:opacity-50 cursor-pointer"
                     >
                       {isPending ? (
                         <Loader2 className="w-4 h-4 animate-spin" />

@@ -832,7 +832,7 @@ export function StoreLocatorEditor({
                   ],
                 });
               }}
-              className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-foreground text-background text-[11px] font-semibold hover:opacity-90 cursor-pointer"
+              className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-primary text-primary-foreground text-[11px] font-semibold hover:bg-blue-700 transition-colors cursor-pointer"
             >
               <Plus className="w-3 h-3" />
               <span>Thêm khu</span>

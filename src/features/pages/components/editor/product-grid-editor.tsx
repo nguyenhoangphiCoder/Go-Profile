@@ -17,11 +17,7 @@ import {
 } from "lucide-react";
 import { Select } from "@/components/ui/select";
 import { MediaPickerField } from "@/components/admin/media-picker-field";
-import type {
-  EditorialBannerSlide,
-  ProductGridBlockPayload,
-  ProductGridItem,
-} from "../../types";
+import type { EditorialBannerSlide, ProductGridBlockPayload, ProductGridItem } from "../../types";
 import type { PreviewFocusTarget } from "@/features/renderer/types";
 import { resolveMediaUrl } from "@/features/renderer/media";
 
@@ -307,9 +303,7 @@ export function ProductGridEditor({
               <div className="w-[88px] shrink-0">
                 {isMenuBoard ? p.col1Label || "Giá M" : "Giá"}
               </div>
-              {showPriceL && (
-                <div className="w-[88px] shrink-0">{p.col2Label || "Giá L"}</div>
-              )}
+              {showPriceL && <div className="w-[88px] shrink-0">{p.col2Label || "Giá L"}</div>}
               <div className="w-[150px] shrink-0">Nhóm</div>
               <div className="w-[96px] shrink-0">Nhãn</div>
               <div className="flex-[1.2] min-w-[140px]">Mô tả</div>
@@ -568,7 +562,7 @@ export function ProductGridEditor({
               onClick={() => setRowMode("1-row")}
               className={`px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer transition-colors ${
                 rowMode === "1-row"
-                  ? "bg-foreground text-background shadow-xs"
+                  ? "bg-primary text-primary-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -579,7 +573,7 @@ export function ProductGridEditor({
               onClick={() => setRowMode("2-row")}
               className={`px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer transition-colors ${
                 rowMode === "2-row"
-                  ? "bg-foreground text-background shadow-xs"
+                  ? "bg-primary text-primary-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -626,7 +620,7 @@ export function ProductGridEditor({
             onClick={() => setFilterCat("all")}
             className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border cursor-pointer transition-colors ${
               filterCat === "all"
-                ? "bg-foreground text-background border-foreground"
+                ? "bg-primary text-primary-foreground border-primary"
                 : "bg-background text-muted-foreground border-border hover:text-foreground"
             }`}
           >
@@ -642,7 +636,7 @@ export function ProductGridEditor({
                 onClick={() => setFilterCat(cat)}
                 className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border cursor-pointer transition-colors ${
                   active
-                    ? "bg-foreground text-background border-foreground"
+                    ? "bg-primary text-primary-foreground border-primary"
                     : "bg-background text-muted-foreground border-border hover:text-foreground"
                 }`}
               >
@@ -668,7 +662,7 @@ export function ProductGridEditor({
             onClick={() => setTab("items")}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
               tab === "items"
-                ? "bg-foreground text-background shadow-xs"
+                ? "bg-primary text-primary-foreground shadow-xs"
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
@@ -679,7 +673,7 @@ export function ProductGridEditor({
             onClick={() => setTab("settings")}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
               tab === "settings"
-                ? "bg-foreground text-background shadow-xs"
+                ? "bg-primary text-primary-foreground shadow-xs"
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
@@ -711,11 +705,15 @@ export function ProductGridEditor({
         <div className="space-y-3.5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
-              <label className="block font-semibold text-muted-foreground mb-1">Kiểu hiển thị</label>
+              <label className="block font-semibold text-muted-foreground mb-1">
+                Kiểu hiển thị
+              </label>
               <Select
                 size="sm"
                 value={p.layout || "grid"}
-                onChange={(v) => updatePayload({ layout: v as "grid" | "menu-board" | "editorial" })}
+                onChange={(v) =>
+                  updatePayload({ layout: v as "grid" | "menu-board" | "editorial" })
+                }
                 options={[
                   { value: "grid", label: "Lưới thẻ sản phẩm" },
                   { value: "menu-board", label: "Bảng Menu nền ảnh (mẫu cũ)" },
@@ -739,7 +737,9 @@ export function ProductGridEditor({
           </div>
 
           <div data-editor-field="title">
-            <label className="block font-semibold text-muted-foreground mb-1">Tiêu đề khu vực</label>
+            <label className="block font-semibold text-muted-foreground mb-1">
+              Tiêu đề khu vực
+            </label>
             <input
               type="text"
               value={p.title || ""}
@@ -813,7 +813,7 @@ export function ProductGridEditor({
                       type="button"
                       onClick={addEditorialSlide}
                       disabled={editorialSlides.length >= 10}
-                      className="inline-flex items-center gap-1 rounded-lg bg-foreground px-2.5 py-1.5 text-[11px] font-semibold text-background hover:opacity-90 disabled:opacity-40 cursor-pointer shrink-0"
+                      className="inline-flex items-center gap-1 rounded-lg bg-primary px-2.5 py-1.5 text-[11px] font-semibold text-primary-foreground hover:bg-blue-700 transition-colors disabled:opacity-40 cursor-pointer shrink-0"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Thêm slide</span>
@@ -827,7 +827,7 @@ export function ProductGridEditor({
                         type="checkbox"
                         checked={p.editorialAutoplay !== false}
                         onChange={(e) => updatePayload({ editorialAutoplay: e.target.checked })}
-                        className="rounded border-input accent-foreground"
+                        className="rounded border-input accent-primary"
                       />
                       <span>Tự động chuyển slide</span>
                     </label>
@@ -1291,9 +1291,7 @@ export function ProductGridEditor({
                   aspectHint="circle"
                   availableMedia={availableMedia}
                   onMediaAdded={onMediaAdded}
-                  onChange={(_mId, mUrl) =>
-                    updatePayload({ floatingOrderIconUrl: mUrl || "" })
-                  }
+                  onChange={(_mId, mUrl) => updatePayload({ floatingOrderIconUrl: mUrl || "" })}
                 />
               </div>
             )}
@@ -1334,13 +1332,14 @@ export function ProductGridEditor({
                     Quản lý Danh sách Menu ({items.length} món)
                   </h2>
                   <p className="text-[11px] text-muted-foreground">
-                    Mọi thay đổi tự động đồng bộ vào trang. Bấm vào ô Ảnh để mở Popup Thư viện Media.
+                    Mọi thay đổi tự động đồng bộ vào trang. Bấm vào ô Ảnh để mở Popup Thư viện
+                    Media.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setIsFullscreen(false)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-foreground text-background text-xs font-semibold hover:opacity-90 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-primary text-primary-foreground text-xs font-semibold hover:bg-blue-700 transition-colors cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                   <span>Xong & Quay lại</span>
@@ -1353,9 +1352,7 @@ export function ProductGridEditor({
               </div>
 
               {/* Scrollable Items Table / Compact Rows */}
-              <div className="flex-1 overflow-y-auto p-4 sm:p-6">
-                {renderItemRows(true)}
-              </div>
+              <div className="flex-1 overflow-y-auto p-4 sm:p-6">{renderItemRows(true)}</div>
             </div>
           </div>,
           document.body

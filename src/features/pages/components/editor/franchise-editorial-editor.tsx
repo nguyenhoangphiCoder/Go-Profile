@@ -54,9 +54,9 @@ export function FranchiseEditorialEditor({
   };
   const vis = c.visibility;
 
-  const [tab, setTab] = useState<
-    "hero" | "philosophy" | "vision" | "support" | "steps" | "media"
-  >("hero");
+  const [tab, setTab] = useState<"hero" | "philosophy" | "vision" | "support" | "steps" | "media">(
+    "hero"
+  );
   const [showDecoImages, setShowDecoImages] = useState(false);
   const [lastFocusToken, setLastFocusToken] = useState(0);
 
@@ -138,10 +138,7 @@ export function FranchiseEditorialEditor({
   const renderImageSlot = (slot: { key: keyof FranchiseEditorialPayload; label: string }) => {
     const val = (p[slot.key] as string | undefined) || "";
     return (
-      <div
-        key={slot.key}
-        className="pb-3 border-b border-border/60 last:border-0 last:pb-0"
-      >
+      <div key={slot.key} className="pb-3 border-b border-border/60 last:border-0 last:pb-0">
         <MediaPickerField
           label={slot.label}
           mediaUrl={val || null}
@@ -181,7 +178,7 @@ export function FranchiseEditorialEditor({
             }}
             className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
               tab === t.id
-                ? "bg-foreground text-background shadow-xs"
+                ? "bg-primary text-primary-foreground shadow-xs"
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
@@ -328,9 +325,7 @@ export function FranchiseEditorialEditor({
                           const [label, href] = line.split("|").map((s) => s.trim());
                           return { label: label || line, href: href || "#" };
                         });
-                      const next = c.tocGroups.map((g, i) =>
-                        i === gIdx ? { ...g, links } : g
-                      );
+                      const next = c.tocGroups.map((g, i) => (i === gIdx ? { ...g, links } : g));
                       updateContent({ tocGroups: next });
                     }}
                     className={`${textareaCls} font-mono text-xs`}
@@ -389,7 +384,9 @@ export function FranchiseEditorialEditor({
 
           {/* Hộp thông số 1 */}
           <div className="p-3 rounded-xl border border-border/70 bg-muted/15 space-y-3">
-            <div className="text-xs font-bold text-foreground">Hộp thông số 1 (Giá, Không gian, Diện tích)</div>
+            <div className="text-xs font-bold text-foreground">
+              Hộp thông số 1 (Giá, Không gian, Diện tích)
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
                 <label className={labelCls}>Nhãn 1</label>
@@ -471,7 +468,9 @@ export function FranchiseEditorialEditor({
 
           {/* Hộp thông số 2 */}
           <div className="p-3 rounded-xl border border-border/70 bg-muted/15 space-y-3">
-            <div className="text-xs font-bold text-foreground">Hộp thông số 2 (Thức uống, Khách hàng, Địa điểm)</div>
+            <div className="text-xs font-bold text-foreground">
+              Hộp thông số 2 (Thức uống, Khách hàng, Địa điểm)
+            </div>
             <div>
               <label className={labelCls}>Nhãn Thức uống chủ đạo</label>
               <input
@@ -1134,9 +1133,7 @@ export function FranchiseEditorialEditor({
 
           {/* 12 Ảnh chính */}
           <div className="p-4 rounded-2xl border border-border/80 bg-card space-y-4">
-            <div className="text-xs font-bold text-foreground">
-              Ảnh chính & Biểu đồ (12 ảnh)
-            </div>
+            <div className="text-xs font-bold text-foreground">Ảnh chính & Biểu đồ (12 ảnh)</div>
             {mainImageSlots.map(renderImageSlot)}
           </div>
 
