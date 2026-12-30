@@ -54,11 +54,11 @@ export default async function AdminDashboardPage() {
   return (
     <div className="max-w-6xl mx-auto space-y-4 pb-8">
       {/* 1. Operational Header */}
-      <div className="rounded-xl border border-slate-300/90 bg-white px-4 py-3 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-stretch gap-3 min-w-0">
+      <div className="pb-3 border-b border-slate-300/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-stretch gap-2.5 min-w-0">
           <span aria-hidden="true" className="w-1 rounded-full bg-primary shrink-0 my-0.5" />
           <div className="min-w-0">
-            <h1 className="text-base sm:text-lg font-bold tracking-tight text-slate-950 leading-tight truncate">
+            <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-950 leading-tight truncate">
               Bảng điều khiển
             </h1>
             <p className="text-xs text-slate-600 mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 leading-snug">
