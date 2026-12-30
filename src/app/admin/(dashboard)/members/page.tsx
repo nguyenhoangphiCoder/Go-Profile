@@ -15,7 +15,7 @@ export default async function AdminMembersPage() {
   const { members, invitations } = await getWorkspaceMembers(ctx.workspace.id);
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="max-w-4xl mx-auto space-y-4">
       <PageHeader
         title="Thành viên"
         description={`Mời người cùng quản lý workspace "${ctx.workspace.name}" và phân quyền truy cập.`}

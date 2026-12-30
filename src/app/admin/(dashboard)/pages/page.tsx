@@ -18,7 +18,7 @@ export default async function AdminPagesPage() {
   const canEdit = hasRole(role, "editor");
 
   return (
-    <div className="max-w-7xl mx-auto space-y-5">
+    <div className="max-w-7xl mx-auto space-y-4">
       <PagesHeaderClient canEdit={canEdit} />
       <PagesTable initialPages={pages} archivedPages={archivedPages} canEdit={canEdit} />
     </div>

@@ -80,7 +80,7 @@ export default async function AdminReportsPage({ searchParams }: AdminReportsPag
   ]);
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto pb-12">
+    <div className="space-y-4 max-w-6xl mx-auto pb-8">
       <PageHeader
         title="Báo cáo thống kê"
         description="Đo lường chi tiết lượt bấm vào liên kết theo trang, liên kết và vị trí đặt (múi giờ Việt Nam)."

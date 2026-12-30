@@ -6,6 +6,7 @@ import { getPlatformDomainsOverview } from "@/features/workspace/domains";
 import { getWorkspacesOverview } from "@/features/workspace/members";
 import { getPlatformUsersOverview } from "@/features/workspace/users";
 import { SystemManager } from "@/features/workspace/components/system-manager";
+import { PageHeader } from "@/components/ui/page-header";
 
 export const metadata: Metadata = {
   title: "Trung tâm SuperAdmin | Gờ Cafe Admin",
@@ -25,19 +26,16 @@ export default async function AdminSystemPage() {
   ]);
 
   return (
-    <div className="max-w-6xl space-y-6">
-      <div>
-        <div className="flex items-center gap-2">
-          <h1 className="text-xl md:text-2xl font-bold tracking-tight">Trung tâm SuperAdmin</h1>
-          <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-400">
+    <div className="max-w-6xl mx-auto space-y-4">
+      <PageHeader
+        title="Trung tâm SuperAdmin"
+        badge={
+          <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-900 border border-amber-300">
             Đa Tenant
           </span>
-        </div>
-        <p className="text-xs md:text-sm text-muted-foreground mt-1">
-          Quản lý tập trung toàn bộ Workspace (Tenant), tài khoản người dùng, phân quyền, gói tính
-          năng, tên miền riêng và nhật ký hệ thống.
-        </p>
-      </div>
+        }
+        description="Quản lý tập trung toàn bộ Workspace (Tenant), tài khoản người dùng, phân quyền, gói tính năng, tên miền riêng và nhật ký hệ thống."
+      />
       <SystemManager
         workspaces={workspaces}
         users={users}

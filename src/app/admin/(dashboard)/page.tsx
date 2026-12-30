@@ -52,20 +52,23 @@ export default async function AdminDashboardPage() {
   }).format(new Date());
 
   return (
-    <div className="max-w-6xl mx-auto space-y-5 pb-10">
+    <div className="max-w-6xl mx-auto space-y-4 pb-8">
       {/* 1. Operational Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="text-xl sm:text-[22px] font-bold tracking-tight text-slate-950 truncate">
-            Bảng điều khiển
-          </h1>
-          <p className="text-xs text-slate-600 mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-            <span className="font-semibold text-slate-800">{displayName}</span>
-            <span className="text-slate-400">·</span>
-            <span>{roleLabel}</span>
-            <span className="text-slate-400">·</span>
-            <span className="capitalize">{todayFormatted}</span>
-          </p>
+      <div className="rounded-xl border border-slate-300/90 bg-white px-4 py-3 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-stretch gap-3 min-w-0">
+          <span aria-hidden="true" className="w-1 rounded-full bg-primary shrink-0 my-0.5" />
+          <div className="min-w-0">
+            <h1 className="text-base sm:text-lg font-bold tracking-tight text-slate-950 leading-tight truncate">
+              Bảng điều khiển
+            </h1>
+            <p className="text-xs text-slate-600 mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 leading-snug">
+              <span className="font-semibold text-slate-800">{displayName}</span>
+              <span className="text-slate-400">·</span>
+              <span>{roleLabel}</span>
+              <span className="text-slate-400">·</span>
+              <span className="capitalize">{todayFormatted}</span>
+            </p>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">

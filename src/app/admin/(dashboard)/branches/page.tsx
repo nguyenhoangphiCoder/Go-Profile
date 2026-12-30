@@ -28,7 +28,7 @@ export default async function AdminBranchesPage() {
   const branches = await getBranchesList();
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6">
+    <div className="max-w-6xl mx-auto space-y-4">
       <PageHeader
         title="Hệ thống chi nhánh"
         description="Quản lý danh sách cửa hàng (tự tách tọa độ từ link Google Maps, import CSV hàng loạt) đồng bộ trực tiếp lên bản đồ tương tác 2 chiều."

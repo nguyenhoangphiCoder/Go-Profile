@@ -181,7 +181,7 @@ export default async function AdminDashboardLayout({ children }: { children: Rea
         </header>
 
         {/* Desktop Topbar */}
-        <header className="h-14 border-b border-slate-300/80 hidden md:flex items-center justify-between px-8 bg-white shrink-0 sticky top-0 z-20 shadow-2xs">
+        <header className="h-12 border-b border-slate-300/80 hidden md:flex items-center justify-between px-6 bg-white shrink-0 sticky top-0 z-20 shadow-2xs">
           <div className="flex items-center gap-2 text-[13px] text-slate-600">
             <span className="font-medium">Workspace</span>
             <span className="text-slate-400">/</span>
@@ -211,7 +211,9 @@ export default async function AdminDashboardLayout({ children }: { children: Rea
         </header>
 
         {/* Content Body */}
-        <main className="flex-1 p-4 sm:p-6 md:p-8 overflow-y-auto">{children}</main>
+        <main className="flex-1 px-4 py-3 sm:px-5 sm:py-4 md:px-6 md:py-4 overflow-y-auto">
+          {children}
+        </main>
       </div>
     </div>
   );

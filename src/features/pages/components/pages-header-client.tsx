@@ -13,9 +13,9 @@ export function PagesHeaderClient({ canEdit = true }: { canEdit?: boolean }) {
         canEdit ? (
           <Link
             href="/admin/pages/new"
-            className="inline-flex items-center justify-center gap-2 h-9 px-4 text-[13px] font-semibold text-primary-foreground bg-primary rounded-lg hover:opacity-90 transition-opacity shadow-2xs"
+            className="inline-flex items-center justify-center gap-1.5 h-8 px-3.5 text-xs font-semibold text-primary-foreground bg-primary rounded-lg hover:bg-blue-800 transition-colors shadow-xs"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-3.5 h-3.5" />
             <span>Tạo trang mới</span>
           </Link>
         ) : undefined

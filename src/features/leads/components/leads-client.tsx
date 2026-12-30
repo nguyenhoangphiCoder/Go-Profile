@@ -241,7 +241,7 @@ export function LeadsClient({ initialLeads, canEdit }: LeadsClientProps) {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {notice && (
         <div
           className={`flex items-center justify-between gap-3 px-4 py-3 rounded-xl border text-xs font-medium ${
@@ -268,15 +268,19 @@ export function LeadsClient({ initialLeads, canEdit }: LeadsClientProps) {
         </div>
       )}
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2.5">
-            <Inbox className="w-6 h-6 text-amber-600" />
-            <span>Khách hàng tiềm năng (Leads)</span>
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Quản lý toàn bộ yêu cầu liên hệ, đặt bàn tại cửa hàng, ứng tuyển và tư vấn nhượng quyền.
-          </p>
+      <div className="rounded-xl border border-slate-300/90 bg-white px-4 py-3 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-stretch gap-3 min-w-0">
+          <span aria-hidden="true" className="w-1 rounded-full bg-primary shrink-0 my-0.5" />
+          <div className="min-w-0">
+            <h1 className="text-base sm:text-lg font-bold tracking-tight text-slate-950 leading-tight flex items-center gap-2">
+              <Inbox className="w-4 h-4 text-primary shrink-0" />
+              <span>Khách hàng tiềm năng (Leads)</span>
+            </h1>
+            <p className="text-xs text-slate-600 mt-0.5 leading-snug">
+              Quản lý toàn bộ yêu cầu liên hệ, đặt bàn tại cửa hàng, ứng tuyển và tư vấn nhượng
+              quyền.
+            </p>
+          </div>
         </div>
 
         <button

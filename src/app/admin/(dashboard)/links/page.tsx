@@ -11,7 +11,7 @@ export default async function AdminLinksPage() {
   const links = await getLinks();
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6">
+    <div className="max-w-6xl mx-auto space-y-4">
       <PageHeader
         title="Danh mục liên kết chung"
         description="Quản lý tập trung các liên kết (Website, Hotline, Email) được tái sử dụng trên toàn bộ trang hồ sơ."

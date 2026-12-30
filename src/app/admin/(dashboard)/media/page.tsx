@@ -11,7 +11,7 @@ export default async function AdminMediaPage() {
   const assets = await getMediaAssets();
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6">
+    <div className="max-w-6xl mx-auto space-y-4">
       <PageHeader
         title="Kho hình ảnh & Media"
         description="Lưu trữ tập trung hình ảnh đại diện, banner và icon dùng chung cho các trang hồ sơ."
