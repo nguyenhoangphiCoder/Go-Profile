@@ -30,6 +30,10 @@ import type { DirectionsResponseDTO } from "@/app/api/directions/route";
 import type { GeocodeResponseDTO, GeocodeResultDTO } from "@/app/api/geocode/route";
 import { matchesBranchSearch } from "@/features/branches/geo-utils";
 import {
+  compareDistrictLabels,
+  resolveBranchFilterDistrict,
+} from "@/features/branches/district-utils";
+import {
   formatDistanceKm,
   rankBranchesByOrigin,
   resolveZonesForBranches,
@@ -330,28 +334,21 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
 
   const cardRefs = useRef<Map<string, HTMLDivElement>>(new Map());
 
-  // Gom nhóm khu vực không phân biệt hoa/thường (vd "phường Chánh Hưng" + "Phường Chánh Hưng" -> gộp 1)
+  // Gom nhóm chi nhánh theo Quận (tự động quy đổi Phường mới TP.HCM -> Quận quen thuộc)
   const districts = useMemo(() => {
     const map = new Map<string, { key: string; label: string; count: number }>();
     for (const b of allBranches) {
-      const raw = b.district?.trim();
-      if (!raw) continue;
-      const key = raw.toLowerCase();
+      const label = resolveBranchFilterDistrict(b);
+      if (!label) continue;
+      const key = label.toLowerCase();
       const existing = map.get(key);
       if (existing) {
         existing.count += 1;
-        // Ưu tiên nhãn viết hoa chữ cái đầu (VD: "Phường ..." thay vì "phường ...")
-        if (
-          raw[0] === raw[0]?.toUpperCase() &&
-          existing.label[0] !== existing.label[0]?.toUpperCase()
-        ) {
-          existing.label = raw;
-        }
       } else {
-        map.set(key, { key, label: raw, count: 1 });
+        map.set(key, { key, label, count: 1 });
       }
     }
-    return Array.from(map.values()).sort((a, b) => a.label.localeCompare(b.label, "vi"));
+    return Array.from(map.values()).sort((a, b) => compareDistrictLabels(a.label, b.label));
   }, [allBranches]);
 
   const selectedDistrictLabel = useMemo(() => {
@@ -362,7 +359,9 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
 
   const baseFiltered = useMemo(() => {
     return allBranches.filter((b) => {
-      if (district !== "all" && (b.district?.trim().toLowerCase() || "") !== district) return false;
+      if (district !== "all" && resolveBranchFilterDistrict(b).toLowerCase() !== district) {
+        return false;
+      }
       return matchesBranchSearch(b, search);
     });
   }, [allBranches, district, search]);

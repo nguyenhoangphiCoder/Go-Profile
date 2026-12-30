@@ -34,6 +34,7 @@ import {
   normalizeViSearch,
   parseBranchesCsv,
 } from "../geo-utils";
+import { compareDistrictLabels, resolveBranchFilterDistrict } from "../district-utils";
 import { Select } from "@/components/ui/select";
 import { StatusBadge } from "@/components/ui/badge";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -92,14 +93,17 @@ export function BranchesClient({ initialBranches, canEdit }: BranchesClientProps
   const districts = useMemo(() => {
     const set = new Set<string>();
     for (const b of initialBranches) {
-      if (b.district?.trim()) set.add(b.district.trim());
+      const label = resolveBranchFilterDistrict(b);
+      if (label) set.add(label);
     }
-    return Array.from(set).sort((a, b) => a.localeCompare(b, "vi"));
+    return Array.from(set).sort(compareDistrictLabels);
   }, [initialBranches]);
 
   const filtered = useMemo(() => {
     return initialBranches.filter((b) => {
-      if (districtFilter !== "all" && b.district.trim() !== districtFilter) return false;
+      if (districtFilter !== "all" && resolveBranchFilterDistrict(b) !== districtFilter) {
+        return false;
+      }
       return matchesBranchSearch(
         {
           name: `${b.name} ${b.code || ""}`,
