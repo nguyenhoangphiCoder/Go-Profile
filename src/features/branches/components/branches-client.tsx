@@ -275,6 +275,16 @@ export function BranchesClient({ initialBranches, canEdit }: BranchesClientProps
   const handleCsvFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (!/\.(csv|txt)$/i.test(file.name)) {
+      toast.error("Chỉ hỗ trợ tệp định dạng .csv hoặc .txt");
+      e.target.value = "";
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error("Tệp CSV không được vượt quá 2MB.");
+      e.target.value = "";
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => setCsvText(String(reader.result || ""));
     reader.readAsText(file, "utf-8");

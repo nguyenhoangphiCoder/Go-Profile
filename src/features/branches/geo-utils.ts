@@ -158,6 +158,30 @@ function toOptionalCoord(raw: string, min: number, max: number): number | null |
   return n;
 }
 
+export const MAX_CSV_IMPORT_ROWS = 500;
+
+/**
+ * Trung hòa CSV Formula Injection (`=CMD|...`, `+HYPERLINK(...)`, `@SUM(...)`, `-2+3`)
+ * nhưng vẫn giữ nguyên số điện thoại quốc tế hợp lệ như `+84 779 200 020`.
+ */
+export function sanitizeCsvCell(raw: string, allowInternationalPhone = false): string {
+  const trimmed = raw.replace(/\0/g, "").trim();
+  if (!trimmed) return "";
+  if (allowInternationalPhone && /^\+\d[\d\s().-]{6,20}$/.test(trimmed)) {
+    return trimmed;
+  }
+  return trimmed.replace(/^[=+\-@\t\r]+/, "").trim();
+}
+
+function isSafeHttpUrl(url: string): boolean {
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Phân tích nội dung CSV/TSV danh sách chi nhánh để xem trước và báo lỗi từng dòng trước khi import.
  * Hỗ trợ tự động ánh xạ tên cột tiếng Việt hoặc tiếng Anh ở dòng tiêu đề.
@@ -204,20 +228,21 @@ export function parseBranchesCsv(csvText: string): ParsedBranchCsvRow[] {
   ]);
 
   const rows: ParsedBranchCsvRow[] = [];
+  const maxLines = Math.min(lines.length, MAX_CSV_IMPORT_ROWS + 1);
 
-  for (let i = 1; i < lines.length; i++) {
+  for (let i = 1; i < maxLines; i++) {
     const cols = splitCsvLine(lines[i], delimiter);
     const get = (idx: number) => (idx >= 0 && idx < cols.length ? cols[idx].trim() : "");
 
-    const name = get(idxName);
-    const address = get(idxAddress);
-    const district = get(idxDistrict);
-    const city = get(idxCity) || "TP.HCM";
-    const phone = get(idxPhone);
-    const hours = get(idxHours);
-    const mapsUrl = get(idxMaps);
-    const code = get(idxCode);
-    const searchKeywords = get(idxSearchKeywords);
+    const name = sanitizeCsvCell(get(idxName));
+    const address = sanitizeCsvCell(get(idxAddress));
+    const district = sanitizeCsvCell(get(idxDistrict));
+    const city = sanitizeCsvCell(get(idxCity)) || "TP.HCM";
+    const phone = sanitizeCsvCell(get(idxPhone), true);
+    const hours = sanitizeCsvCell(get(idxHours));
+    const mapsUrl = get(idxMaps).replace(/\0/g, "").trim();
+    const code = sanitizeCsvCell(get(idxCode));
+    const searchKeywords = sanitizeCsvCell(get(idxSearchKeywords));
 
     const parsedLat = idxLat >= 0 ? toOptionalCoord(get(idxLat), -90, 90) : null;
     const parsedLng = idxLng >= 0 ? toOptionalCoord(get(idxLng), -180, 180) : null;
@@ -225,8 +250,10 @@ export function parseBranchesCsv(csvText: string): ParsedBranchCsvRow[] {
     let lat: number | null = parsedLat === "invalid" ? null : parsedLat;
     let lng: number | null = parsedLng === "invalid" ? null : parsedLng;
 
-    // Nếu thiếu lat/lng nhưng có link Google Maps -> tự tách tọa độ
-    if ((lat === null || lng === null) && mapsUrl) {
+    const mapsUrlInvalid = Boolean(mapsUrl) && !isSafeHttpUrl(mapsUrl);
+
+    // Nếu thiếu lat/lng nhưng có link Google Maps hợp lệ -> tự tách tọa độ
+    if ((lat === null || lng === null) && mapsUrl && !mapsUrlInvalid) {
       const extracted = extractLatLngFromMapsUrl(mapsUrl);
       if (extracted) {
         lat = extracted.lat;
@@ -237,6 +264,7 @@ export function parseBranchesCsv(csvText: string): ParsedBranchCsvRow[] {
     const errors: string[] = [];
     if (!name) errors.push("Thiếu tên chi nhánh");
     if (!address) errors.push("Thiếu địa chỉ");
+    if (mapsUrlInvalid) errors.push("Link Google Maps phải bắt đầu bằng https://");
     if (parsedLat === "invalid") errors.push("Vĩ độ (lat) không hợp lệ");
     if (parsedLng === "invalid") errors.push("Kinh độ (lng) không hợp lệ");
 

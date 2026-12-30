@@ -1,13 +1,35 @@
 import { z } from "zod";
 
-export const ALLOWED_MIME_TYPES = [
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "image/gif",
-] as const;
+export const ALLOWED_MIME_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"] as const;
 
 export type AllowedImageMimeType = (typeof ALLOWED_MIME_TYPES)[number];
+
+export const MIME_TO_EXTENSION: Record<AllowedImageMimeType, string> = {
+  "image/jpeg": ".jpg",
+  "image/png": ".png",
+  "image/webp": ".webp",
+  "image/gif": ".gif",
+};
+
+/**
+ * Tạo tên file an toàn cho Storage: loại bỏ ký tự lạ, cắt đuôi gốc của người dùng
+ * (tránh trường hợp tên file kết thúc bằng `.html` / `.svg` / `.php`) và ép đuôi
+ * chuẩn theo MIME đã xác thực bằng magic bytes.
+ */
+export function buildSafeMediaFilename(
+  originalName: string,
+  verifiedMime: AllowedImageMimeType
+): string {
+  const baseOnly = originalName.split(/[\\/]/).pop() || "image";
+  const withoutExt = baseOnly.replace(/\.[^.]+$/, "");
+  const safeStem = withoutExt
+    .replace(/[^a-zA-Z0-9_-]/g, "_")
+    .replace(/_+/g, "_")
+    .replace(/^_+|_+$/g, "")
+    .toLowerCase()
+    .slice(0, 64);
+  return `${safeStem || "image"}${MIME_TO_EXTENSION[verifiedMime]}`;
+}
 
 export const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5MB
 

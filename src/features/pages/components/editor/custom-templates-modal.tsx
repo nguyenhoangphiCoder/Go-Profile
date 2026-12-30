@@ -130,20 +130,66 @@ export function CustomTemplatesModal({
     URL.revokeObjectURL(url);
   };
 
+  const stripDangerousKeys = (value: unknown, depth = 0): unknown => {
+    if (depth > 12 || value === null || typeof value !== "object") return value;
+    if (Array.isArray(value)) {
+      return value.map((item) => stripDangerousKeys(item, depth + 1));
+    }
+    const clean: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      if (k === "__proto__" || k === "constructor" || k === "prototype") continue;
+      clean[k] = stripDangerousKeys(v, depth + 1);
+    }
+    return clean;
+  };
+
   const handleImportFile = async (file: File) => {
+    if (!/\.json$/i.test(file.name)) {
+      setStatusMsg("Chỉ hỗ trợ tệp mẫu định dạng .json.");
+      return;
+    }
+    if (file.size > 1024 * 1024) {
+      setStatusMsg("Tệp JSON mẫu không được vượt quá 1MB.");
+      return;
+    }
     try {
       const text = await file.text();
-      const parsed = JSON.parse(text) as Partial<SavedCustomTemplate>;
-      if (!parsed.name || !Array.isArray(parsed.blocks)) {
+      const rawParsed = JSON.parse(text) as unknown;
+      const sanitized = stripDangerousKeys(rawParsed) as Partial<SavedCustomTemplate> | null;
+      if (
+        !sanitized ||
+        typeof sanitized !== "object" ||
+        !sanitized.name ||
+        !Array.isArray(sanitized.blocks)
+      ) {
         setStatusMsg("File JSON mẫu không đúng định dạng.");
+        return;
+      }
+      if (sanitized.blocks.length > 80) {
+        setStatusMsg("Mẫu thiết kế vượt quá giới hạn 80 khối.");
+        return;
+      }
+      const validBlocks = sanitized.blocks.filter(
+        (b): b is EditorBlockItem =>
+          Boolean(b) &&
+          typeof b === "object" &&
+          typeof (b as { type?: unknown }).type === "string" &&
+          typeof (b as { payload?: unknown }).payload === "object" &&
+          (b as { payload?: unknown }).payload !== null
+      );
+      if (validBlocks.length === 0 && sanitized.blocks.length > 0) {
+        setStatusMsg("Các khối trong file JSON không hợp lệ.");
         return;
       }
       const imported: SavedCustomTemplate = {
         id: `ct-${Date.now()}`,
-        name: String(parsed.name).slice(0, 80),
-        pageKind: parsed.pageKind === "landing" ? "landing" : "profile",
-        theme: (parsed.theme as PageThemeConfig) || { preset: "go-original" },
-        blocks: parsed.blocks as EditorBlockItem[],
+        name: String(sanitized.name).trim().slice(0, 80),
+        pageKind: sanitized.pageKind === "landing" ? "landing" : "profile",
+        theme:
+          sanitized.theme && typeof sanitized.theme === "object"
+            ? (sanitized.theme as PageThemeConfig)
+            : { preset: "go-original" },
+        blocks: validBlocks,
         createdAt: new Date().toISOString(),
       };
       writeTemplates([imported, ...templates].slice(0, 30));

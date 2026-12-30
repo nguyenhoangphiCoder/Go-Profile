@@ -8,7 +8,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/privileged";
 import { toSafeDbErrorMessage } from "@/lib/errors";
 import { getWorkspaceForAction } from "@/features/workspace/context";
 import { FORBIDDEN_ERROR } from "@/features/workspace/types";
-import { detectImageMimeFromBytes, mediaUploadSchema } from "./schemas";
+import { buildSafeMediaFilename, detectImageMimeFromBytes, mediaUploadSchema } from "./schemas";
 import { isMediaUsedByActiveRevision } from "./usage";
 import type { MediaUploadState } from "./types";
 
@@ -75,7 +75,7 @@ export async function uploadMediaAction(
     }
 
     const bucketId = "public_media";
-    const cleanFilename = file.name.replace(/[^a-zA-Z0-9.-]/g, "_").toLowerCase();
+    const cleanFilename = buildSafeMediaFilename(file.name, verifiedMime);
     const uniqueKey = `${Date.now()}-${randomUUID().slice(0, 8)}`;
     const objectPath = `uploads/${uniqueKey}-${cleanFilename}`;
 
