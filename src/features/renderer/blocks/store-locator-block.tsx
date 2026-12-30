@@ -777,8 +777,8 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
         data-edit-field="search"
         className={
           isClassic
-            ? "p-2 @min-[48rem]:p-3.5 border-b border-[#e8e8e8] bg-[#fafafa] space-y-1.5 @min-[48rem]:space-y-2.5 shrink-0"
-            : "p-2 @min-[48rem]:p-3.5 border-b space-y-1.5 @min-[48rem]:space-y-2.5 shrink-0"
+            ? "p-2 @min-[48rem]:p-2.5 border-b border-[#e8e8e8] bg-[#fafafa] space-y-1.5 shrink-0"
+            : "p-2 @min-[48rem]:p-2.5 border-b space-y-1.5 shrink-0"
         }
         style={
           isClassic
@@ -787,7 +787,7 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
         }
       >
         {(showSearch || showNearbyButton) && (
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             {showSearch && (
               <div ref={searchContainerRef} className="relative flex-1">
                 <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -975,144 +975,192 @@ export function StoreLocatorBlock({ block, ctx }: BlockRenderProps) {
           </div>
         )}
 
-        {showDistrictFilter &&
-          districts.length > 0 &&
-          (isClassic ? (
-            <div ref={districtDropdownRef} className="relative">
-              <button
-                type="button"
-                aria-haspopup="listbox"
-                aria-expanded={districtMenuOpen}
-                aria-label="Lọc theo khu vực"
-                onClick={() => setDistrictMenuOpen((o) => !o)}
-                className="w-full h-8 @min-[48rem]:h-9 px-2.5 @min-[48rem]:px-3 text-[11px] @min-[48rem]:text-xs border border-zinc-300 bg-white text-[#111111] rounded-none flex items-center justify-between gap-2 hover:border-[#000000] focus:outline-hidden focus:border-[#000000] cursor-pointer"
-              >
-                <span className="truncate">{selectedDistrictLabel}</span>
-                {districtMenuOpen ? (
-                  <ChevronUp className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
-                ) : (
-                  <ChevronDown className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
-                )}
-              </button>
-              {districtMenuOpen && (
-                <div
-                  role="listbox"
-                  className="absolute left-0 right-0 top-full mt-1 z-40 max-h-60 overflow-y-auto bg-white border border-zinc-300 shadow-lg divide-y divide-zinc-100"
+        {isClassic ? (
+          /* Classic: Gom Dropdown Quận + Tiện ích (Máy lạnh / Xe hơi) trên cùng 1 hàng gọn tối ưu diện tích */
+          <div className="flex flex-wrap items-center gap-1.5">
+            {showDistrictFilter && districts.length > 0 && (
+              <div ref={districtDropdownRef} className="relative flex-1 min-w-[155px]">
+                <button
+                  type="button"
+                  aria-haspopup="listbox"
+                  aria-expanded={districtMenuOpen}
+                  aria-label="Lọc theo khu vực"
+                  onClick={() => setDistrictMenuOpen((o) => !o)}
+                  className="w-full h-8 @min-[48rem]:h-9 px-2.5 text-[11px] @min-[48rem]:text-xs border border-zinc-300 bg-white text-[#111111] rounded-none flex items-center justify-between gap-1.5 hover:border-[#000000] focus:outline-hidden focus:border-[#000000] cursor-pointer"
                 >
-                  <button
-                    type="button"
-                    role="option"
-                    aria-selected={district === "all"}
-                    onClick={() => {
-                      setDistrict("all");
-                      setDistrictMenuOpen(false);
-                    }}
-                    className={`w-full text-left px-3 py-2 text-xs transition-colors cursor-pointer ${
-                      district === "all"
-                        ? "bg-[#111111] text-white font-semibold"
-                        : "text-zinc-800 hover:bg-zinc-100"
-                    }`}
+                  <span className="truncate font-medium">{selectedDistrictLabel}</span>
+                  {districtMenuOpen ? (
+                    <ChevronUp className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
+                  ) : (
+                    <ChevronDown className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
+                  )}
+                </button>
+                {districtMenuOpen && (
+                  <div
+                    role="listbox"
+                    className="absolute left-0 right-0 top-full mt-1 z-40 max-h-60 overflow-y-auto bg-white border border-zinc-300 shadow-lg divide-y divide-zinc-100"
                   >
-                    {allDistrictsLabel} ({allBranches.length} chi nhánh)
-                  </button>
-                  {districts.map((d) => (
                     <button
-                      key={d.key}
                       type="button"
                       role="option"
-                      aria-selected={district === d.key}
+                      aria-selected={district === "all"}
                       onClick={() => {
-                        setDistrict(d.key);
+                        setDistrict("all");
                         setDistrictMenuOpen(false);
                       }}
                       className={`w-full text-left px-3 py-2 text-xs transition-colors cursor-pointer ${
-                        district === d.key
+                        district === "all"
                           ? "bg-[#111111] text-white font-semibold"
                           : "text-zinc-800 hover:bg-zinc-100"
                       }`}
                     >
-                      {d.label} ({d.count})
+                      {allDistrictsLabel} ({allBranches.length} chi nhánh)
                     </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          ) : (
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                    {districts.map((d) => (
+                      <button
+                        key={d.key}
+                        type="button"
+                        role="option"
+                        aria-selected={district === d.key}
+                        onClick={() => {
+                          setDistrict(d.key);
+                          setDistrictMenuOpen(false);
+                        }}
+                        className={`w-full text-left px-3 py-2 text-xs transition-colors cursor-pointer ${
+                          district === d.key
+                            ? "bg-[#111111] text-white font-semibold"
+                            : "text-zinc-800 hover:bg-zinc-100"
+                        }`}
+                      >
+                        {d.label} ({d.count})
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setOnlyAc((v) => !v)}
+              aria-pressed={onlyAc}
+              title="Chỉ hiện chi nhánh có máy lạnh"
+              className={`shrink-0 h-8 @min-[48rem]:h-9 inline-flex items-center gap-1 px-2.5 text-[11px] font-semibold border rounded-none transition-colors cursor-pointer ${
+                onlyAc
+                  ? "bg-sky-700 text-white border-sky-700"
+                  : "bg-white text-zinc-700 border-zinc-300 hover:border-sky-600 hover:text-sky-700"
+              }`}
+            >
+              <Snowflake className="w-3.5 h-3.5 shrink-0" />
+              <span>Máy lạnh ({acCount})</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setOnlyCarParking((v) => !v)}
+              aria-pressed={onlyCarParking}
+              title="Chỉ hiện chi nhánh có chỗ đậu xe hơi"
+              className={`shrink-0 h-8 @min-[48rem]:h-9 inline-flex items-center gap-1 px-2.5 text-[11px] font-semibold border rounded-none transition-colors cursor-pointer ${
+                onlyCarParking
+                  ? "bg-emerald-700 text-white border-emerald-700"
+                  : "bg-white text-zinc-700 border-zinc-300 hover:border-emerald-600 hover:text-emerald-700"
+              }`}
+            >
+              <Car className="w-3.5 h-3.5 shrink-0" />
+              <span>Xe hơi ({carParkingCount})</span>
+            </button>
+
+            {(onlyAc || onlyCarParking) && (
               <button
                 type="button"
-                onClick={() => setDistrict("all")}
-                className={`shrink-0 px-2.5 py-1 text-[11px] font-semibold border transition-colors cursor-pointer rounded-full ${
-                  district === "all"
-                    ? "bg-[#111111] text-white border-[#111111]"
-                    : "bg-white text-zinc-700 border-zinc-200 hover:border-zinc-400"
-                }`}
+                onClick={() => {
+                  setOnlyAc(false);
+                  setOnlyCarParking(false);
+                }}
+                title="Xoá bộ lọc tiện ích"
+                aria-label="Xoá bộ lọc tiện ích"
+                className="shrink-0 h-8 @min-[48rem]:h-9 w-8 @min-[48rem]:w-9 inline-flex items-center justify-center border border-zinc-300 bg-white text-zinc-500 hover:text-zinc-900 hover:border-zinc-500 rounded-none transition-colors cursor-pointer"
               >
-                Tất cả ({allBranches.length})
+                <X className="w-3.5 h-3.5" />
               </button>
-              {districts.map((d) => (
+            )}
+          </div>
+        ) : (
+          <>
+            {showDistrictFilter && districts.length > 0 && (
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 <button
-                  key={d.key}
                   type="button"
-                  onClick={() => setDistrict(d.key)}
+                  onClick={() => setDistrict("all")}
                   className={`shrink-0 px-2.5 py-1 text-[11px] font-semibold border transition-colors cursor-pointer rounded-full ${
-                    district === d.key
+                    district === "all"
                       ? "bg-[#111111] text-white border-[#111111]"
                       : "bg-white text-zinc-700 border-zinc-200 hover:border-zinc-400"
                   }`}
                 >
-                  {d.label}
+                  Tất cả ({allBranches.length})
                 </button>
-              ))}
-            </div>
-          ))}
+                {districts.map((d) => (
+                  <button
+                    key={d.key}
+                    type="button"
+                    onClick={() => setDistrict(d.key)}
+                    className={`shrink-0 px-2.5 py-1 text-[11px] font-semibold border transition-colors cursor-pointer rounded-full ${
+                      district === d.key
+                        ? "bg-[#111111] text-white border-[#111111]"
+                        : "bg-white text-zinc-700 border-zinc-200 hover:border-zinc-400"
+                    }`}
+                  >
+                    {d.label}
+                  </button>
+                ))}
+              </div>
+            )}
 
-        {/* Bộ lọc tiện ích quán: Có máy lạnh / Có đậu xe hơi */}
-        <div className="flex flex-wrap items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setOnlyAc((v) => !v)}
-            aria-pressed={onlyAc}
-            className={`inline-flex items-center gap-1 px-2 @min-[48rem]:px-2.5 py-1 @min-[48rem]:py-1.5 text-[11px] font-semibold border transition-colors cursor-pointer ${
-              isClassic ? "rounded-none" : "rounded-full"
-            } ${
-              onlyAc
-                ? "bg-sky-700 text-white border-sky-700 shadow-2xs"
-                : "bg-white text-zinc-700 border-zinc-300 hover:border-sky-600 hover:text-sky-700"
-            }`}
-          >
-            <Snowflake className="w-3 @min-[48rem]:w-3.5 h-3 @min-[48rem]:h-3.5 shrink-0" />
-            <span>Có máy lạnh ({acCount})</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setOnlyCarParking((v) => !v)}
-            aria-pressed={onlyCarParking}
-            className={`inline-flex items-center gap-1 px-2 @min-[48rem]:px-2.5 py-1 @min-[48rem]:py-1.5 text-[11px] font-semibold border transition-colors cursor-pointer ${
-              isClassic ? "rounded-none" : "rounded-full"
-            } ${
-              onlyCarParking
-                ? "bg-emerald-700 text-white border-emerald-700 shadow-2xs"
-                : "bg-white text-zinc-700 border-zinc-300 hover:border-emerald-600 hover:text-emerald-700"
-            }`}
-          >
-            <Car className="w-3 @min-[48rem]:w-3.5 h-3 @min-[48rem]:h-3.5 shrink-0" />
-            <span>Đậu xe hơi ({carParkingCount})</span>
-          </button>
-          {(onlyAc || onlyCarParking) && (
-            <button
-              type="button"
-              onClick={() => {
-                setOnlyAc(false);
-                setOnlyCarParking(false);
-              }}
-              className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-zinc-500 hover:text-zinc-900 underline underline-offset-2 cursor-pointer"
-            >
-              <X className="w-3 h-3" />
-              Xoá lọc
-            </button>
-          )}
-        </div>
+            {/* Bộ lọc tiện ích quán: Có máy lạnh / Có đậu xe hơi */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setOnlyAc((v) => !v)}
+                aria-pressed={onlyAc}
+                className={`inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold border rounded-full transition-colors cursor-pointer ${
+                  onlyAc
+                    ? "bg-sky-700 text-white border-sky-700 shadow-2xs"
+                    : "bg-white text-zinc-700 border-zinc-300 hover:border-sky-600 hover:text-sky-700"
+                }`}
+              >
+                <Snowflake className="w-3.5 h-3.5 shrink-0" />
+                <span>Máy lạnh ({acCount})</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setOnlyCarParking((v) => !v)}
+                aria-pressed={onlyCarParking}
+                className={`inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold border rounded-full transition-colors cursor-pointer ${
+                  onlyCarParking
+                    ? "bg-emerald-700 text-white border-emerald-700 shadow-2xs"
+                    : "bg-white text-zinc-700 border-zinc-300 hover:border-emerald-600 hover:text-emerald-700"
+                }`}
+              >
+                <Car className="w-3.5 h-3.5 shrink-0" />
+                <span>Xe hơi ({carParkingCount})</span>
+              </button>
+              {(onlyAc || onlyCarParking) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOnlyAc(false);
+                    setOnlyCarParking(false);
+                  }}
+                  className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-zinc-500 hover:text-zinc-900 underline underline-offset-2 cursor-pointer"
+                >
+                  <X className="w-3 h-3" />
+                  Xoá lọc
+                </button>
+              )}
+            </div>
+          </>
+        )}
       </div>
     );
   };
