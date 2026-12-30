@@ -36,6 +36,7 @@ export function ReportByLinkTable({ data, totalClicks }: ReportByLinkTableProps)
         <table className="w-full text-left border-collapse text-xs">
           <thead>
             <tr className="border-b border-border/60 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider bg-muted/40">
+              <th className="py-2 pl-3 pr-1.5 w-10 text-center whitespace-nowrap">STT</th>
               <th className="py-2 px-3">Tên hiển thị</th>
               <th className="py-2 px-3 hidden md:table-cell">Địa chỉ đích</th>
               <th className="py-2 px-3 text-center hidden sm:table-cell">Phân loại</th>
@@ -44,12 +45,15 @@ export function ReportByLinkTable({ data, totalClicks }: ReportByLinkTableProps)
             </tr>
           </thead>
           <tbody className="divide-y divide-border/50 text-xs">
-            {paginatedData.map((item) => {
+            {paginatedData.map((item, idx) => {
               const percentage =
                 totalClicks > 0 ? ((item.clicks / totalClicks) * 100).toFixed(1) : "0.0";
 
               return (
                 <tr key={item.link_id} className="hover:bg-muted/30 transition-colors">
+                  <td className="py-1.5 pl-3 pr-1.5 text-center text-xs font-medium text-muted-foreground tabular-nums">
+                    {(currentPage - 1) * pageSize + idx + 1}
+                  </td>
                   <td className="py-1.5 px-3 font-medium text-foreground">
                     <div className="flex items-center gap-2">
                       {renderKindIcon(item.kind)}

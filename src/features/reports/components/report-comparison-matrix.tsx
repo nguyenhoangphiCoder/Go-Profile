@@ -307,6 +307,7 @@ export function ReportComparisonMatrix({
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-border/60 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider bg-muted/40">
+                  <th className="py-2 pl-3 pr-1.5 w-10 text-center whitespace-nowrap">STT</th>
                   <th className="py-2 px-3 sticky left-0 z-10 bg-muted/95 backdrop-blur-xs min-w-48 border-r border-border/60">
                     {groupMode === "label" ? "Nhãn hiển thị" : "Liên kết gốc"}
                   </th>
@@ -339,7 +340,7 @@ export function ReportComparisonMatrix({
               </thead>
 
               <tbody className="divide-y divide-border/50 text-xs">
-                {paginatedRows.map((row) => {
+                {paginatedRows.map((row, idx) => {
                   const maxVal =
                     pages.length > 1
                       ? Math.max(...pages.map((p) => row.countsByPage[p.page_id] || 0))
@@ -347,6 +348,9 @@ export function ReportComparisonMatrix({
 
                   return (
                     <tr key={row.key} className="hover:bg-muted/30 transition-colors">
+                      <td className="py-1.5 pl-3 pr-1.5 text-center text-xs font-medium text-muted-foreground tabular-nums">
+                        {(currentPage - 1) * pageSize + idx + 1}
+                      </td>
                       <td className="py-1.5 px-3 font-semibold text-foreground sticky left-0 z-10 bg-card border-r border-border/60">
                         <div className="truncate max-w-64" title={row.label}>
                           {row.label}
@@ -390,7 +394,8 @@ export function ReportComparisonMatrix({
 
               <tfoot>
                 <tr className="border-t-2 border-border/80 bg-muted/40 font-bold text-xs">
-                  <td className="py-2.5 px-4 sticky left-0 z-10 bg-muted/95 border-r border-border/60 text-foreground">
+                  <td className="py-2 pl-3 pr-1.5" />
+                  <td className="py-2 px-3 sticky left-0 z-10 bg-muted/95 border-r border-border/60 text-foreground">
                     Tổng cộng
                   </td>
                   {pages.map((p) => (

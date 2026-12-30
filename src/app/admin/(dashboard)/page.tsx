@@ -342,18 +342,22 @@ export default async function AdminDashboardPage() {
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-slate-200 bg-slate-100/80 text-[11px] font-semibold uppercase tracking-wider text-slate-600">
-                    <th className="py-2 pl-3.5 pr-2.5">Trang</th>
+                    <th className="py-2 pl-3 pr-1.5 w-10 text-center whitespace-nowrap">STT</th>
+                    <th className="py-2 px-2.5">Trang</th>
                     <th className="py-2 px-2.5 hidden sm:table-cell">Trạng thái</th>
                     <th className="py-2 px-2.5 hidden md:table-cell">Cập nhật</th>
                     <th className="py-2 pl-2.5 pr-3.5 text-right">Thao tác</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200/70 text-[13px]">
-                  {summary.recentPages.map((p) => {
+                  {summary.recentPages.map((p, idx) => {
                     const isPublished = p.status === "published";
                     return (
                       <tr key={p.id} className="hover:bg-blue-50/30 transition-colors">
-                        <td className="py-2 pl-3.5 pr-2.5 max-w-[260px]">
+                        <td className="py-2 pl-3 pr-1.5 text-center text-xs font-medium text-slate-500 tabular-nums">
+                          {idx + 1}
+                        </td>
+                        <td className="py-2 px-2.5 max-w-[260px]">
                           <Link
                             href={`/admin/pages/${p.id}`}
                             className="font-semibold text-slate-900 hover:text-blue-700 transition-colors block truncate"

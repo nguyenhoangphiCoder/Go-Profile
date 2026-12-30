@@ -31,6 +31,7 @@ export function ReportByPageTable({ data, totalClicks }: ReportByPageTableProps)
         <table className="w-full text-left border-collapse text-xs">
           <thead>
             <tr className="border-b border-border/60 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider bg-muted/40">
+              <th className="py-2 pl-3 pr-1.5 w-10 text-center whitespace-nowrap">STT</th>
               <th className="py-2 px-3">Tên trang</th>
               <th className="py-2 px-3 hidden sm:table-cell">Đường dẫn (Slug)</th>
               <th className="py-2 px-3 text-right">Lượt click</th>
@@ -38,12 +39,15 @@ export function ReportByPageTable({ data, totalClicks }: ReportByPageTableProps)
             </tr>
           </thead>
           <tbody className="divide-y divide-border/50 text-xs">
-            {paginatedData.map((item) => {
+            {paginatedData.map((item, idx) => {
               const percentage =
                 totalClicks > 0 ? ((item.clicks / totalClicks) * 100).toFixed(1) : "0.0";
 
               return (
                 <tr key={item.page_id} className="hover:bg-muted/30 transition-colors">
+                  <td className="py-1.5 pl-3 pr-1.5 text-center text-xs font-medium text-muted-foreground tabular-nums">
+                    {(currentPage - 1) * pageSize + idx + 1}
+                  </td>
                   <td className="py-1.5 px-3 font-medium text-foreground">
                     <div className="flex items-center gap-2">
                       <FileText className="w-3.5 h-3.5 text-muted-foreground/80 shrink-0" />

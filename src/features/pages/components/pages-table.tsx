@@ -229,7 +229,8 @@ export function PagesTable({ initialPages, archivedPages = [], canEdit = true }:
           <table className="w-full text-left text-[13px]">
             <thead>
               <tr className="border-b border-border/70 bg-muted/30 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                <th className="py-2 px-3.5">Trang &amp; Đường dẫn</th>
+                <th className="py-2 pl-3.5 pr-1.5 w-10 text-center whitespace-nowrap">STT</th>
+                <th className="py-2 px-3">Trang &amp; Đường dẫn</th>
                 <th className="py-2 px-2.5 whitespace-nowrap hidden md:table-cell">Loại</th>
                 <th className="py-2 px-2.5 whitespace-nowrap hidden sm:table-cell">Trạng thái</th>
                 <th className="py-2 px-2.5 whitespace-nowrap hidden lg:table-cell">
@@ -241,7 +242,7 @@ export function PagesTable({ initialPages, archivedPages = [], canEdit = true }:
             <tbody className="divide-y divide-border/60">
               {filteredPages.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="py-14 text-center text-muted-foreground">
+                  <td colSpan={6} className="py-14 text-center text-muted-foreground">
                     <div className="flex flex-col items-center justify-center gap-2">
                       <FileText className="w-8 h-8 opacity-30" />
                       <p className="text-sm font-medium text-foreground">
@@ -256,10 +257,13 @@ export function PagesTable({ initialPages, archivedPages = [], canEdit = true }:
                   </td>
                 </tr>
               ) : (
-                paginatedPages.map((page) => (
+                paginatedPages.map((page, idx) => (
                   <tr key={page.id} className="group hover:bg-muted/30 transition-colors">
+                    <td className="py-2 pl-3.5 pr-1.5 text-center text-xs font-medium text-muted-foreground tabular-nums">
+                      {(currentPage - 1) * pageSize + idx + 1}
+                    </td>
                     {/* 1. Trang & Slug */}
-                    <td className="py-2 px-3.5">
+                    <td className="py-2 px-3">
                       <div className="flex flex-col gap-0.5 min-w-0 max-w-[calc(100vw-9rem)] sm:max-w-md lg:max-w-lg">
                         {isArchivedView ? (
                           <span className="font-semibold text-foreground/80 truncate">

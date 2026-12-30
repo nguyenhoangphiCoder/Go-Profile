@@ -94,6 +94,9 @@ export function SystemAuditTab({ logs }: { logs: PlatformAuditLogItem[] }) {
             <table className="w-full text-left text-xs">
               <thead className="bg-muted/50 border-b border-border text-[11px] uppercase tracking-wider text-muted-foreground">
                 <tr>
+                  <th className="py-2 pl-3 pr-1.5 w-10 text-center font-semibold whitespace-nowrap">
+                    STT
+                  </th>
                   <th className="py-2 px-3 font-semibold">Thời gian</th>
                   <th className="py-2 px-3 font-semibold">Người thực hiện</th>
                   <th className="py-2 px-3 font-semibold">Hành động</th>
@@ -101,7 +104,7 @@ export function SystemAuditTab({ logs }: { logs: PlatformAuditLogItem[] }) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/70">
-                {filtered.map((item) => {
+                {filtered.map((item, idx) => {
                   const badge = ACTION_LABELS[item.action] ?? {
                     label: item.action,
                     tone: "bg-muted text-foreground",
@@ -109,6 +112,9 @@ export function SystemAuditTab({ logs }: { logs: PlatformAuditLogItem[] }) {
                   const detail = summarizeMetadata(item.metadata);
                   return (
                     <tr key={item.id} className="hover:bg-muted/20">
+                      <td className="py-1.5 pl-3 pr-1.5 text-center text-xs font-medium text-muted-foreground tabular-nums">
+                        {idx + 1}
+                      </td>
                       <td className="py-1.5 px-3 whitespace-nowrap font-mono text-[11px] text-muted-foreground">
                         {formatTime(item.createdAt)}
                       </td>

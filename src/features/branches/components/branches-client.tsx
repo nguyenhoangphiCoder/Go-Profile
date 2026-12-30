@@ -366,7 +366,8 @@ export function BranchesClient({ initialBranches, canEdit }: BranchesClientProps
           <table className="w-full text-left text-[13px]">
             <thead>
               <tr className="border-b border-border/70 bg-muted/40 text-xs font-semibold text-muted-foreground">
-                <th className="py-2 px-3.5">Chi nhánh & Địa chỉ</th>
+                <th className="py-2 pl-3.5 pr-1.5 w-10 text-center whitespace-nowrap">STT</th>
+                <th className="py-2 px-3">Chi nhánh & Địa chỉ</th>
                 <th className="py-2 px-2.5 hidden sm:table-cell">Quận</th>
                 <th className="py-2 px-2.5 hidden md:table-cell">Tọa độ (Map)</th>
                 <th className="py-2 px-2.5 hidden lg:table-cell">Giờ & SĐT</th>
@@ -377,7 +378,7 @@ export function BranchesClient({ initialBranches, canEdit }: BranchesClientProps
             <tbody className="divide-y divide-border/60">
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-14 text-center text-muted-foreground">
+                  <td colSpan={7} className="py-14 text-center text-muted-foreground">
                     <MapPin className="w-8 h-8 mx-auto opacity-30 mb-2" />
                     <p className="text-sm font-semibold text-foreground">Chưa có chi nhánh nào</p>
                     <p className="text-xs mt-0.5">
@@ -387,9 +388,12 @@ export function BranchesClient({ initialBranches, canEdit }: BranchesClientProps
                   </td>
                 </tr>
               ) : (
-                filtered.map((b) => (
+                filtered.map((b, idx) => (
                   <tr key={b.id} className="hover:bg-muted/30 transition-colors">
-                    <td className="py-2 px-3.5">
+                    <td className="py-2 pl-3.5 pr-1.5 text-center text-xs font-medium text-muted-foreground tabular-nums">
+                      {idx + 1}
+                    </td>
+                    <td className="py-2 px-3">
                       <div className="font-semibold text-foreground">{b.name}</div>
                       <div className="text-xs text-muted-foreground mt-0.5">{b.address}</div>
                     </td>

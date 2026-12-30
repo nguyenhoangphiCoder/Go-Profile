@@ -202,7 +202,8 @@ export function LinksTable({ initialLinks, canEdit = true }: LinksTableProps) {
             <table className="w-full text-left text-[13px]">
               <thead className="bg-muted/40 border-b border-border/70 text-muted-foreground font-semibold text-xs">
                 <tr>
-                  <th className="py-2 px-3.5">Tên hiển thị & URL</th>
+                  <th className="py-2 pl-3.5 pr-1.5 w-10 text-center whitespace-nowrap">STT</th>
+                  <th className="py-2 px-3">Tên hiển thị & URL</th>
                   <th className="py-2 px-2.5 hidden md:table-cell">Loại</th>
                   <th className="py-2 px-2.5 hidden lg:table-cell">Đang dùng</th>
                   <th className="py-2 px-2.5 hidden sm:table-cell">Trạng thái</th>
@@ -212,10 +213,13 @@ export function LinksTable({ initialLinks, canEdit = true }: LinksTableProps) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/60">
-                {paginatedLinks.map((item) => (
+                {paginatedLinks.map((item, idx) => (
                   <tr key={item.id} className="hover:bg-muted/35 transition-colors">
+                    <td className="py-2 pl-3.5 pr-1.5 text-center text-xs font-medium text-muted-foreground tabular-nums">
+                      {(currentPage - 1) * pageSize + idx + 1}
+                    </td>
                     {/* Name & URL */}
-                    <td className="py-2 px-3.5">
+                    <td className="py-2 px-3">
                       <div className="space-y-0.5 min-w-0 max-w-[calc(100vw-9.5rem)] sm:max-w-sm">
                         <span className="font-semibold text-foreground block break-words">
                           {item.defaultLabel}

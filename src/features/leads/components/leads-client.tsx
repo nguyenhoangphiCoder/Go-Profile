@@ -427,6 +427,9 @@ export function LeadsClient({ initialLeads, canEdit }: LeadsClientProps) {
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-border bg-muted/40 text-muted-foreground uppercase text-[11px] tracking-wider">
+                  <th className="py-2 pl-3 pr-1.5 w-10 text-center font-semibold whitespace-nowrap">
+                    STT
+                  </th>
                   <th className="py-2 px-3 font-semibold">Khách hàng</th>
                   <th className="py-2 px-3 font-semibold">Nhu cầu & Ghi chú</th>
                   <th className="py-2 px-3 font-semibold">Nguồn / Form</th>
@@ -436,8 +439,11 @@ export function LeadsClient({ initialLeads, canEdit }: LeadsClientProps) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/70">
-                {filteredLeads.map((lead) => (
+                {filteredLeads.map((lead, idx) => (
                   <tr key={lead.id} className="hover:bg-muted/20 transition-colors align-top">
+                    <td className="py-2 pl-3 pr-1.5 text-center text-xs font-medium text-muted-foreground tabular-nums">
+                      {idx + 1}
+                    </td>
                     <td className="py-2 px-3 space-y-0.5">
                       <div className="font-bold text-sm text-foreground">{lead.fullName}</div>
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground">

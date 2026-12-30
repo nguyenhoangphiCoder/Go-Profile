@@ -161,6 +161,7 @@ export function ReportByPlacementTable({ data, totalClicks }: ReportByPlacementT
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-border/60 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider bg-muted/40">
+                  <th className="py-2 pl-3 pr-1.5 w-10 text-center whitespace-nowrap">STT</th>
                   <th className="py-2 px-3 hidden md:table-cell">Trang hồ sơ</th>
                   <th className="py-2 px-3 text-center">Vị trí</th>
                   <th className="py-2 px-3">Nhãn hiển thị</th>
@@ -179,6 +180,9 @@ export function ReportByPlacementTable({ data, totalClicks }: ReportByPlacementT
                       key={`${item.page_link_id}-${item.position ?? idx}`}
                       className="hover:bg-muted/30 transition-colors"
                     >
+                      <td className="py-1.5 pl-3 pr-1.5 text-center text-xs font-medium text-muted-foreground tabular-nums">
+                        {(currentPage - 1) * pageSize + idx + 1}
+                      </td>
                       <td className="py-1.5 px-3 font-medium text-foreground hidden md:table-cell">
                         <div className="flex items-center gap-2">
                           <Layers className="w-3.5 h-3.5 text-muted-foreground/80 shrink-0" />
